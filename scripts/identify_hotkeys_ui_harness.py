@@ -123,7 +123,10 @@ app.view_functions['camera_traps.submit_identification'] = fake_submit
 @app.route('/__img/<int:obs>/<int:i>')
 def _img(obs, i):
     from flask import Response
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420">'
+    # Real thumbnails of one series come in slightly different sizes (old
+    # 300 KB cap shrank detailed frames: 960/866/822 px); the frame must not jump.
+    w, h = [(960, 720), (866, 649), (822, 616)][i % 3]
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">'
            f'<rect width="100%" height="100%" fill="hsl({i * 50},40%,45%)"/>'
            f'<text x="50%" y="55%" font-size="90" text-anchor="middle" fill="#fff">'
            f'{obs} · {i + 1}</text></svg>')

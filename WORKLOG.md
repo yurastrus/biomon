@@ -6924,3 +6924,20 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Test: `tests/test_pam_verify_stop_audio.py` (source guard, pytest runs no JS).
   Not checked in a browser (page needs the PAM DB). Deployed to biomon
   2026-11-27 (pull + HUP; /uk/pam 200, verify 302 to login).
+## 2026-11-28: CT thumbnails of one series came out in different sizes
+
+- Verifier's report: thumbnails of one camera were 822x616 and 866x649 in the
+  same series, so the /identify autoplay jumped.
+- Cause: browser-side compression on /upload and /upload-fast used
+  `maxSizeMB: 0.3`. browser-image-compression 2.0.2 shrinks width and height
+  by 5 % per retry while the file is over the cap: 960 -> 912 -> 866 -> 822.
+  Detailed frames (grass, foliage) need more retries, plain ones fewer.
+- Fix (shared-ct): dropped the byte cap, set `initialQuality: 0.85` (matches
+  the server-side thumbnail quality 85), so every frame stays 960 px.
+  Files get somewhat larger than 300 KB on detailed frames.
+- Already stored thumbnails are not re-encoded. `#photo-display` now has
+  `width: 100%` (object-fit contain, max-height 78vh kept), so same-aspect
+  frames render in one box regardless of natural size; CSS ?v=60.
+- Test: `tests/test_ct_thumbnail_uniform_size.py` (source guard). Checked in the
+  identify harness, now serving 960/866/822 frames: box 562x421-422 for all.
+- Not deployed.
