@@ -1,0 +1,16 @@
+root before 302
+e490768 Bump shared-ct: uniform CT thumbnail size
+6da6c9e Uniform thumbnail size: no byte cap in browser compression; photo fills viewer
+venv/bin/python
+[2026-11-28 21:01:03,642] INFO in __init__: MyProject startup
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+StopIteration
+root after 302
+[2026-11-28 21:01:28,461] INFO in __init__: MyProject startup
+[2026-11-28 21:01:30,137] INFO in routes: Photos order for observation 141476:
+[2026-11-28 21:01:30,138] INFO in routes:   Index 0: 46_27853_29_41687_20250814_125833_000000_79ee9d36_01.JPG - 14.08.2025 12:58:33
+[2026-11-28 21:01:31,527] INFO in routes: Species ranking cache updated with 57 species
+[2026-11-28 21:01:31,875] INFO in routes: Behavior ranking cache updated with 14 behaviors
+next-observation 200
+identify 200 True

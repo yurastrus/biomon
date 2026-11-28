@@ -1,0 +1,268 @@
+﻿ssh : From https://github.com/yurastrus/biomon
+At line:3 char:1
++ ssh yurastrus.dev 'cd /var/www/biomon && git pull origin master && gi ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (From https://github.com/yurastrus/biomon:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ * branch            master     -> FETCH_HEAD
+   20415aa..764dc25  master     -> origin/master
+Fetching submodule app/camera_traps
+From https://github.com/yurastrus/shared-ct
+   0de53a2..6da6c9e  main       -> origin/main
+Updating 20415aa..764dc25
+Fast-forward
+ WORKLOG.md                                         | 20 ++++++++++++-
+ app/camera_traps                                   |  2 +-
+ .../deploy_pam_stop_audio_biomon_20261127_1146.log |  9 ++++++
+ scripts/identify_hotkeys_ui_harness.py             |  5 +++-
+ tests/test_ct_thumbnail_uniform_size.py            | 35 ++++++++++++++++++++++
+ 5 files changed, 68 insertions(+), 3 deletions(-)
+ create mode 100644 logs/deploy_pam_stop_audio_biomon_20261127_1146.log
+ create mode 100644 tests/test_ct_thumbnail_uniform_size.py
+Submodule path 'app/camera_traps': checked out '6da6c9ef5d42979ceb9f4692e65246c27944bc8a'
+764dc25 Bump shared-ct: uniform CT thumbnail size; test; harness; WORKLOG
+6da6c9e Uniform thumbnail size: no byte cap in browser compression; photo fills viewer
+camera-traps<!DOCTYPE html>
+
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="ImY5MTdjYmMwYzg1MTcwODRhMDM4MzExNGU0YThkNGNmNjQ3OGM0ZDIi.awtAwg.2ZwMAtF5YPZNOt1Vc1hxwydlEMU">
+    <title>Фотопастки</title>
+
+    
+    <meta name="description" content="Фотопастки БіоМон: завантаження, ідентифікація та аналіз знімків фауни. Автоматизований облік ссавців і птахів на Розточчі.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="http://127.0.0.1:8003/uk/camera-traps/">
+
+    
+    
+    
+        
+            
+            
+            <link rel="alternate" hreflang="en" href="http://127.0.0.1:8003/en/camera-traps/">
+        
+            
+            
+            <link rel="alternate" hreflang="uk" href="http://127.0.0.1:8003/uk/camera-traps/">
+        
+        
+        
+        <link rel="alternate" hreflang="x-default" href="http://127.0.0.1:8003/uk/camera-traps/">
+    
+    
+
+    
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="БіоМон">
+    <meta property="og:title" content="Фотопастки">
+    <meta property="og:description" content="Фотопастки БіоМон: завантаження, ідентифікація та аналіз знімків фауни. Автоматизований облік ссавців і птахів на Розточчі.">
+    <meta property="og:url" content="http://127.0.0.1:8003/uk/camera-traps/">
+    <meta property="og:locale" content="uk_UA">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="http://127.0.0.1:8003/static/img/og-banner.png">
+
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Фотопастки">
+    <meta name="twitter:description" content="Фотопастки БіоМон: завантаження, ідентифікація та аналіз знімків фауни. Автоматизований облік ссавців і птахів на Розточчі.">
+    <meta name="twitter:image" content="http://127.0.0.1:8003/static/img/og-banner.png">
+
+    <meta name="theme-color" content="#0779e4">
+
+    <link rel="stylesheet" href="/static/css/style.css?v=7">
+    
+<link rel="stylesheet" href="/uk/camera-traps/ct-static/css/camera_traps.css?v=60">
+
+
+
+    
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "\u0411\u0456\u043e\u041c\u043e\u043d",
+      "url": "https://biomon.app",
+      "logo": "http://127.0.0.1:8003/static/img/og-banner.png",
+      "description": "\u0411\u0456\u043e\u041c\u043e\u043d \u2014 \u043f\u043b\u0430\u0442\u0444\u043e\u0440\u043c\u0430 \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0437\u043e\u0432\u0430\u043d\u043e\u0433\u043e \u043c\u043e\u043d\u0456\u0442\u043e\u0440\u0438\u043d\u0433\u0443 \u0444\u0430\u0443\u043d\u0438: \u0444\u043e\u0442\u043e\u043f\u0430\u0441\u0442\u043a\u0438, \u0431\u0456\u043e\u0430\u043a\u0443\u0441\u0442\u0438\u0447\u043d\u0438\u0439 \u043c\u043e\u043d\u0456\u0442\u043e\u0440\u0438\u043d\u0433 (PAM) \u0456 \u043c\u043e\u0434\u0435\u043b\u044e\u0432\u0430\u043d\u043d\u044f \u043f\u043e\u0448\u0438\u0440\u0435\u043d\u043d\u044f \u0432\u0438\u0434\u0456\u0432."
+    }
+    </script>
+</head>
+<body>
+    <div class="page-wrapper">
+        <header>
+            <div class="container">
+                <div id="branding">
+                    <h1><span class="highlight-color">Автоматизований моніторинг фауни</h1>
+                </div>
+
+                <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Меню">
+                    <span class="nav-toggle__bar"></span>
+                    <span class="nav-toggle__bar"></span>
+                    <span class="nav-toggle__bar"></span>
+                </button>
+
+                <div class="header-menu" id="site-nav">
+                <nav>
+                    <ul>
+                        <li class=""><a href="/uk/">ГОЛОВНА</a></li>
+                        <li class=""><a href="/uk/pam">ПАМ</a></li>
+                        <li class="current"><a href="/uk/camera-traps/">ФОТОПАСТКИ</a></li>
+                        <li class=""><a href="/uk/about">ПРО ПРОЕКТ</a></li>
+                        <li class=""><a href="/uk/sdm/">Карти</a></li>
+                        <li class=""><a href="/uk/docs/">ДОКУМЕНТАЦІЯ</a></li>
+                        <li class=""><a href="/uk/contacts">КОНТАКТИ</a></li>
+                        
+                    </ul>
+                </nav>
+                <div id="user-actions">
+                    <div id="auth-status">
+                        
+                            <a href="/uk/register" class="lang-link" style="margin-right: 10px;">Реєстрація</a>
+                            <a href="/uk/login?next=/uk/camera-traps/" class="lang-link">Увійти</a>
+                        
+                    </div>
+                    <div id="lang-switcher">
+                        
+                            
+                            
+                                
+                            
+
+                            <a href="/en/camera-traps/" class="lang-link">
+                                EN
+                            </a>
+                        
+                    </div>
+                </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            
+                
+            
+
+            
+    
+    
+    
+    
+<div class="container">
+<div class="module-hub">
+
+    <div class="hub-header">
+        <h1>Фотопастки</h1>
+        <p>Моніторинг диких тварин — серії фото з камер-пасток, ідентифікація та аналітика. Виберіть розділ для роботи.</p>
+    </div>
+
+    
+    <section class="hub-section">
+        <h2 class="hub-section-title">Аналітика</h2>
+        <div class="hub-grid">
+
+            <a class="hub-card" href="/uk/camera-traps/dashboard">
+                <span class="hub-card__icon">📊</span>
+                <span class="hub-card__title">Дашборд</span>
+                <span class="hub-card__desc">Загальна статистика, мапа локацій і топ-види.</span>
+            </a>
+
+            <a class="hub-card" href="/uk/camera-traps/analysis/species-dashboard">
+                <span class="hub-card__icon">📈</span>
+                <span class="hub-card__title">Тренди</span>
+                <span class="hub-card__desc">Динаміка чисельності видів за роками.</span>
+            </a>
+
+            <a class="hub-card" href="/uk/camera-traps/analysis/daily-activity">
+                <span class="hub-card__icon">🌙</span>
+                <span class="hub-card__title">Добова активність</span>
+                <span class="hub-card__desc">Хронограма активності видів протягом доби.</span>
+            </a>
+
+            <a class="hub-card" href="/uk/camera-traps/analysis/activity-heatmap">
+                <span class="hub-card__icon">🟦</span>
+                <span class="hub-card__title">Теплова карта</span>
+                <span class="hub-card__desc">Активність виду по годинах доби та місяцях року.</span>
+            </a>
+
+            <a class="hub-card" href="/uk/camera-traps/analysis/species-detailed">
+                <span class="hub-card__icon">🗺️</span>
+                <span class="hub-card__title">Мапа</span>
+                <span class="hub-card__desc">Поширення видів на мапі локацій.</span>
+            </a>
+
+            
+            
+
+            <a class="hub-card" href="/uk/camera-traps/gallery">
+                <span class="hub-card__icon">🖼️</span>
+                <span class="hub-card__title">Галерея</span>
+                <span class="hub-card__desc">Перегляд відібраних фото з пасток.</span>
+            </a>
+
+            
+
+            
+            
+
+            <a class="hub-card" href="/uk/camera-traps/contributors">
+                <span class="hub-card__icon">👥</span>
+                <span class="hub-card__title">Всі учасники</span>
+                <span class="hub-card__desc">Повний перелік учасників та їхній внесок за ковзні періоди.</span>
+            </a>
+
+            <a class="hub-card" href="/uk/camera-traps/analysis/behavior">
+                <span class="hub-card__icon">🐾</span>
+                <span class="hub-card__title">Поведінка</span>
+                <span class="hub-card__desc">Аналіз поведінкових тегів окремого виду.</span>
+            </a>
+
+        </div>
+    </section>
+
+    
+    
+
+    
+    
+
+</div>
+</div>
+
+
+        </main>
+    </div>
+    
+    <footer>
+        <p>Проект БіоМон, © 2026</p>
+    </footer>
+
+    
+    <script>
+    (function () {
+        var toggle = document.querySelector('.nav-toggle');
+        var menu = document.getElementById('site-nav');
+        if (!toggle || !menu) return;
+        toggle.addEventListener('click', function () {
+            var open = menu.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    })();
+    </script>
+
+    
+    <script>window.HTTP_I18N = {"code": "\u041a\u043e\u0434 \u0437\u0430\u043f\u0438\u0442\u0443", "noConn": "\u041d\u0435\u043c\u0430\u0454 \u0437\u0432\u0027\u044f\u0437\u043a\u0443 \u0437 \u0441\u0435\u0440\u0432\u0435\u0440\u043e\u043c (\u043f\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u043c\u0435\u0440\u0435\u0436\u0443)", "reload": "\u041e\u043d\u043e\u0432\u0438\u0442\u0438", "stale": "\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0430 \u0437\u0430\u0441\u0442\u0430\u0440\u0456\u043b\u0430 \u0430\u0431\u043e \u0441\u0435\u0441\u0456\u044f \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043b\u0430\u0441\u044c. \u041e\u043d\u043e\u0432\u0456\u0442\u044c \u0441\u0442\u043e\u0440\u0456\u043d\u043a\u0443 \u0439 \u0441\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0449\u0435 \u0440\u0430\u0437.", "unknown": "\u041d\u0435\u0432\u0456\u0434\u043e\u043c\u0430 \u043f\u043e\u043c\u0438\u043b\u043a\u0430"};</script>
+    <script src="/static/js/http_errors.js?v=1"></script>
+
+    
+</body>
+</html>camera-trapsidentify<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/uk/login?next=http://127.0.0.1:8003/uk/camera-traps/identify">/uk/login?next=http://127.0.0.1:8003/uk/camera-traps/identify</a>. If not, click the link.
+identifycamera_traps.css?v=60
