@@ -14,6 +14,10 @@ marks the row as a backfill. New ids 105, 106. Output in
 `logs/ct_backfill_install_visits_20261128.log`. Guarded with `NOT EXISTS`, so a rerun
 inserts nothing.
 
+Follow-up (same day, user-supplied): both visits set to battery `NiMH 1900 mAh`
+(id 3) and `sd_card_changed = true`; the CT log has no card-size column, so
+"Картка SD 16 ГБ" is in `comments`.
+
 ## 2026-11-25: Sample upload, export to a local folder (deployed 2026-11-25)
 
 - Owner's request: the reverse of /pam/verification/sample-upload. Find
