@@ -3,6 +3,17 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-11-28: CT service log, backfilled install visits for two locations
+
+Locations 32 (`Ставчанське, Горбки, к. 11, в. 3`) and 116 (`ЯНПП біля Майдану`)
+had cameras in the field but no `service_visits` rows, so /manage-locations showed
+no service state. Inserted one "New location trap setup" (purpose 1) per location
+directly in prod ct_db: `visit_datetime` = location `created_at` (truncated to the
+minute), user = location creator (1), battery and SD unknown (NULL / false), comment
+marks the row as a backfill. New ids 105, 106. Output in
+`logs/ct_backfill_install_visits_20261128.log`. Guarded with `NOT EXISTS`, so a rerun
+inserts nothing.
+
 ## 2026-11-25: Sample upload, export to a local folder (deployed 2026-11-25)
 
 - Owner's request: the reverse of /pam/verification/sample-upload. Find
