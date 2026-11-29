@@ -6974,6 +6974,25 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Deployed 2026-11-29 to biomon and myproject (pull + HUP; biomon 200,
   myproject API 200 as admin, viewer of 16155 shows "Птах").
   Log: `logs/deploy_viewer_species_label_*.log`.
-- Open: 42 completed series with "Other species" accepted are kept from the
-  nightly archive "for an operator", but no operator page exists. Owner to
-  choose: admin page to set the real species, or reopen them for votes.
+- Follow-up the same day: see the next entry (Other species no longer closes).
+
+## 2026-11-29: a series never closes while "Other species" is accepted
+
+- Owner's rule: "Інший вид" (-2) is not a meaningful answer; a series stays in
+  the queue until people agree on something else (general categories such
+  as Bird, Mammal exist for animals outside the list). Same spirit as the
+  five-voter rule for "Not identifiable".
+- Why: such series closed, then the nightly cleanup kept them forever "for an
+  operator" (`_kept_by_consensus_ids`), but no operator page ever existed.
+  Rejected alternative: an admin page to set the real species.
+- Code (shared-ct 26d773f): `consensus.other_species_accepted()`; guard in
+  `can_close`, `weighted_close` and the SQL majority recount in
+  `migrate_pending_observations_to_single_identification`. A minority
+  "Other" vote does not block; "Other" accepted as a second species does.
+  A moderator confirming "Other" on a closed series now reopens it.
+- `scripts/reopen_other_species.py` (dry run default, `--apply`). Applied on
+  prod 2026-11-29: 41 series (211 photos) back to pending, votes kept; plus
+  16155 reopened by the owner's own vote. Re-check shows 0 left.
+- Tests: `tests/test_ct_other_species_rule.py`; 1461 CT tests pass,
+  myproject 234 pass. Deployed to biomon and myproject (HUP, 200/302).
+  Log: `logs/deploy_other_species_no_close_*.log`.

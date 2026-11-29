@@ -1,0 +1,11 @@
+26d773f Consensus: a series never closes while 'Other species' is accepted
+26d773f Consensus: a series never closes while 'Other species' is accepted
+myproject api 200
+biomon 200
+myproject 302
+ct_db on server port 5432 (PRODUCTION)
+
+Reopened 41 series.
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.

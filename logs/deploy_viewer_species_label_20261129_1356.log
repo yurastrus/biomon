@@ -1,0 +1,25 @@
+channel_setup_fwd_listener_tcpip: cannot listen to port: 5433
+cc5da5e Photo viewer: show general categories (Bird etc.) by name, not as Other species
+biomon 200
+cc5da5e Photo viewer: show general categories (Bird etc.) by name, not as Other species
+/var/www/myproject/venv/lib/python3.12/site-packages/flask_limiter/_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+  warnings.warn(
+[2026-11-29 11:56:51,870] INFO in __init__: MyProject startup
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+IndexError: list index out of range
+Could not request local forwarding.
+[2026-11-29 11:57:04,400] INFO in routes: Photos order for observation 140231:
+[2026-11-29 11:57:04,401] INFO in routes:   Index 0: 46_27856_29_41707_20261008_085256_000000_e5dbed78_01.JPG - 08.10.2026 08:52:56
+admins 1
+myproject api 200
+myproject viewer 200 True
+myproject 302
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+Nov 29 11:56:43 ubuntu-4gb-nbg1-2 gunicorn[2631764]: [2026-11-29 11:56:43 +0000] [2631764] [ERROR] Worker (pid:2797075) was sent SIGTERM!
+Nov 29 11:56:43 ubuntu-4gb-nbg1-2 gunicorn[2631764]: [2026-11-29 11:56:43 +0000] [2631764] [ERROR] Worker (pid:2797074) was sent SIGTERM!
+Nov 29 11:56:43 ubuntu-4gb-nbg1-2 gunicorn[2631764]: [2026-11-29 11:56:43 +0000] [2631764] [ERROR] Worker (pid:2797076) was sent SIGTERM!
+Nov 29 11:57:06 ubuntu-4gb-nbg1-2 gunicorn[2631997]: [2026-11-29 11:57:06 +0000] [2631997] [ERROR] Worker (pid:2797674) was sent SIGTERM!
+Nov 29 11:57:06 ubuntu-4gb-nbg1-2 gunicorn[2631997]: [2026-11-29 11:57:06 +0000] [2631997] [ERROR] Worker (pid:2797675) was sent SIGTERM!
