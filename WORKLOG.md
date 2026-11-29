@@ -6956,3 +6956,24 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Test: `tests/test_ct_thumbnail_uniform_size.py` (source guard). Checked in the
   identify harness, now serving 960/866/822 frames: box 562x421-422 for all.
 - Not deployed.
+## 2026-11-29: photo viewer showed "Bird" votes as "Other species"
+
+- Owner's report: series 16155 "hangs for a year" with two "Інший вид" votes;
+  after voting the general category "Птах" (-18) the viewer showed it as
+  "Інший вид".
+- Series 16155 was not stuck in the queue: it closed on 2026-01-08 on two
+  "Other species" votes; the owner's review vote reopened it (now pending,
+  2 Other vs 1 Bird, so the consensus still reads Other).
+- Display bug: `photo_viewer.html` showed every negative species id except -1
+  as "Other species". Review-mode list on /identify showed -6, -18 etc. as
+  "Невідомо". Fix (shared-ct cc5da5e): one `routes.species_label()` for both;
+  -1..-5 keep their translated labels, any other id takes its name from the
+  species reference in the page language.
+- Test: `tests/test_ct_photo_viewer_species_label.py`; 366 related tests pass,
+  myproject 234 pass.
+- Deployed 2026-11-29 to biomon and myproject (pull + HUP; biomon 200,
+  myproject API 200 as admin, viewer of 16155 shows "Птах").
+  Log: `logs/deploy_viewer_species_label_*.log`.
+- Open: 42 completed series with "Other species" accepted are kept from the
+  nightly archive "for an operator", but no operator page exists. Owner to
+  choose: admin page to set the real species, or reopen them for votes.
