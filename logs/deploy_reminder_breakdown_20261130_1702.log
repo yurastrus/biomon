@@ -1,0 +1,13 @@
+3ceb3e7 Bump shared-ct: reminder breakdown by institution; tests, preview script, WORKLOG
+5ccca81 Weekly reminder: pending series split by institution and public locations
+biomon 200
+aea34e4 Bump shared-ct: weekly reminder breakdown by institution
+[2026-11-30 15:02:34,407] INFO in routes: Photos order for observation 142240:
+[2026-11-30 15:02:34,407] INFO in routes:   Index 0: 46_28041_29_42207_20260805_051112_000000_6d503d44_01.JPG - 05.08.2026 05:11:12
+myproject api 200
+myproject 302
+== Prylutskaa (SEND)
+  ЛЗ "Тарутинський степ": 1538
+  ПЗ "Єлане́цький степ": 892
+  Публічні локації: 65
+  Всього: 2495

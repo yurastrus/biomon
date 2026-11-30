@@ -3,7 +3,7 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-11-30: Weekly CT reminder, pending series split by institution (not deployed)
+## 2026-11-30: Weekly CT reminder, pending series split by institution (deployed 2026-11-30)
 
 - Problem (owner): the Monday letter (`flask send-id-reminders` →
   `shared-ct/notifications.py`) showed one number that mixed series from the
