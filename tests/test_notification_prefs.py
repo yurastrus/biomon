@@ -138,8 +138,8 @@ def test_reminder_skips_opted_out_user(app, db_session, make_user):
     db_session.commit()
 
     with app.app_context(), \
-         patch('app.camera_traps.notifications._count_pending_for_user',
-               return_value=999) as counter, \
+         patch('app.camera_traps.notifications._pending_breakdown',
+               return_value={'total': 999, 'institutions': [], 'other': 999}) as counter, \
          patch('app.camera_traps.notifications._send_reminder_email') as sender:
         sent, _ = send_identification_reminders()
 
@@ -157,8 +157,8 @@ def test_reminder_still_reaches_subscribed_user(app, db_session, make_user):
     db_session.commit()
 
     with app.app_context(), \
-         patch('app.camera_traps.notifications._count_pending_for_user',
-               return_value=42), \
+         patch('app.camera_traps.notifications._pending_breakdown',
+               return_value={'total': 42, 'institutions': [], 'other': 42}), \
          patch('app.camera_traps.notifications._send_reminder_email') as sender:
         sent, _ = send_identification_reminders()
 

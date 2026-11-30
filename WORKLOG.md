@@ -3,6 +3,34 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-11-30: Weekly CT reminder, pending series split by institution (not deployed)
+
+- Problem (owner): the Monday letter (`flask send-id-reminders` →
+  `shared-ct/notifications.py`) showed one number that mixed series from the
+  person's own institutions with every public location, so a verifier could
+  not tell how much of it is "theirs".
+- Now the letter lists one row per camera-trap institution of the user with
+  pending series (largest first), then `Публічні локації` (public locations
+  tied to none of their institutions), then `Всього` (unchanged distinct
+  count, the same number as before and in the subject). A location shared by
+  several of the user's institutions counts in each row, so the rows can add
+  up to more than the total; the letter says so in one line when it happens.
+- Admins: rows cover every institution (they see all locations) and the rest
+  row is `Локації без установи`.
+- Unchanged: who gets the letter, opt-out, the ≥ 10 threshold (on the total).
+- Code: `_pending_query` (shared base filter), `_pending_breakdown`,
+  `_breakdown_lines`; `_count_pending_for_user` kept as a wrapper.
+  Tests: `tests/test_ct_reminder_breakdown.py`; the two opt-out tests now
+  patch `_pending_breakdown`.
+- Preview without sending (read-only, prod via .env):
+  `venv/Scripts/python -m scripts.preview_id_reminders [username ...]`;
+  run of 30.11 in `logs/preview_id_reminders_20261130.log` (69 verifiers).
+  Many verifiers have 20+ institutions, so their letter is a long list.
+- Test letter: Prylutskaa's breakdown (2 institutions + public) sent to the
+  owner's gmail and approved.
+- Deploy: no tables. `shared-ct` → pointers in biomon and myproject (the cron
+  runs from biomon; myproject has `Institution.label`, so the import is safe).
+
 ## 2026-11-28: CT service log, backfilled install visits for two locations
 
 Locations 32 (`Ставчанське, Горбки, к. 11, в. 3`) and 116 (`ЯНПП біля Майдану`)
