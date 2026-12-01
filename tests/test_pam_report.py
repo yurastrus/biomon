@@ -1,0 +1,182 @@
+"""Tests for the downloadable PAM report (Beta).
+
+report_kit.py is an independent copy of the camera-trap one and is tested
+there in full (tests/test_ct_report.py); here only what is PAM-specific:
+the thresholded summary, the DOCX writer and the routes (admin only,
+threshold, species visibility, job lifecycle).
+
+Run:
+    venv/Scripts/python -m pytest tests/test_pam_report.py -v
+"""
+import io
+from datetime import date, timedelta
+from unittest.mock import MagicMock, patch
+
+import pytest
+from docx import Document
+
+from app.pam import report_kit as rk, report_pam, report_routes
+from tests.test_pam_gap_analysis import D0, make_raw
+from app.pam import gap_analysis as ga
+
+META = {10: {'class': 'Aves', 'redbook': None},
+        11: {'class': 'Aves', 'redbook': 'rare'},
+        12: {'class': 'Aves', 'redbook': None}}
+
+
+def make_report(threshold=0.95, confirm=False):
+    raw = make_raw()
+    if confirm:
+        raw.confirmed = {1: {11: {D0}}}
+    data = ga.apply_threshold(raw, threshold)
+    diel = {10: [0] * 4 + [5] * 6 + [0] * 14}
+    return report_pam.summarize(data, META, diel)
+
+
+def test_summary_applies_threshold():
+    rep = make_report(0.95)
+    f = rep['facts']
+    assert f['recorder_days'] == 65 and f['hours'] == round(65 * 360 / 60)
+    # robin 4 days, chaffinch 1 (0.95 kept, 0.90 dropped), owl 0.75 dropped
+    assert f['n_records'] == 5 and f['n_species'] == 2
+    assert f['threshold'] == '0.95'
+    low = make_report(0.70)['facts']
+    assert low['n_records'] == 7 and low['n_species'] == 3 and low['n_redbook'] == 1
+
+
+def test_confirmed_detection_counts_below_threshold():
+    rep = make_report(0.95, confirm=True)
+    owl = next(r for r in rep['species'] if r['latin'] == 'Strix aluco')
+    assert owl['records'] == 1 and owl['confirmed'] == 1 and owl['redbook'] == 'rare'
+
+
+def test_diel_rate_is_per_recording_hour():
+    robin = next(r for r in make_report()['species'] if r['latin'] == 'Erithacus rubecula')
+    # hour 5: 5 location-days over 1800 + 1800 + 90 minutes, per 10 hours
+    assert robin['diel_rate'][5] == pytest.approx(600 * 5 / 3690)
+    assert robin['diel_rate'][12] == 0
+
+
+@pytest.mark.parametrize('lang', ['uk', 'en'])
+def test_write_docx(tmp_path, lang):
+    rep = make_report(0.70)
+    out = tmp_path / 'r.docx'
+    report_pam.write_docx(rep, str(out), lang=lang, institution_name='Test',
+                          start=date(2026, 1, 1), end=date(2026, 12, 31),
+                          tiles=rk.TileFetcher(str(tmp_path), 't', enabled=False), threshold=0.70)
+    doc = Document(str(out))
+    text = '\n'.join(p.text for p in doc.paragraphs)
+    t = report_pam.T[lang]
+    for key in ('h_summary', 'h_effort', 'h_species', 'h_redbook', 'h_maps', 'h_season', 'h_diel'):
+        assert t[key] in text
+    assert '0.70' in text
+    cells = '\n'.join(c.text for tb in doc.tables for row in tb.rows for c in row.cells)
+    assert 'Strix aluco' in cells
+
+
+def test_kit_copy_is_independent():
+    """The PAM module does not import the camera-trap module."""
+    import app.pam.report_kit as pam_kit
+    import app.pam.report_pam as pam_rep
+    import app.pam.report_routes as pam_routes
+    for mod in (pam_kit, pam_rep, pam_routes):
+        src = open(mod.__file__, encoding='utf-8').read()
+        assert 'camera_traps' not in src
+
+
+# ─── Routes ───────────────────────────────────────────────────────────────────
+
+BASE = '/uk/pam'
+
+
+class _Inst:
+    def __init__(self, id_, name, code):
+        self.id, self.name_uk, self.name_en, self.code = id_, name, name, code
+
+
+@pytest.fixture
+def insts():
+    with patch.object(report_routes, '_report_institutions',
+                      return_value=[_Inst(5, 'Тест', 'TST')]), \
+         patch.object(report_routes.rk, 'geodata_available', return_value=False):
+        yield
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = rk.JobStore(str(tmp_path / 'jobs'))
+    with patch.object(report_routes, '_store', return_value=s):
+        yield s
+
+
+def test_page_admin_only(auth_client, insts):
+    assert report_routes.REPORT_MIN_ROLE == 'admin'
+    ok = auth_client(role='admin').get(f'{BASE}/report')
+    assert ok.status_code == 200 and b'name="threshold"' in ok.data
+
+
+def test_page_closed_to_manager(auth_client, insts):
+    # PAM's role_required answers 403 (the CT one redirects)
+    assert auth_client(role='manager', manages=True).get(f'{BASE}/report').status_code == 403
+
+
+def test_species_condition_for_admin_and_others(app):
+    with app.test_request_context():
+        admin = MagicMock(is_authenticated=True)
+        admin.has_role.side_effect = lambda r: r == 'admin'
+        with patch.object(report_routes, 'current_user', admin):
+            assert report_routes._species_condition() == ('TRUE', {})
+        other = MagicMock(is_authenticated=True, roles=[MagicMock()])
+        other.roles[0].name = 'manager'
+        other.has_role.return_value = False
+        with patch.object(report_routes, 'current_user', other):
+            cond, params = report_routes._species_condition()
+            assert 'required_role' in cond and params == {'user_roles': ['manager']}
+
+
+def test_job_passes_threshold_and_species_rule(app, auth_client, insts, store):
+    seen = {}
+
+    def collect(conn, inst_id, start, end, **kw):
+        seen.update(kw, inst_id=inst_id, start=start, end=end)
+        return make_report()
+
+    def run(app_, store_, job_id, build):
+        build(lambda *a, **k: None)
+        store_.update(job_id, status='done', progress=100)
+    app.config['REPORT_BASEMAP'] = False
+    try:
+        with patch.object(report_routes.rk, 'run_job', side_effect=run), \
+             patch.object(report_routes.report_pam, 'collect', side_effect=collect), \
+             patch.object(report_routes, 'get_pam_engine', return_value=MagicMock()):
+            cl = auth_client(role='admin')
+            resp = cl.post(f'{BASE}/api/report/start', data={
+                'institution_id': 5, 'period': 'dates', 'start_date': '2026-04-01',
+                'end_date': '2026-06-30', 'boundary_mode': 'none', 'threshold': '1.7'})
+            assert resp.status_code == 202
+            job = resp.get_json()['job_id']
+            assert cl.get(f'{BASE}/api/report/status/{job}').get_json()['status'] == 'done'
+            dl = cl.get(f'{BASE}/api/report/download/{job}')
+            assert dl.status_code == 200
+            assert 'PAM_report_TST_2026-04-01_2026-06-30.docx' in dl.headers['Content-Disposition']
+    finally:
+        app.config.pop('REPORT_BASEMAP', None)
+    assert seen['threshold'] == 1.0           # clamped to the slider range
+    assert seen['inst_id'] == 5 and seen['species_condition'] == 'TRUE'
+    assert seen['start'] == date(2026, 4, 1) and seen['end'] == date(2026, 6, 30)
+
+
+def test_start_rejects_foreign_institution(auth_client, insts, store):
+    resp = auth_client(role='admin').post(f'{BASE}/api/report/start', data={
+        'institution_id': 6, 'period': 'year', 'year': '2026', 'boundary_mode': 'none'})
+    assert resp.status_code == 403
+
+
+def test_without_python_docx_page_is_disabled_and_start_refused(auth_client, insts, store):
+    cl = auth_client(role='admin')
+    with patch.object(report_routes.rk, 'docx_available', return_value=False):
+        page = cl.get(f'{BASE}/report')
+        assert page.status_code == 200 and b'id="rep-go" disabled' in page.data
+        resp = cl.post(f'{BASE}/api/report/start', data={
+            'institution_id': 5, 'period': 'year', 'year': '2026', 'boundary_mode': 'none'})
+        assert resp.status_code == 503

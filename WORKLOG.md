@@ -3,6 +3,59 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-01: Downloadable DOCX report in CT and PAM (Beta, NOT committed, admin only)
+
+- Request (owner): a page in each module that builds a Chronicle-of-Nature-like
+  report (tables, charts, maps) for one institution and downloads it as DOCX,
+  modelled on the `litopys-generator` toolkit (Google Drive, Літописи природи),
+  but for any territory. Owner's answers: core content first, grow later; a
+  year or any dates; KML used for one report only (not stored); boundary list
+  from geodata partner layers first, then the DZK register; geodata optional
+  (another host may not have it); admin only for now, managers and analysts
+  later; do not commit, owner tests first.
+- Pages: `/<lang>/camera-traps/report`, `/<lang>/pam/report`; hub cards for admins.
+  `REPORT_MIN_ROLE = 'admin'` in each `report_routes.py`. Below admin the
+  institution list is already limited to `access.manage_institution_ids`
+  (checked again on job start), so lowering the role needs no other change.
+- Files (independent copies per submodule, no cross-imports):
+  `report_kit.py` (boundaries, KML/KMZ, OSM basemap maps, DOCX writer, job
+  store), `report_ct.py` / `report_pam.py` (data + document), `report_routes.py`,
+  `templates/ct_report.html` / `pam_report.html` (PAM CSS in `pam_style.css`, v bumped).
+- Numbers reuse the gap-analysis data layer, so they agree with the site:
+  CT record = species-location-day from verified series with consensus-accepted
+  species, camera-day by the coverage-calendar rule; PAM record = detection day
+  at a BirdNET threshold (default 0.95, set on the page), rejected never count,
+  confirmed always. Report prose lives in `T` dicts in the report modules, not in
+  gettext: jobs run in a thread without a request locale.
+- Boundaries: `carpathiansua/polissiaua/polissiaby.pa_partners`, `roztochya.boundary_rsnr/_ynnp`,
+  search in `baselayers.wdpa_ua_based_on_DZK_23102025`. Refs are whitelisted
+  (`partner:<layer>:<id>`, `extra:<key>`, `dzk:<id>`). Found on real data:
+  `carpathiansua.pa_partners.id` is text (compare `id::text`); simplify-then-repair
+  order matters (Nobelskyi failed in ST_Union); GeoJSON rounding leaves invalid
+  rings (Uzhanskyi, Pushcha Radzivila) so `clean_polygons` repairs in shapely.
+  All 33 listed boundaries load valid. Suggestion by name: 25 of 32 institutions
+  get their park; projects, Ravske Roztochya RLP, the two steppe reserves get none
+  (use DZK search or KML). Designation tie-break added (Carpathian NNP vs BR).
+- Maps: Web Mercator, OSM tiles fetched by the server with a disk cache in
+  `instance/report_tiles` (30 days), white background when offline
+  (`REPORT_BASEMAP=False` turns tiles off). Boundary centred with a 12% buffer;
+  points outside it do not stretch the frame. Matplotlib via `Figure`, not pyplot (threads).
+- Jobs: background thread, status JSON + DOCX in `instance/ct_reports` / `instance/pam_reports`
+  (file based, so polling works across gunicorn workers), 6 h TTL, owner-only download.
+- Real data (read only): RSNR 2026 CT 2.2 s query + 4 s DOCX (15 cameras, 976
+  records, 20 species, 5 RDBU); PAM RSNR 2026 ~16 s (192 species, 32 RDBU at 0.95);
+  Yavoriv NNP PAM via the page ~40 s incl. first tile download.
+- Tests: `tests/test_ct_report.py`, `tests/test_pam_report.py`. Harness with the
+  real ct/pam/geodata and a fake admin: `scripts/report_ui_harness.py` (port 5084,
+  `/__login`). CLI previews: `scripts.preview_ct_report`, `scripts.preview_pam_report`.
+  Sample outputs in `logs/` (`ct_report_RSNR_*`, `pam_report_*`).
+- Deploy notes (not done): no DB changes. Check `python-docx` on the server venv
+  (present locally, missing from requirements.txt). Server needs outbound HTTPS
+  to tile.openstreetmap.org for basemaps. Submodules `shared-ct`, `shared-pam`
+  → references in biomon and myproject (myproject has no geodata: list simply off).
+- Open: owner testing; then lower the role; later content (multi-year tables,
+  trends, GBIF) as in litopys-generator; per-species PAM thresholds from `evaluation`.
+
 ## 2026-11-30: Weekly CT reminder, pending series split by institution (deployed 2026-11-30)
 
 - Problem (owner): the Monday letter (`flask send-id-reminders` →
