@@ -1,0 +1,44 @@
+69a4fa9 Bump shared-ct, shared-pam: DOCX report pages (admin only); tests, preview scripts, harness, python-docx
+e2fcb00 Downloadable DOCX report page (Beta, admin only)
+99848b7 Downloadable DOCX report page (Beta, admin only)
+/var/www/biomon/venv/lib/python3.12/site-packages/flask_limiter/_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+  warnings.warn(
+import-ok
+/uk/camera-traps/ 200
+/uk/camera-traps/report 302
+/uk/pam/report 302
+/uk/camera-traps/api/report/options 302
+2026-12-01 16:19:06,394 INFO app [rid=910ad72b97db uid=1 ip=127.0.0.1 GET /uk/pam/] [http] 404 Not Found /uk/pam/
+2026-12-01 16:19:06,607 INFO app [rid=23153fb2a46e uid=1 ip=127.0.0.1 GET /uk/pam/] [http] 404 Not Found /uk/pam/
+admin /uk/camera-traps/ 200 card
+admin /uk/pam/ 404 no-card
+admin /uk/camera-traps/report 200 button-on geodata-list
+admin /uk/pam/report 200 button-on geodata-list
+admin /uk/camera-traps/api/report/options 403 
+admin /uk/pam/api/report/options 403 
+manager /uk/camera-traps/ 200 card
+manager /uk/pam/ 404 no-card
+manager /uk/camera-traps/report 200 button-on geodata-list
+manager /uk/pam/report 200 button-on geodata-list
+manager /uk/camera-traps/api/report/options 403 
+manager /uk/pam/api/report/options 403 
+2026-12-01 16:19:20,417 WARNING app [rid=50aa0a809a9d uid=3 ip=127.0.0.1 GET /uk/pam/report] [http] 403 Forbidden /uk/pam/report
+admin /uk/camera-traps/ 200 CARD
+admin /uk/pam 200 CARD
+admin /uk/camera-traps/report 200 button-on geodata-list
+admin /uk/pam/report 200 button-on geodata-list
+admin /uk/camera-traps/api/report/locations?institution_id=1 200 
+admin /uk/pam/api/report/locations?institution_id=1 200 
+manager /uk/camera-traps/ 200 no-card
+manager /uk/pam 200 no-card
+manager /uk/camera-traps/report 302 
+manager /uk/pam/report 403 
+manager /uk/camera-traps/api/report/locations?institution_id=1 302 
+manager /uk/pam/api/report/locations?institution_id=1 403 
+2026-12-01 16:19:20,427 WARNING app [rid=cfd95414e60b uid=3 ip=127.0.0.1 GET /uk/pam/api/report/locations] [http] 403 Forbidden /uk/pam/api/report/locations?institution_id=1
+  inst = Institution.query.get(inst_id)
+geodata available: True
+collect: 0.4s {'n_locations': 15, 'camera_days': 2949, 'n_series_verified': 7117, 'n_series_pending': 11, 'n_records': 976, 'n_species': 20, 'n_mammals': 14, 'n_birds': 6, 'n_redbook': 5}
+docx: 6.3s, tiles failed: False -> logs/ct_report_RSNR_2026-01-01_2026-12-31_uk.docx
+-rw-rw-r-- 1 yura yura 11885834 Dec  1 16:19 logs/ct_report_RSNR_2026-01-01_2026-12-31_uk.docx
+13

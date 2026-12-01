@@ -1,0 +1,12 @@
+admin hub 200 CARD
+admin /uk/camera-traps/report 200 button-on geodata-list
+admin /uk/camera-traps/api/report/locations?institution_id=1 200 
+admin /uk/camera-traps/api/next-observation-for-identification 200 
+manager hub 200 no-card
+manager /uk/camera-traps/report 302 
+manager /uk/camera-traps/api/report/locations?institution_id=1 302 
+manager /uk/camera-traps/api/next-observation-for-identification 200 
+myproject / 302
+myproject report anon 302
+biomon / 302
+6

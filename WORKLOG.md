@@ -3,7 +3,24 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-12-01: Downloadable DOCX report in CT and PAM (Beta, NOT committed, admin only)
+## 2026-12-01 (later): DOCX report deployed (admin only)
+
+- Graceful degradation added: `report_kit.docx_available()` in both copies. Without python-docx
+  the page renders with the build button disabled and a hint; `/api/report/start` answers 503.
+  Tests for both modules; new string translated (en) in both domains.
+- Server: `pip install python-docx==1.2.0` into the biomon and myproject venvs (was missing);
+  tile.openstreetmap.org reachable (200).
+- Commits: shared-ct e2fcb00, shared-pam 99848b7, biomon 69a4fa9, myproject 5db81eb (shared-ct only;
+  the PAM pointer is biomon-only).
+- Deploy: pull + submodule update, import check, `kill -HUP` for biomon and myproject.
+- Prod smoke (test_client, read only), logs `logs/deploy_docx_report_{biomon,myproject}_20261201.log`:
+  admin sees the hub card and gets 200 on the page and APIs (geodata list on); a manager sees no card
+  and gets 302 (CT) / 403 (PAM). Anonymous gets 302 to login.
+- Real build on the server: RSNR 2026 CT, 976 records, 20 species, OSM tiles loaded, docx 6.3 s
+  (test file deleted afterwards, 12 MB on an 86% disk).
+- Next: open to managers and analysts (change `REPORT_MIN_ROLE` and the card condition), more content.
+
+## 2026-12-01: Downloadable DOCX report in CT and PAM (Beta, admin only; deployed same day, see above)
 
 - Request (owner): a page in each module that builds a Chronicle-of-Nature-like
   report (tables, charts, maps) for one institution and downloads it as DOCX,
