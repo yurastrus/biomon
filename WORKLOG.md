@@ -3,6 +3,33 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-01 (evening): PAM report verified-only by default; layout fixes (deployed)
+
+- Why: BirdNET detections above the threshold hold many false positives, including species that
+  cannot occur on the territory; a non-specialist would copy them into the Chronicle of Nature.
+- New "Verified data only" tick on `/pam/report`, on by default. `report_pam.verified_view` keeps
+  only days in `GapData.confirmed` (dvm.verification_result = 1); the diel query follows. The
+  threshold box hides while the tick is on.
+- Before building, the page calls `GET /api/report/verified-count` (`report_pam.count_verified`,
+  same counting as the report). 0 days: a note says the report would be empty and offers
+  "untick and build" with the risk spelled out. Fewer than `VERIFIED_FEW_DAYS` (20): the note offers
+  both "build from verified" and "untick and build". The same risk text sits next to the tick.
+  The server refuses a verified-only start with 0 days (409).
+- DOCX: verified mode has its own counting rules and a "Data selection" row; unverified mode opens
+  with a bold warning not to copy the species list into official documents unchecked.
+  Filename gets `_verified`.
+- Reality (prod, 2026): verified data are scarce. RSNR has 14 confirmed detection days (2 species)
+  vs ~30k above 0.95; Yavoriv NNP has none. So the note will show for nearly every report until
+  verification catches up; that is intended.
+- Layout: PAM page wrapped in `.rep-page` (max width 1320 px, centred; was edge to edge),
+  CT title centred (`text-center` is not defined in CT CSS). `.rep-page [hidden]` forced, since
+  `.btn` display beat the hidden attribute.
+- Tests: 6 new in `tests/test_pam_report.py`. Full suite: all pass except
+  `test_docs.py::test_bundle_with_one_language_changed_warns_and_flags`, which fails only in the
+  full run and passes alone (unrelated, docs module).
+- Commits: shared-pam c6f7e7f, shared-ct a15a86f, biomon dd4759d, myproject e538b5b. Deployed with
+  HUP; prod smoke in `logs/deploy_pam_report_verified_*_20261201.log`.
+
 ## 2026-12-01 (later): DOCX report deployed (admin only)
 
 - Graceful degradation added: `report_kit.docx_available()` in both copies. Without python-docx

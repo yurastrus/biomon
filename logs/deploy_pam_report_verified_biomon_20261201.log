@@ -1,0 +1,18 @@
+dd4759d Bump shared-pam (verified-only PAM report), shared-ct (report title); tests
+import-ok
+/uk/pam/report anon 302
+admin /uk/camera-traps/ 200 CARD
+admin /uk/pam 200 CARD
+admin /uk/camera-traps/report 200 button-on geodata-list
+admin /uk/pam/report 200 button-on geodata-list
+admin /uk/camera-traps/api/report/locations?institution_id=1 200 
+admin /uk/pam/api/report/locations?institution_id=1 200 
+manager /uk/camera-traps/ 200 no-card
+manager /uk/pam 200 no-card
+manager /uk/camera-traps/report 302 
+manager /uk/pam/report 403 
+manager /uk/camera-traps/api/report/locations?institution_id=1 302 
+manager /uk/pam/api/report/locations?institution_id=1 403 
+verified box on: True
+verified-count 1 200 {'days': 14, 'few': True, 'species': 2}
+verified-count 3 200 {'days': 0, 'few': True, 'species': 0}
