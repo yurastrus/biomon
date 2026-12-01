@@ -180,3 +180,104 @@ def test_without_python_docx_page_is_disabled_and_start_refused(auth_client, ins
         resp = cl.post(f'{BASE}/api/report/start', data={
             'institution_id': 5, 'period': 'year', 'year': '2026', 'boundary_mode': 'none'})
         assert resp.status_code == 503
+
+
+# ─── Verified-only report (page default) ─────────────────────────────────────
+
+def test_verified_view_keeps_only_confirmed_days():
+    raw = make_raw()
+    raw.confirmed = {1: {11: {D0}}}
+    data = report_pam.verified_view(raw)
+    assert data.detections == {1: {11: {D0}}}
+    rep = report_pam.summarize(data, META, {})
+    assert rep['facts']['n_records'] == 1 and rep['facts']['n_species'] == 1
+    assert [r['latin'] for r in rep['species']] == ['Strix aluco']
+    # the raw data are not changed by the view
+    assert raw.confirmed == {1: {11: {D0}}}
+
+
+@pytest.mark.parametrize('lang', ['uk', 'en'])
+def test_write_docx_says_which_data(tmp_path, lang):
+    t = report_pam.T[lang]
+    tiles = rk.TileFetcher(str(tmp_path), 't', enabled=False)
+
+    def text_of(rep, name):
+        out = tmp_path / name
+        report_pam.write_docx(rep, str(out), lang=lang, institution_name='Test',
+                              start=date(2026, 1, 1), end=date(2026, 12, 31), tiles=tiles)
+        doc = Document(str(out))
+        return ('\n'.join(p.text for p in doc.paragraphs) + '\n'
+                + '\n'.join(c.text for tb in doc.tables for row in tb.rows for c in row.cells))
+
+    auto = text_of(make_report(0.70), 'a.docx')
+    assert t['unverified_warn'] in auto and t['mode_auto'] in auto
+
+    raw = make_raw()
+    raw.confirmed = {1: {11: {D0}}}
+    ver = dict(report_pam.summarize(report_pam.verified_view(raw), META, {}), verified_only=True)
+    text = text_of(ver, 'v.docx')
+    assert t['unverified_warn'] not in text and t['mode_verified'] in text
+    assert t['rules_verified'][0] in text and t['facts'][-1][1] not in text   # no threshold row
+
+    empty = dict(report_pam.summarize(report_pam.verified_view(make_raw()), META, {}),
+                 verified_only=True)
+    assert t['no_records_verified'] in text_of(empty, 'e.docx')
+
+
+def test_verified_count_endpoint(auth_client, insts):
+    cl = auth_client(role='admin')
+    with patch.object(report_routes, 'get_pam_engine', return_value=MagicMock()), \
+         patch.object(report_routes.report_pam, 'count_verified', return_value=(3, 2)) as cv:
+        r = cl.get(f'{BASE}/api/report/verified-count?institution_id=5&period=year&year=2026')
+        assert r.status_code == 200
+        assert r.get_json() == {'days': 3, 'species': 2, 'few': True}
+        assert cv.call_args.args[1:4] == (5, date(2026, 1, 1), date(2026, 12, 31))
+        assert cl.get(f'{BASE}/api/report/verified-count?institution_id=6&period=year&year=2026'
+                      ).status_code == 403
+        assert cl.get(f'{BASE}/api/report/verified-count?institution_id=5&period=year&year=1990'
+                      ).status_code == 400
+
+
+def test_verified_count_closed_to_manager(auth_client, insts):
+    r = auth_client(role='manager', manages=True).get(
+        f'{BASE}/api/report/verified-count?institution_id=5&period=year&year=2026')
+    assert r.status_code == 403
+
+
+def test_start_verified_only(app, auth_client, insts, store):
+    seen = {}
+
+    def collect(conn, inst_id, start, end, **kw):
+        seen.update(kw)
+        return make_report()
+
+    def run(app_, store_, job_id, build):
+        build(lambda *a, **k: None)
+        store_.update(job_id, status='done', progress=100)
+    form = {'institution_id': 5, 'period': 'year', 'year': '2026', 'boundary_mode': 'none',
+            'verified_only': '1'}
+    app.config['REPORT_BASEMAP'] = False
+    try:
+        with patch.object(report_routes.rk, 'run_job', side_effect=run), \
+             patch.object(report_routes.report_pam, 'collect', side_effect=collect), \
+             patch.object(report_routes, 'get_pam_engine', return_value=MagicMock()):
+            cl = auth_client(role='admin')
+            with patch.object(report_routes.report_pam, 'count_verified', return_value=(0, 0)):
+                r = cl.post(f'{BASE}/api/report/start', data=form)
+                assert r.status_code == 409 and r.get_json()['no_verified'] is True
+            assert not seen
+            with patch.object(report_routes.report_pam, 'count_verified', return_value=(4, 1)):
+                r = cl.post(f'{BASE}/api/report/start', data=form)
+                assert r.status_code == 202
+            assert seen['verified_only'] is True
+            job = r.get_json()['job_id']
+            dl = cl.get(f'{BASE}/api/report/download/{job}')
+            assert '_verified.docx' in dl.headers['Content-Disposition']
+    finally:
+        app.config.pop('REPORT_BASEMAP', None)
+
+
+def test_page_has_verified_box_on_by_default(auth_client, insts):
+    html = auth_client(role='admin').get(f'{BASE}/report').get_data(as_text=True)
+    assert 'id="rep-verified" checked' in html
+    assert 'id="rep-threshold-box" hidden' in html
