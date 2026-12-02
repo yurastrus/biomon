@@ -1,0 +1,31 @@
+before: dd4759d pam=c6f7e7f
+after: 4182675 pam=f9d0dac
+import-ok
+HUP 2631764
+active
+/uk/pam/ 404
+/uk/pam/verification/sample-upload 302
+/uk/camera-traps/ 200
+8
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+Dec 02 08:07:31 ubuntu-4gb-nbg1-2 gunicorn[2631764]: [2026-12-02 08:07:31 +0000] [2631764] [ERROR] Worker (pid:3089989) was sent SIGTERM!
+Dec 02 08:07:31 ubuntu-4gb-nbg1-2 gunicorn[2631764]: [2026-12-02 08:07:31 +0000] [2631764] [ERROR] Worker (pid:3089987) was sent SIGTERM!
+/uk/pam 200
+    raise RuntimeError(unbound_message) from None
+RuntimeError: Working outside of application context.
+
+This typically means that you attempted to use functionality that needed
+the current application. To solve this, set up an application context
+with app.app_context(). See the documentation for more information.
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/orm/query.py", line 1992, in filter_by
+    _entity_namespace_key(from_entity, key) == value
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/sql/base.py", line 2195, in _entity_namespace_key
+    raise exc.InvalidRequestError(
+sqlalchemy.exc.InvalidRequestError: Entity namespace for "user" has no property "role"
+  warnings.warn(
+sample-upload 200 True
+segment-window 200
+lookup 200 {'locations': {'STAVY_20250729_205202.flac': {'lat': 49.93254, 'location_id': 9, 'lon': 23.72918}, 'SYCH_20240907_041302.wav': {'lat': 49.92222, 'location_id': 12, 'lon': 23.77287}}}

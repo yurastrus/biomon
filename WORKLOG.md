@@ -3,7 +3,7 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-12-02: PAM segment cutters work with a FLAC archive (not deployed)
+## 2026-12-02: PAM segment cutters work with a FLAC archive (deployed 2026-12-02)
 
 - Why: the owner's local recording archive is almost all converted to FLAC,
   but pam_db lists 727,930 recordings as `.wav` (28,278 as `.flac`). All three
@@ -34,8 +34,12 @@
   44 skipped (`logs/pytest_flac_cutter_20261202.log`).
   `tests/test_pam_recording_index.cjs` updated with a FLAC case but NOT run:
   no Node.js on this machine.
-- Not done: deploy (shared-pam → biomon pointer; no DB change); a check on
-  real archive files (no archive path given).
+- Deployed 2026-12-02 to biomon (pull + HUP, graceful; dd4759d → 4182675,
+  pam c6f7e7f → f9d0dac). Smoke as admin: sample-upload 200 with ?v=5
+  scripts, segment-window 200, recording-locations resolves a .flac name to
+  location 9 and a .wav to 12. Served segment_cutter.js has the new code.
+  Log: `logs/deploy_pam_flac_cutters_biomon_20261202_*.log`. myproject does
+  not use shared-pam. Not done: a check on real archive files.
 
 ## 2026-12-01 (evening): PAM report verified-only by default; layout fixes (deployed)
 
