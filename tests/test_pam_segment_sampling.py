@@ -395,7 +395,7 @@ def test_recording_locations_respects_manager_scope(auth_client):
     client = auth_client(role='manager', manages=True)
     conn = MagicMock()
     conn.execute.return_value.mappings.return_value = [
-        {'filename': 'one.wav', 'location_id': 11, 'lat': 49.9, 'lon': 23.7},
+        {'stem': 'one', 'location_id': 11, 'lat': 49.9, 'lon': 23.7},
     ]
     with patch('app.pam.routes.get_pam_db_connection', return_value=conn), \
          patch('app.pam.routes._sample_managed_location_ids', return_value=[11]):
@@ -406,11 +406,30 @@ def test_recording_locations_respects_manager_scope(auth_client):
         'locations': {'one.wav': {'location_id': 11, 'lat': 49.9, 'lon': 23.7}},
     }
     statement, params = conn.execute.call_args.args
-    assert set(params['names']) == {'one.wav', 'two.wav'}
+    assert {'one.wav', 'two.wav', 'one.flac', 'two.FLAC'} <= set(params['names'])
     assert params['managed'] == [11] and params['admin'] is False
     assert 'count(DISTINCT location_id) = 1' in str(statement)
     assert 'replace(r.filename, chr(92)' in str(statement)
     conn.close.assert_called_once()
+
+
+def test_recording_locations_matches_flac_archive_to_wav_in_db(auth_client):
+    """A converted archive sends .flac names; pam_db lists the recording as .wav."""
+    client = auth_client(role='admin')
+    conn = MagicMock()
+    conn.execute.return_value.mappings.return_value = [
+        {'stem': 'stavy_20250729_205202', 'location_id': 7, 'lat': 49.9, 'lon': 23.7},
+    ]
+    with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
+        response = client.post('/uk/api/pam/sample/recording-locations',
+                               json={'filenames': ['STAVY_20250729_205202.flac']})
+    assert response.status_code == 200
+    assert response.json['locations'] == {
+        'STAVY_20250729_205202.flac': {'location_id': 7, 'lat': 49.9, 'lon': 23.7},
+    }
+    statement, params = conn.execute.call_args.args
+    assert 'STAVY_20250729_205202.wav' in params['names']
+    assert "regexp_replace(filename, '\\.(wav|flac|mp3)$', '', 'i')" in str(statement)
 
 
 def test_recording_locations_rejects_paths(auth_client):

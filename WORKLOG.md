@@ -3,6 +3,40 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-02: PAM segment cutters work with a FLAC archive (not deployed)
+
+- Why: the owner's local recording archive is almost all converted to FLAC,
+  but pam_db lists 727,930 recordings as `.wav` (28,278 as `.flac`). All three
+  cutting paths (sample upload to server, local export, segment window)
+  matched the exact filename, so every converted recording came back "no
+  file", and the folder catalog could not resolve FLAC-only folders.
+- Owner's requirement (mid-task): a clip cut from FLAC must be the same as
+  from WAV, same sound, identical spectrogram.
+- Fix (shared-pam f9d0dac):
+  - match by stem: `PamSegmentCutter.recordingKey`, `PamRecordingIndex.key`,
+    `findIn` tries `.flac`, the DB name, then other spellings; the
+    recording-locations endpoint expands each name into
+    `.wav/.WAV/.flac/.FLAC` (exact values, index kept) and groups by stem.
+    Checked read-only on prod: 0 stems shared by two locations, 0 wav+flac
+    pairs, so dropping the extension is safe. The new SQL ran read-only on
+    prod and resolved real names.
+  - FLAC decoded in `OfflineAudioContext` at its STREAMINFO rate (was: the
+    sound card rate, 48 kHz, i.e. resampled, double size).
+  - Chromium's FLAC decoder scales positive int16 by 1/32767; the identity
+    test caught a 1-LSB difference on 30k samples. Both the WAV byte path and
+    `encodeWav` now use that convention with rounding. Side effect: WAV cuts
+    are now bit-exact too (before, positive samples lost 1 LSB to truncation).
+  - Decodes capped at 2 in parallel (60-min recording ≈ 350 MB decoded).
+  - Server WAV→FLAC of uploaded clips verified lossless; not changed.
+- Tests: new `tests/test_pam_flac_cut_identity.py` (headless Chrome, real
+  cutter, byte compare WAV vs FLAC and vs source samples at 4 offsets, plus
+  folder/index matching); route tests updated/added. Full suite 3302 passed,
+  44 skipped (`logs/pytest_flac_cutter_20261202.log`).
+  `tests/test_pam_recording_index.cjs` updated with a FLAC case but NOT run:
+  no Node.js on this machine.
+- Not done: deploy (shared-pam → biomon pointer; no DB change); a check on
+  real archive files (no archive path given).
+
 ## 2026-12-01 (evening): PAM report verified-only by default; layout fixes (deployed)
 
 - Why: BirdNET detections above the threshold hold many false positives, including species that

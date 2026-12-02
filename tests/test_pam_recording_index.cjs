@@ -3,10 +3,10 @@ const test = require('node:test');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const window = { PamSegmentCutter: { AUDIO_EXT: /\.(wav|flac|mp3)$/i } };
-vm.runInNewContext(fs.readFileSync('app/pam/static/js/recording_index.js', 'utf8'), {
-    window, navigator: {}, performance, setTimeout
-});
+const window = {};
+const context = { window, navigator: {}, performance, setTimeout };
+vm.runInNewContext(fs.readFileSync('app/pam/static/js/segment_cutter.js', 'utf8'), context);
+vm.runInNewContext(fs.readFileSync('app/pam/static/js/recording_index.js', 'utf8'), context);
 const index = window.PamRecordingIndex;
 
 class FileHandle {
@@ -162,4 +162,20 @@ test('uses a basename for Windows paths and keeps matching after a rejected name
     const walks = root.walks;
     await index.find(root, plan, lookup, progress);
     assert.equal(root.walks, walks);
+});
+
+test('finds a FLAC copy of a recording that the database lists as WAV', async () => {
+    const folder = new Directory('converted', new FileHandle('1_a.flac'), new FileHandle('2_b.FLAC'));
+    const root = new Directory('archive', folder);
+    const asked = [];
+    const plan = [segment('1_a.wav', 1), segment('2_b.wav', 2)];
+    const result = await index.find(root, plan, async names => {
+        asked.push(...names);
+        return lookup(names);
+    }, progress);
+    assert.deepEqual(asked.sort(), ['1_a.flac', '2_b.FLAC']);
+    assert.equal(result.files.get(index.key(plan[0])).name, '1_a.flac');
+    assert.equal(result.files.get(index.key(plan[1])).name, '2_b.FLAC');
+    assert.equal(result.missingCount, 0);
+    assert.equal(index.key(segment('1_A.FLAC', 1)), index.key(plan[0]));
 });
