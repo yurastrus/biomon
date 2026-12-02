@@ -7174,3 +7174,8 @@ locations were public. CT creates locations private (model default 1); 30 of
   n=19782, median 2 s, p90 63 s, p99 233 s; empty n=85510, median 0 s,
   p90 13 s. SBNNP 2025: animal 847 (median 0 s, p90 72 s), empty 3530
   (95.6 % single-second).
+- Added `--plot PNG` to the probe: density of log10(duration) for series
+  longer than 0 s, 0 s share in the legend. Output
+  `logs/series_duration_density_20261202.png`. Both curves are bimodal: a
+  peak at 1-2 s (one burst) and a broad hump at 10 s to 1 min (repeated
+  triggers merged by the 60 s gap rule); empty has the longer tail (wind).

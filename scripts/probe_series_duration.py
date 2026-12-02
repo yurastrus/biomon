@@ -21,10 +21,54 @@ ANIMAL_GROUP_IDS = [-30, -29, -28, -27, -25, -24, -23, -22, -21, -20, -18,
                     -17, -16, -15, -14, -13, -12, -9, -8]
 
 
+def plot_density(rows, out_path):
+    """KDE of log10(duration) for series longer than 0 s; the 0 s share goes in the legend."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from scipy.stats import gaussian_kde
+
+    series = {'animal': ('Тварини', '#257de0'), 'empty': ('Пусто', '#f47230')}
+    fig, ax = plt.subplots(figsize=(9, 5), dpi=150)
+    grid = np.linspace(0, np.log10(20000), 600)
+    for kind, (label, color) in series.items():
+        sec = np.array([float(s) for k, s in rows if k == kind])
+        pos = sec[sec >= 1]
+        zero = 100 * (1 - len(pos) / len(sec))
+        dens = gaussian_kde(np.log10(pos), bw_method=0.15)(grid)
+        ax.plot(10 ** grid, dens, color=color, lw=2,
+                label=f'{label}: ' + f'{len(sec):,}'.replace(',', ' ')
+                + f' серій, з них {zero:.0f} % тривають 0 с (не на кривій)')
+        ax.fill_between(10 ** grid, dens, color=color, alpha=0.12, lw=0)
+        med = np.median(pos)
+        ax.axvline(med, color=color, lw=1, ls=':')
+        ax.text(med, ax.get_ylim()[1] * 0.02, f' медіана серій > 0 с: {med:.0f} с', color='#555',
+                fontsize=8, rotation=90, va='bottom')
+    ax.set_xscale('log')
+    ax.set_xticks([1, 5, 10, 30, 60, 120, 300, 600, 1800, 3600, 14400])
+    ax.set_xticklabels(['1 с', '5 с', '10 с', '30 с', '1 хв', '2 хв', '5 хв',
+                        '10 хв', '30 хв', '1 год', '4 год'])
+    ax.set_xlim(1, 20000)
+    ax.set_ylim(bottom=0)
+    ax.set_xlabel('Тривалість серії, від першого до останнього кадру (лог. шкала)')
+    ax.set_ylabel('Щільність (на лог. шкалі)')
+    ax.set_title('Тривалість закритих серій CT, уся база (серії > 0 с)', loc='left')
+    for s in ('top', 'right'):
+        ax.spines[s].set_visible(False)
+    ax.grid(axis='x', color='#e5e5e5', lw=0.8)
+    ax.legend(frameon=False, fontsize=9, loc='upper right')
+    fig.tight_layout()
+    fig.savefig(out_path)
+    print('saved', out_path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--institution-id', type=int)
     ap.add_argument('--year', type=int)
+    ap.add_argument('--plot', metavar='PNG',
+                    help='write a density plot (log time axis) instead of the table')
     a = ap.parse_args()
 
     load_dotenv('.env')
@@ -77,6 +121,15 @@ def main():
            ROUND(AVG(n_photos)::numeric, 1) mean_photos
     FROM Cls WHERE kind IS NOT NULL GROUP BY kind ORDER BY kind
     """
+    if a.plot:
+        raw_sql = sql.split('SELECT kind, COUNT(*) n')[0] + \
+            "SELECT kind, sec FROM Cls WHERE kind IS NOT NULL"
+        with eng.connect() as c:
+            c.execute(text("SET TRANSACTION READ ONLY"))
+            rows = c.execute(text(raw_sql), params).all()
+        plot_density(rows, a.plot)
+        return
+
     with eng.connect() as c:
         c.execute(text("SET TRANSACTION READ ONLY"))
         for r in c.execute(text(sql), params).mappings():
