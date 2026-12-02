@@ -1,0 +1,6 @@
+== all
+animal: n=19782, mean=22.3 s, p25/50/75/90/95/99 = [0, 2, 23, 63, 102, 233] s, max=3478 s, 0 s: 39.3%, >1 min: 10.4%, >5 min: 0.5%, >30 min: 0.0%, photos median 3.0, mean 7.1
+empty: n=85510, mean=11.5 s, p25/50/75/90/95/99 = [0, 0, 0, 13, 48, 230] s, max=15735 s, 0 s: 78.1%, >1 min: 3.9%, >5 min: 0.7%, >30 min: 0.0%, photos median 1.0, mean 4.4
+== SBNNP 2025
+animal: n=847, mean=25.1 s, p25/50/75/90/95/99 = [0, 0, 30, 72, 110, 231] s, max=490 s, 0 s: 50.8%, >1 min: 11.9%, >5 min: 0.4%, >30 min: 0.0%, photos median 3.0, mean 7.1
+empty: n=3530, mean=2.1 s, p25/50/75/90/95/99 = [0, 0, 0, 0, 0, 67] s, max=206 s, 0 s: 95.6%, >1 min: 1.2%, >5 min: 0.0%, >30 min: 0.0%, photos median 1.0, mean 1.7

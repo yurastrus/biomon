@@ -7159,3 +7159,18 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Tests: `tests/test_ct_other_species_rule.py`; 1461 CT tests pass,
   myproject 234 pass. Deployed to biomon and myproject (HUP, 200/302).
   Log: `logs/deploy_other_species_no_close_*.log`.
+
+## 2026-12-02: user question, why the CT export has fewer rows than photos
+- Question from a SBNNP (Skolivski Beskydy) user: May to Sep 2025 export gave
+  2766 records against ~5900 images. Answer: the export is one row per series,
+  not per photo. DB check (read-only): exactly 2766 closed series, 8204 photos,
+  2 pending series. The user's 5900 does not match any biomon count; asked where
+  it comes from.
+- Series rule reminder: a new series starts when the gap to the previous frame
+  of the same upload batch exceeds `SERIES_TIME_WINDOW` = 60 s.
+- New read-only probe `scripts/probe_series_duration.py` (first-to-last frame
+  duration of closed series, split by consensus primary species: animal vs
+  empty). Results in `logs/probe_series_duration_*.log`. All data: animal
+  n=19782, median 2 s, p90 63 s, p99 233 s; empty n=85510, median 0 s,
+  p90 13 s. SBNNP 2025: animal 847 (median 0 s, p90 72 s), empty 3530
+  (95.6 % single-second).
