@@ -7179,3 +7179,7 @@ locations were public. CT creates locations private (model default 1); 30 of
   `logs/series_duration_density_20261202.png`. Both curves are bimodal: a
   peak at 1-2 s (one burst) and a broad hump at 10 s to 1 min (repeated
   triggers merged by the 60 s gap rule); empty has the longer tail (wind).
+- Added `--linear MAX_S` (linear axis, KDE reflected at 0). Output
+  `logs/series_duration_density_linear_20261202.png` (0-180 s). Animal curve
+  has a sharp peak at ~13-14 s, likely a camera setting (burst + re-trigger
+  delay); not checked.

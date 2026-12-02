@@ -63,12 +63,57 @@ def plot_density(rows, out_path):
     print('saved', out_path)
 
 
+def plot_density_linear(rows, out_path, max_s):
+    """KDE on a linear axis 0..max_s for series longer than 0 s.
+
+    Reflected at 0 so the curve does not leak below zero. Shares of 0 s and
+    of series beyond max_s go in the legend.
+    """
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from scipy.stats import gaussian_kde
+
+    series = {'animal': ('Тварини', '#257de0'), 'empty': ('Пусто', '#f47230')}
+    fig, ax = plt.subplots(figsize=(9, 5), dpi=150)
+    grid = np.linspace(0, max_s, 800)
+    for kind, (label, color) in series.items():
+        sec = np.array([float(s) for k, s in rows if k == kind])
+        pos = sec[sec >= 1]
+        zero = 100 * (1 - len(pos) / len(sec))
+        beyond = 100 * np.mean(sec > max_s)
+        kde = gaussian_kde(np.concatenate([pos, -pos]), bw_method=0.02)
+        dens = 2 * kde(grid)
+        ax.plot(grid, dens, color=color, lw=2,
+                label=f'{label}: ' + f'{len(sec):,}'.replace(',', ' ')
+                + f' серій; 0 с: {zero:.0f} % (не на кривій); понад {max_s} с: {beyond:.1f} %')
+        ax.fill_between(grid, dens, color=color, alpha=0.12, lw=0)
+    ax.axvline(60, color='#999', lw=1, ls='--')
+    ax.text(60, ax.get_ylim()[1] * 0.55, ' 60 с: поріг паузи між серіями', color='#555',
+            fontsize=8, va='top')
+    ax.set_xlim(0, max_s)
+    ax.set_ylim(bottom=0)
+    ax.set_xlabel('Тривалість серії, від першого до останнього кадру, с')
+    ax.set_ylabel('Щільність')
+    ax.set_title('Тривалість закритих серій CT, уся база (серії > 0 с)', loc='left')
+    for s in ('top', 'right'):
+        ax.spines[s].set_visible(False)
+    ax.grid(axis='x', color='#e5e5e5', lw=0.8)
+    ax.legend(frameon=False, fontsize=9, loc='upper right')
+    fig.tight_layout()
+    fig.savefig(out_path)
+    print('saved', out_path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--institution-id', type=int)
     ap.add_argument('--year', type=int)
     ap.add_argument('--plot', metavar='PNG',
                     help='write a density plot (log time axis) instead of the table')
+    ap.add_argument('--linear', type=int, metavar='MAX_S',
+                    help='with --plot: linear time axis from 0 to MAX_S seconds')
     a = ap.parse_args()
 
     load_dotenv('.env')
@@ -127,7 +172,10 @@ def main():
         with eng.connect() as c:
             c.execute(text("SET TRANSACTION READ ONLY"))
             rows = c.execute(text(raw_sql), params).all()
-        plot_density(rows, a.plot)
+        if a.linear:
+            plot_density_linear(rows, a.plot, a.linear)
+        else:
+            plot_density(rows, a.plot)
         return
 
     with eng.connect() as c:
