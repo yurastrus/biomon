@@ -281,3 +281,23 @@ def test_page_has_verified_box_on_by_default(auth_client, insts):
     html = auth_client(role='admin').get(f'{BASE}/report').get_data(as_text=True)
     assert 'id="rep-verified" checked' in html
     assert 'id="rep-threshold-box" hidden' in html
+
+
+def test_kit_copy_has_chronicle_layout_and_word_numbering(tmp_path):
+    """The PAM copy of the kit writes the same Chronicle-style document."""
+    rep = make_report()
+    out = tmp_path / 'r.docx'
+    report_pam.write_docx(rep, str(out), lang='uk', institution_name='T',
+                          start=D0, end=D0 + timedelta(days=30),
+                          tiles=rk.TileFetcher(str(tmp_path), 't', enabled=False))
+    doc = Document(str(out))
+    assert doc.styles['Normal'].font.name == 'Times New Roman'
+    assert round(doc.sections[0].left_margin.cm, 1) == 3.0
+    heads = [p for p in doc.paragraphs if p.style.name.startswith('Heading')]
+    assert heads and not any(p.text[:1].isdigit() for p in heads)
+    assert doc.styles['Heading 1'].element.pPr.numPr is not None
+    xml = doc.element.body.xml
+    assert 'SEQ Таблиця' in xml and 'SEQ Рисунок' in xml
+    assert [r['latin'] for r in sorted(
+        [{'latin': 'B', 'class': 'Aves', 'order': 'Passeriformes'},
+         {'latin': 'A', 'class': 'Aves', 'order': 'Strigiformes'}], key=rk.systematic_key)] == ['A', 'B']

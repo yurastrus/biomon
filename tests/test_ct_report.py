@@ -216,9 +216,12 @@ def test_run_job_marks_done_and_failed(tmp_path):
 
 # ─── Summary and DOCX ─────────────────────────────────────────────────────────
 
-META = {10: {'category': 'mammals', 'redbook': None},
-        11: {'category': 'mammals', 'redbook': 'vulnerable'},
-        12: {'category': 'mammals', 'redbook': None}}
+META = {10: {'category': 'mammals', 'redbook': None, 'class': 'Mammalia', 'order': 'Artiodactyla',
+             'family': 'Cervidae'},
+        11: {'category': 'mammals', 'redbook': 'vulnerable', 'class': 'Mammalia', 'order': 'Carnivora',
+             'family': 'Felidae'},
+        12: {'category': 'mammals', 'redbook': None, 'class': 'Mammalia', 'order': 'Carnivora',
+             'family': 'Canidae'}}
 
 
 def make_report():
@@ -279,6 +282,110 @@ def test_write_docx_empty_period(tmp_path):
     text = '\n'.join(p.text for p in Document(str(out)).paragraphs)
     assert report_ct.T['uk']['no_records'] in text
     assert report_ct.T['uk']['no_boundary'] in text
+
+
+# ─── Chronicle-style layout and Word numbering ────────────────────────────────
+
+W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+
+
+def _seq_numbers(doc, name):
+    """Current results of the SEQ fields called ``name``, in document order."""
+    body = doc.element.body
+    out = []
+    for p in body.iter(f'{W}p'):
+        runs = list(p.iter(f'{W}r'))
+        for i, r in enumerate(runs):
+            instr = r.find(f'{W}instrText')
+            if instr is not None and instr.text.split()[:2] == ['SEQ', name]:
+                # result is the first text run after the 'separate' char
+                for nxt in runs[i + 1:]:
+                    t = nxt.find(f'{W}t')
+                    if t is not None:
+                        out.append(t.text)
+                        break
+    return out
+
+
+def _write(tmp_path, lang='uk'):
+    rep = make_report()
+    out = tmp_path / f'{lang}.docx'
+    report_ct.write_docx(rep, str(out), lang=lang, institution_name='Test',
+                         start=date(2026, 1, 1), end=date(2026, 12, 31),
+                         tiles=rk.TileFetcher(str(tmp_path), 't', enabled=False))
+    return Document(str(out))
+
+
+def test_docx_page_and_fonts_follow_chronicle(tmp_path):
+    doc = _write(tmp_path)
+    sec = doc.sections[0]
+    assert [round(x.cm, 1) for x in (sec.left_margin, sec.right_margin, sec.top_margin,
+                                     sec.bottom_margin)] == [3.0, 1.0, 2.0, 2.0]
+    normal = doc.styles['Normal']
+    assert normal.font.name == 'Times New Roman' and normal.font.size.pt == 14
+    assert normal.paragraph_format.line_spacing == 1.5
+    assert round(normal.paragraph_format.first_line_indent.cm, 2) == 1.25
+
+
+@pytest.mark.parametrize('lang', ['uk', 'en'])
+def test_headings_numbered_by_word_not_text(tmp_path, lang):
+    doc = _write(tmp_path, lang)
+    heads = [p for p in doc.paragraphs if p.style.name.startswith('Heading')]
+    assert heads and not any(p.text[:1].isdigit() for p in heads)
+    for level in (1, 2):
+        ppr = doc.styles[f'Heading {level}'].element.pPr
+        assert ppr.numPr is not None and ppr.numPr.ilvl.val == level - 1
+
+
+@pytest.mark.parametrize('lang,tab,fig', [('uk', 'Таблиця', 'Рисунок'), ('en', 'Table', 'Figure')])
+def test_table_and_figure_numbers_are_seq_fields(tmp_path, lang, tab, fig):
+    doc = _write(tmp_path, lang)
+    tables = _seq_numbers(doc, tab)
+    figures = _seq_numbers(doc, fig)
+    assert tables == [str(i) for i in range(1, len(doc.tables) + 1)]
+    assert figures == [str(i) for i in range(1, len(doc.inline_shapes) + 1)]
+    text = '\n'.join(p.text for p in doc.paragraphs)
+    assert f'{report_ct.T[lang]["table_word"]} 1' in text
+
+
+def test_species_table_systematic_with_italic_latin_and_red_book_in_red(tmp_path):
+    doc = _write(tmp_path)
+    table = next(tb for tb in doc.tables if len(tb.columns) > 2 and tb.rows[0].cells[2].text == 'Латинська назва')
+    latin = [r.cells[2].text for r in table.rows[1:] if r.cells[2].text]
+    # by records the roe deer comes first; systematically Carnivora precede Artiodactyla
+    assert latin == ['Vulpes vulpes', 'Lynx lynx', 'Capreolus capreolus']
+    for row in table.rows[1:]:
+        cell = row.cells[2]
+        if cell.text:
+            assert all(r.italic for r in cell.paragraphs[0].runs if r.text.strip())
+        if cell.text == 'Lynx lynx':
+            assert cell.paragraphs[0].runs[0].font.color.rgb is not None
+
+
+def test_systematic_key_orders_classes_orders_then_alphabet():
+    rows = [
+        {'latin': 'Turdus merula', 'class': 'Aves', 'order': 'Passeriformes', 'family': 'Turdidae'},
+        {'latin': 'Strix aluco', 'class': 'Aves', 'order': 'Strigiformes', 'family': 'Strigidae'},
+        {'latin': 'Sus scrofa', 'class': 'Mammalia', 'order': 'Artiodactyla', 'family': 'Suidae'},
+        {'latin': 'Vulpes vulpes', 'class': 'Mammalia', 'order': 'Carnivora', 'family': 'Canidae'},
+        {'latin': 'Alces alces', 'class': 'Mammalia', 'order': 'Artiodactyla', 'family': 'Cervidae'},
+        {'latin': 'Myotis sp.', 'class': 'Mammalia', 'order': 'Chiroptera', 'family': None},
+        {'latin': 'Zzz unknown', 'class': None, 'order': None, 'family': None},
+        {'latin': 'Rana temporaria', 'class': 'Amphibia', 'order': 'Anura', 'family': 'Ranidae'},
+    ]
+    got = [r['latin'] for r in sorted(rows, key=rk.systematic_key)]
+    assert got == ['Myotis sp.', 'Vulpes vulpes', 'Alces alces', 'Sus scrofa',
+                   'Strix aluco', 'Turdus merula', 'Rana temporaria', 'Zzz unknown']
+
+
+def test_italic_and_red_names_inside_prose():
+    w = rk.DocxWriter()
+    w.set_names(latin=['Lynx lynx'], red=['Lynx lynx', 'рись'])
+    p = w.para('Рись: рись (Lynx lynx) і ще раз Lynx lynxx.')
+    runs = [(r.text, bool(r.italic), r.font.color.rgb is not None) for r in p.runs]
+    assert ('Lynx lynx', True, True) in runs
+    assert ('рись', False, True) in runs
+    assert not any(t.startswith('Lynx lynxx') and it for t, it, _ in runs)
 
 
 # ─── Routes ───────────────────────────────────────────────────────────────────
@@ -413,3 +520,10 @@ def test_without_python_docx_page_is_disabled_and_start_refused(auth_client, ins
         assert b'id="rep-go" disabled' in page.data
         assert _start(cl, institution.id).status_code == 503
     assert b'id="rep-go" disabled' not in cl.get(f'{BASE}/report').data
+
+
+def test_rate_uses_decimal_comma_in_ukrainian():
+    assert report_ct._fmt_rate(0.0712, 'uk') == '0,07'
+    assert report_ct._fmt_rate(20.24, 'uk') == '20,2'
+    assert report_ct._fmt_rate(0.0712, 'en') == '0.07'
+    assert report_ct._fmt_rate(None, 'uk') == ''

@@ -3,6 +3,31 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-03: CT/PAM DOCX reports formatted in Chronicle of Nature style
+
+- Why: the owner wants the reports to follow Ukrainian conventions for this kind
+  of document. A Gemini-suggested prompt pointed at ДСТУ 3008/8302/4163 and the
+  Chronicle programme; reviewed critically: ДСТУ 3008 is for R&D reports and
+  ДСТУ 4163 for orders/letters, so the owner chose the Chronicle as the target.
+- Sources actually read: the Chronicle programme (наказ 465/430 of 25.11.2002)
+  from the original DOC files in the owner's Litopys archive (online copies are
+  rate-limited or paywalled before Section 5), and the Roztochya 2025 Section 5
+  volume plus `litopys-generator` for typography. The programme governs content
+  only, not typography. Checklist: `app/camera_traps/REPORT_FORMAT.md` (copy in pam).
+- Decisions (owner): systematic species order; title block kept; **own
+  numbering, done by Word** (heading list + SEQ caption fields), since the file
+  is a report, not a finished Chronicle section, and whoever pastes it into a
+  volume renumbers it with F9. Rejected: Programme numbering (5.2.1 …) baked in.
+- Done: new `DocxWriter` in both `report_kit.py` copies (styles, heading list,
+  SEQ captions, Latin italics, Red Book names red, empty-cell height, numeric
+  right-alignment), `systematic_key()`; reports strip text numbers from
+  headings, sort tables systematically, decimal comma in Ukrainian. Charts and
+  maps still pick species by records.
+- Checked: 89 report tests pass; real RSNR 2026 CT and PAM reports built from
+  the production DB (read-only), opened in Word and rendered to PDF.
+- Left: column widths of wide tables could be tuned; true phylogenetic family
+  order (families are alphabetical inside an order for now).
+
 ## 2026-12-02: PAM segment cutters work with a FLAC archive (deployed 2026-12-02)
 
 - Why: the owner's local recording archive is almost all converted to FLAC,
