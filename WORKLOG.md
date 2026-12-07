@@ -31,6 +31,14 @@ gets 200 by name; the identify JSON as admin carries `photo-file` URLs and no
 stored name. Deploy log on the server: `logs/deploy_photo_by_id_*.log`.
 Next: strip GPS from EXIF (Notion task in the pool, 2026-12-07).
 
+**Follow-up the same evening: "Save as" still offered the stored name.** Flask's
+`send_from_directory` always sends `Content-Disposition: inline; filename=<file
+on disk>`, and browsers use it in "Save as" (owner saw it in the gallery).
+`_send_photo_file` now passes `download_name=photo_<id>.jpg`. shared-ct
+`d877d4e`, biomon `f08a410`, myproject `8dac1f4`; deployed with HUP; prod
+header checked on both kinds: `inline; filename=photo_910663.jpg`. The by-name
+routes (admins/managers only) still send the stored name, on purpose.
+
 ## 2026-12-07: Blurred location coordinates deployed (biomon + myproject)
 
 **Order (graceful, no downtime):** `git pull` on biomon (workers untouched) →
