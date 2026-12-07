@@ -3,6 +3,28 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-07: registration institutions as checkboxes (iOS "0 items")
+
+**Report:** an applicant on an iPhone ticked every institution on /register
+and the field still read "0 елементів", so it looked like nothing was picked.
+
+**Diagnosis:** display only, no data loss. Prod log at 09:44 UTC (matches the
+screenshot) shows `Robin179` submitted all 32 institutions, and both
+verification requests (ids 47 ct, 48 pam) carry 32 pending institution rows.
+iOS Safari labels a grouped `<select multiple>` as "0 items" while its picker
+is open; people read that as failure.
+
+**Fix:** `app/templates/register.html` now renders one collapsible `<details>`
+per ecoregion with a checkbox per institution (`name="institutions"`, so the
+route and `SelectMultipleField` are unchanged), a per-region `n/total` badge and
+a live "Вибрано установ: N" counter. A group opens itself when re-rendered with
+ticks after a failed submit. Hint text no longer mentions Ctrl/swipe; en
+translation updated (root i18n cycle). Tests: two new in
+`tests/test_verification_institutions.py`; registration suites 76 passed.
+Checked in the browser pane at 375 px (5 regions, 32 boxes, counters update).
+
+**Not deployed.** Root repo only (no submodule); deploy = pull + HUP.
+
 ## 2026-12-07: "Рамки ШІ" toggle on /identify (DeepFaune boxes) — not committed
 
 - **Ask:** a checkbox next to autoplay, remembered between sessions, that draws

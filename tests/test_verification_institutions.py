@@ -151,6 +151,31 @@ def test_registration_page_lists_institutions(client, parks):
     assert 'Карпати' in body, 'grouped by ecoregion'
 
 
+def test_institutions_are_checkboxes_not_a_native_multiselect(client, parks):
+    """iOS Safari showed the grouped <select multiple> as "0 items" while its
+    picker was open, and applicants thought nothing was picked (2026-12-07)."""
+    body = client.get('/uk/register').get_data(as_text=True)
+    skole, uzh = parks
+    assert '<select id="institutions"' not in body
+    assert 'multiple' not in body.split('id="institutions"')[1].split('</fieldset>')[0]
+    for inst in parks:
+        assert f'type="checkbox" name="institutions" value="{inst.id}"' in body
+    assert 'id="inst-total-count">0<' in body
+
+
+def test_failed_submit_keeps_ticked_institutions_and_opens_their_group(
+        client, db_session, parks, mail_out):
+    skole, uzh = parks
+    resp = _register(client, institution_ids=[uzh.id], confirm_password='mismatch1')
+    body = resp.get_data(as_text=True)
+    assert resp.status_code == 200
+    assert f'value="{uzh.id}"\n                               checked' in body
+    assert f'value="{skole.id}"\n                               checked' not in body
+    assert '<details class="inst-group" open>' in body
+    assert 'id="inst-total-count">1<' in body
+    assert '>1/2<' in body
+
+
 def test_english_page_shows_english_names(client, parks):
     body = client.get('/en/register').get_data(as_text=True)
     assert 'Uzhanskyi NNP' in body

@@ -25,11 +25,20 @@
     .reg-form .check-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
     .reg-form .check-row label { font-weight: normal; margin: 0; }
     .reg-form .check-row input[type="checkbox"] { margin-top: 3px; }
-    .reg-form .inst-select {
-        width: 100%; padding: 8px; box-sizing: border-box;
-        border: 1px solid #ccc; border-radius: 4px; font-size: 1rem;
+    .reg-form .inst-question { font-weight: bold; margin: 0 0 8px; }
+    .reg-form .inst-list { border: 1px solid #ccc; border-radius: 4px; }
+    .reg-form .inst-group + .inst-group { border-top: 1px solid #e0e0e0; }
+    .reg-form .inst-group summary {
+        cursor: pointer; padding: 10px 12px; font-weight: bold;
+        display: flex; justify-content: space-between; gap: 10px;
     }
-    .reg-form .inst-select option { padding: 3px 4px; }
+    .reg-form .inst-group-count { font-weight: normal; color: #666; white-space: nowrap; }
+    .reg-form .inst-item {
+        display: flex; align-items: flex-start; gap: 10px;
+        font-weight: normal; margin: 0; padding: 8px 12px 8px 24px; cursor: pointer;
+    }
+    .reg-form .inst-item input { margin-top: 2px; flex-shrink: 0; width: 18px; height: 18px; }
+    .reg-form .inst-total { margin-top: 8px; }
     /* Honeypot: kept in the DOM for bots, out of reach for people and screen readers. */
     .reg-form .hp-field { position: absolute; left: -9999px; opacity: 0; height: 0; overflow: hidden; }
     .captcha-container { display: flex; justify-content: center; margin: 20px 0; }
@@ -103,22 +112,35 @@
 
         <fieldset>
             <legend>{{ _('Установи') }}</legend>
-            <label for="institutions">{{ _('Дані яких установ ви хочете опрацьовувати?') }}</label>
-            <select id="institutions" name="institutions" multiple size="8" class="inst-select">
+            {# Checkboxes, not <select multiple>: iOS Safari shows a grouped
+               multi-select as "0 items" while its picker is open, and people
+               took that for a failed choice (2026-12-07). The field name stays
+               "institutions", so the route and SelectMultipleField are unchanged. #}
+            <p class="inst-question">{{ _('Дані яких установ ви хочете опрацьовувати?') }}</p>
+            {% set chosen = form.institutions.data or [] %}
+            <div class="inst-list" id="institutions">
                 {% for group in inst_groups %}
-                <optgroup label="{{ group.eco_name }}">
+                {% set n_chosen = group.institutions | selectattr('id', 'in', chosen) | list | length %}
+                <details class="inst-group"{% if n_chosen %} open{% endif %}>
+                    <summary>{{ group.eco_name }}
+                        <span class="inst-group-count" data-total="{{ group.institutions | length }}">{{ n_chosen }}/{{ group.institutions | length }}</span>
+                    </summary>
                     {% for inst in group.institutions %}
-                    <option value="{{ inst.id }}"
-                            {% if inst.id in (form.institutions.data or []) %}selected{% endif %}>
-                        {{ inst.label(g.lang_code) }}{% if inst.code %} ({{ inst.code }}){% endif %}
-                    </option>
+                    <label class="inst-item">
+                        <input type="checkbox" name="institutions" value="{{ inst.id }}"
+                               {% if inst.id in chosen %}checked{% endif %}>
+                        <span>{{ inst.label(g.lang_code) }}{% if inst.code %} ({{ inst.code }}){% endif %}</span>
+                    </label>
                     {% endfor %}
-                </optgroup>
+                </details>
                 {% endfor %}
-            </select>
+            </div>
+            <div class="inst-total" aria-live="polite">
+                {{ _('Вибрано установ:') }} <strong id="inst-total-count">{{ chosen | length }}</strong>
+            </div>
             {% for error in form.institutions.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
             <div class="field-hint">
-                {{ _('Можна вибрати кілька: тримайте Ctrl (⌘ на Mac) або проведіть пальцем. Вибір не обовʼязковий, без нього ви отримаєте доступ лише до публічних локацій.') }}
+                {{ _('Можна вибрати кілька: розгорніть регіон і поставте галочки. Вибір не обовʼязковий, без нього ви отримаєте доступ лише до публічних локацій.') }}
             </div>
             <div class="field-hint">
                 {{ _('Кожну установу підтверджує окремо її менеджер (або адміністратор), тож доступи можуть надходити частинами.') }}
@@ -161,4 +183,18 @@
         <a href="{{ url_for('main.login', lang_code=g.lang_code) }}">{{ _('Увійти') }}</a>
     </p>
 </div>
+<script>
+(function () {
+    var list = document.getElementById('institutions');
+    var total = document.getElementById('inst-total-count');
+    if (!list || !total) return;
+    list.addEventListener('change', function () {
+        total.textContent = list.querySelectorAll('input[name="institutions"]:checked').length;
+        list.querySelectorAll('.inst-group').forEach(function (grp) {
+            var c = grp.querySelector('.inst-group-count');
+            c.textContent = grp.querySelectorAll('input:checked').length + '/' + c.dataset.total;
+        });
+    });
+})();
+</script>
 {% endblock %}

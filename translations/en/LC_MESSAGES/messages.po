@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-18 12:50+0200\n"
+"POT-Creation-Date: 2026-12-07 11:59+0200\n"
 "PO-Revision-Date: 2025-08-05 22:27+0300\n"
 "Last-Translator: FULL NAME EMAIL@ADDRESS\n"
 "Language: en\n"
@@ -254,7 +254,7 @@ msgid "Цей акаунт деактивовано. Зверніться до �
 msgstr "This account is deactivated. Please contact an administrator."
 
 #: app/routes/main.py:133 app/routes/main.py:151 app/templates/base.html:100
-#: app/templates/login.html:2 app/templates/register.html:161
+#: app/templates/login.html:2 app/templates/register.html:183
 msgid "Увійти"
 msgstr "Log in"
 
@@ -413,7 +413,7 @@ msgid "Вийти"
 msgstr "Log out"
 
 #: app/templates/base.html:99 app/templates/register.html:2
-#: app/templates/register.html:42
+#: app/templates/register.html:51
 msgid "Реєстрація"
 msgstr "Sign up"
 
@@ -619,7 +619,7 @@ msgstr ""
 "Sign up for BioMon: join in identifying animals in camera-trap photos and"
 " their calls in sound recordings."
 
-#: app/templates/register.html:44
+#: app/templates/register.html:53
 msgid ""
 "Створіть акаунт, щоб допомагати визначати тварин. Після реєстрації "
 "підтвердіть email-адресу, а права на верифікацію надасть адміністратор "
@@ -629,23 +629,23 @@ msgstr ""
 "after signing up; verification rights are granted by an administrator or "
 "by the manager of the institution you pick."
 
-#: app/templates/register.html:66
+#: app/templates/register.html:75
 msgid "На цю адресу надійде лист із посиланням для підтвердження."
 msgstr "A confirmation link will be sent to this address."
 
-#: app/templates/register.html:73
+#: app/templates/register.html:82
 msgid "3–20 символів: латинські літери, цифри, «_», «.», «-»."
 msgstr "3–20 characters: Latin letters, digits, \"_\", \".\", \"-\"."
 
-#: app/templates/register.html:80
+#: app/templates/register.html:89
 msgid "Мінімум 8 символів, літери та цифри."
 msgstr "At least 8 characters, letters and digits."
 
-#: app/templates/register.html:91
+#: app/templates/register.html:100
 msgid "Що ви хочете робити?"
 msgstr "What would you like to do?"
 
-#: app/templates/register.html:100
+#: app/templates/register.html:109
 msgid ""
 "Спочатку вам будуть доступні лише публічні локації. Доступ до інших "
 "територій надають окремо їхні установи."
@@ -660,24 +660,27 @@ msgstr ""
 #: app/templates/admin/admin_users_list.html:131
 #: app/templates/admin/admin_verification_requests.html:40
 #: app/templates/admin/admin_verification_requests.html:71
-#: app/templates/register.html:105
+#: app/templates/register.html:114
 msgid "Установи"
 msgstr "Institutions"
 
-#: app/templates/register.html:106
+#: app/templates/register.html:119
 msgid "Дані яких установ ви хочете опрацьовувати?"
 msgstr "Whose data would you like to work with?"
 
-#: app/templates/register.html:121
-msgid ""
-"Можна вибрати кілька: тримайте Ctrl (⌘ на Mac) або проведіть пальцем. "
-"Вибір не обовʼязковий, без нього ви отримаєте доступ лише до публічних "
-"локацій."
-msgstr ""
-"You can pick several: hold Ctrl (⌘ on a Mac) or swipe. Picking none is "
-"fine, it simply leaves you with the publicly available locations."
+#: app/templates/register.html:139
+msgid "Вибрано установ:"
+msgstr "Institutions selected:"
 
-#: app/templates/register.html:124
+#: app/templates/register.html:143
+msgid ""
+"Можна вибрати кілька: розгорніть регіон і поставте галочки. Вибір не "
+"обовʼязковий, без нього ви отримаєте доступ лише до публічних локацій."
+msgstr ""
+"You can pick several: open a region and tick the boxes. Picking none is "
+"fine: you will then get access to public locations only."
+
+#: app/templates/register.html:146
 msgid ""
 "Кожну установу підтверджує окремо її менеджер (або адміністратор), тож "
 "доступи можуть надходити частинами."
@@ -685,7 +688,7 @@ msgstr ""
 "Each institution is approved separately by its own manager (or by an "
 "administrator), so access may arrive in stages."
 
-#: app/templates/register.html:132
+#: app/templates/register.html:154
 msgid ""
 "Коротко напишіть, навіщо вам верифікація і що ви вже визначали: види, "
 "регіони, роки, фотопастки чи аудіозаписи, курси й публікації. Це головне,"
@@ -695,7 +698,7 @@ msgstr ""
 "(species, regions, years, camera traps or audio recordings, courses, "
 "publications). This is the main thing an institution manager looks at."
 
-#: app/templates/register.html:160
+#: app/templates/register.html:182
 msgid "Уже маєте акаунт?"
 msgstr "Already have an account?"
 
