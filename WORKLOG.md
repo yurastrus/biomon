@@ -3,6 +3,24 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-07: Blurred location coordinates deployed (biomon + myproject)
+
+**Order (graceful, no downtime):** `git pull` on biomon (workers untouched) →
+`scripts.init_coord_blur` dry run → `--apply` (ct_db 810 and pam_db 192
+locations shifted 99.4..100.6 m; old code ignores the new columns) → new code
+smoke-tested on the server via `create_app()` test client (anonymous vs admin
+points 99.5..100.4 m apart on the CT and PAM maps) → `kill -HUP` biomon →
+myproject: shared-ct bumped to 7baa901 (`63e0528`, its tests 234 passed),
+pulled, smoke-tested as admin incl. the CT JSON API, `kill -HUP`. Both sites
+answer 200. Logs on the server: `logs/deploy_coord_blur_{dryrun,apply}_20261207.log`.
+
+**Found during the deploy: stored CT photo filenames embed the exact
+coordinates** (`utils.py` builds `<lat>_<lon>_<timestamp>_<batch>.JPG`, e.g.
+`49_06525_22_59087_20240719_...`). Anyone who sees a photo URL (verifiers on
+/identify, thumbnails, public gallery) can read the camera's position. Not
+fixed yet: needs a new naming scheme for new uploads and a rename of existing
+files and their DB rows.
+
 ## 2026-12-07: Blurred location coordinates for CT and PAM (coded, not deployed)
 
 **Why.** An audit showed that verifiers (and anonymous visitors, for public
