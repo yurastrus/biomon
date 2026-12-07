@@ -111,5 +111,8 @@ def test_identify_page_has_persistent_toggle():
     assert 'id="ai-boxes-toggle-input"' in html
     assert 'id="ai-box-layer"' in html
     assert "localStorage.getItem('ct-ai-boxes')" in html
+    # The toggle sits after every autoplay control, before the hotkey buttons.
+    i = html.index('id="ai-boxes-toggle-input"')
+    assert html.index('id="autoplay-buffer"') < i < html.index('id="hotkeys-hint"')
     # form.reset() on every series must not drop the remembered state
     assert "$('#ai-boxes-toggle-input').prop('checked', aiBoxesOn);" in html
