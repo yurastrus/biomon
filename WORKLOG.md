@@ -3,6 +3,34 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-07: CT photos linked by id instead of the stored name (deployed)
+
+**Why.** Stored photo names start with the location's exact lat/lon (all
+892,442 photos), and they were part of every photo URL (/identify JSON,
+gallery JSON, photo viewer, flagged list). Owner's choice: keep the names on
+disk and for new uploads (option B, no file moves, no backup churn), only mask
+them from users. Rejected for now: renaming files + rows (option A).
+
+**What changed (shared-ct).** New `/<lang>/camera-traps/photo-file/<id>/<thumb|raw>`
+(lookup by id, same `can_view_photo_file` check, raw falls back to the
+thumbnail); all pages and JSON use it; `debug_filename` dropped from the
+identify JSON. Old by-name routes now 404 unless the person is an admin or a
+manager. robots.txt disallows the new path. Tests:
+`tests/test_ct_photo_file_by_id.py`; identify-order and SEO tests adapted.
+
+**Found: GPS in EXIF.** A sample on the server: 5 of 300 thumbnails and 2 of
+64 raw files carry a GPS IFD. Those files still reveal a position to anyone
+who downloads the image. Not fixed yet.
+
+**Deployed 2026-12-07** (shared-ct `830a09a`, biomon `040bec6`, myproject
+`9cbcf38`; full suite 3380 passed, one unrelated setup flake in
+`test_pam_gap_routes` that passes on rerun; myproject 234 passed). No DB change,
+git pull + `kill -HUP` on both sites. Prod check on both: anonymous gets 200 on
+`/photo-file/<id>/thumb` of a public photo and 404 on the by-name URL; admin
+gets 200 by name; the identify JSON as admin carries `photo-file` URLs and no
+stored name. Deploy log on the server: `logs/deploy_photo_by_id_*.log`.
+Next: strip GPS from EXIF (Notion task in the pool, 2026-12-07).
+
 ## 2026-12-07: Blurred location coordinates deployed (biomon + myproject)
 
 **Order (graceful, no downtime):** `git pull` on biomon (workers untouched) →
