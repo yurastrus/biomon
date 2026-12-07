@@ -61,6 +61,7 @@ def robots_txt():
         'Disallow: /*/pam-static/',
         'Disallow: /thumbnails/',
         'Disallow: /photos/raw/',
+        'Disallow: /*/camera-traps/photo-file/',
         'Disallow: /*/audio/',
         # Auth-walled trees: they 302 to the sign-in page, which is how the
         # sibling property (yurastrus.dev) accumulated 691 "page with redirect".

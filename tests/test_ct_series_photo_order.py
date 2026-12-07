@@ -90,6 +90,8 @@ def test_identify_payload_is_in_shooting_order(ct, auth_client, make_ct_location
     resp = cl.get(NEXT_URL, query_string={'start_obs_id': obs.id})
 
     assert resp.status_code == 200
-    names = [p['debug_filename'] for p in resp.get_json()['photos']]
+    from app.camera_traps.models import Photo
+    name_by_id = dict(ct.query(Photo.id, Photo.system_filename).all())
+    names = [name_by_id[p['id']] for p in resp.get_json()['photos']]
     assert names == ['sys_I_00271a.JPG', 'sys_I_00271b.JPG', 'sys_I_00271c.JPG',
                      'sys_I_00272a.JPG']

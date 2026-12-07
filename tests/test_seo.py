@@ -159,6 +159,7 @@ def test_indexable_endpoints_matches_sitemap():
     'Disallow: /*/camera-traps/api/',
     'Disallow: /thumbnails/',
     'Disallow: /photos/raw/',
+    'Disallow: /*/camera-traps/photo-file/',
     'Disallow: /*/camera-traps/upload',
     'Disallow: /*?',
 ])
