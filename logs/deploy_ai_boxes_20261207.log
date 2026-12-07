@@ -1,0 +1,11 @@
+2026-12-07 deploy: "Рамки ШІ" on /identify (DeepFaune boxes)
+shared-ct e8fbb8c; biomon 3ff82df; myproject 1109d74. No DB change, no init script.
+myproject: pull + submodule update; admin test_client smoke of
+  /api/next-observation-for-identification?start_obs_id=147845 -> 200, page has toggle, css ?v=61;
+  is_ai_available() False on myproject (unchanged), get_observation_ai_prediction -> 3 boxes.
+  kill -HUP MainPID -> active, /uk/camera-traps/ 200.
+biomon: pull + submodule update; same smoke -> hint "Лисиця звичайна" 0.99, 3 boxes;
+  kill -HUP MainPID -> active, /uk/camera-traps/ 200, camera_traps.css?v=61, no errors in journal.
+Local tests: tests/test_ct_ai_boxes.py + AI suites pass; full suite 3319 passed, 1 failed + 1 error
+  (test_pam_sample_window_filters, test_institution_verifiers), both pass alone (order flakes, unrelated).
+myproject pytest 234 passed.
