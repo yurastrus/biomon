@@ -56,6 +56,15 @@ def test_public_photo_by_id_for_anonymous(client, photos):
     assert _get(client, f'/uk/camera-traps/photo-file/{p.id}/raw').data == b'raw'
 
 
+def test_save_as_name_is_neutral(client, photos):
+    """Browsers offer the Content-Disposition filename in "Save as"."""
+    p, *_ = photos
+    for kind in ('thumb', 'raw'):
+        cd = _get(client, f'/uk/camera-traps/photo-file/{p.id}/{kind}').headers['Content-Disposition']
+        assert '49_12345' not in cd
+        assert f'photo_{p.id}.jpg' in cd
+
+
 def test_raw_falls_back_to_the_thumbnail(client, photos):
     p, _, _, raws = photos
     os.remove(raws / NAME)
