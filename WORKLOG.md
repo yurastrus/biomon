@@ -7329,6 +7329,6 @@ locations were public. CT creates locations private (model default 1); 30 of
   HARNESS_FIXED_SAMPLE; pam = new `scripts/pam_verify_ui_harness.py` serving one
   real robin segment). Location names replaced by neutral codes, human sample
   dropped.
-- Open: publish `registration` (the two verification pages already link to it, so
-  the link 404s for anonymous readers until then). `data-access-and-security`
+- Registration page published the same day on the owner's request.
+  Open: `data-access-and-security`
   still has its short registration section; could link to the new page.
