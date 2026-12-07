@@ -22,7 +22,17 @@
   add no blank option.
 - **Test:** `tests/test_select2_multi_placeholder.py` flags any
   `{id: '', text: ''}` in app templates/JS without a `prop('multiple')` guard.
-- Not deployed.
+- **Wider sweep (same day):** every `<select multiple>` in biomon's main app and
+  all four submodules (shared-ct, shared-pam, shared-docs, shared-sdm) was
+  checked: static Jinja options (no blank), select2 `data:` rebuilds without a
+  blank (CT/PAM export, yearly table), and `new Option('', '')` appended
+  unselected (`dashboard_scope.js`, `pam_species_detailed`), which is safe. The
+  remaining blank options (`upload_fast`, `upload_video`, verification
+  interface, SDM atlas) sit in single selects. No other case found.
+- **Deployed 2026-12-07** to biomon only (myproject does not use shared-pam):
+  pull + submodule update + HUP; `/uk/pam/pam_overview` 200, and on biomon.app
+  the biotope list has no blank option and a pick gives one chip. Log:
+  `logs/deploy_pam_overview_empty_chip_biomon_*.log`.
 
 ## 2026-12-03: CT/PAM DOCX reports formatted in Chronicle of Nature style
 

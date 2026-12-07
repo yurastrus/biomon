@@ -1,0 +1,24 @@
+From https://github.com/yurastrus/biomon
+ * branch            master     -> FETCH_HEAD
+   5f5525d..7a05190  master     -> origin/master
+Fetching submodule app/pam
+From https://github.com/yurastrus/shared-pam
+   e807b12..4e1fd97  main       -> origin/main
+Updating 5f5525d..7a05190
+Fast-forward
+ WORKLOG.md                              | 21 +++++++++++++++++++++
+ app/pam                                 |  2 +-
+ tests/test_select2_multi_placeholder.py | 27 +++++++++++++++++++++++++++
+ 3 files changed, 49 insertions(+), 1 deletion(-)
+ create mode 100644 tests/test_select2_multi_placeholder.py
+Submodule path 'app/pam': checked out '4e1fd9776579533a075849495b1eba8215cf2458'
+7a05190 Bump shared-pam (no empty chip in pam_overview multi-selects); test, WORKLOG
+ 4e1fd9776579533a075849495b1eba8215cf2458 app/pam (remotes/origin/HEAD)
+HUP-ok
+camera-traps 200
+pam/overview 404
+pam_overview 200 -> 
+1
+Dec 07 08:37:23 ubuntu-4gb-nbg1-2 gunicorn[3438788]: [2026-12-07 08:37:23 +0000] [3438788] [ERROR] Worker (pid:3438796) was sent SIGTERM!
+Dec 07 08:37:23 ubuntu-4gb-nbg1-2 gunicorn[3438788]: [2026-12-07 08:37:23 +0000] [3438788] [ERROR] Worker (pid:3438797) was sent SIGTERM!
+Dec 07 08:37:23 ubuntu-4gb-nbg1-2 gunicorn[3438788]: [2026-12-07 08:37:23 +0000] [3438788] [ERROR] Worker (pid:3438795) was sent SIGTERM!
