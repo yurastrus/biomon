@@ -3,6 +3,63 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-07: research, weighted consensus for PAM verification (proposal only)
+
+**Ask:** port the CT weighted closing rule (votes weighted by each person's
+per-species record, `confirmed / (n + k)`) to PAM, to penalise newcomers and
+judge people per species.
+
+**Key difference found:** PAM verification is binary per segment (a BirdNET
+clip of ONE species: yes / no / don't know), not "which species". Closing lives
+in the pam_db trigger `update_segment_stats` (>= 2 yes/no votes, >= 2/3 one
+way), so every writer (vote route, sample import) goes through it.
+
+**Probe (read-only, prod pam_db via tunnel 5433):**
+`scripts/probe_pam_weighted_consensus.py`, output
+`logs/probe_pam_weighted_consensus_20261207.log`. Findings:
+- 26 332 pending, 8 141 archived, 416 completed segments; 15 584 yes/no votes
+  by 14 people; 7 727 segments have one voter, 3 883 have 2-3, only 215 split.
+- Graded agreement per person 89-99 %; "yes" is less reliable than "no" for
+  the main verifiers (user 3: yes 89 %, no 98.6 %).
+- Graded votes are dominated by amphibians (green toad, spadefoot, pool frog,
+  fire-bellied toad); owls and other birds have 50-200 graded votes each.
+- BirdNET confidence predicts consensus (< 0.3: ~15 % yes, >= 0.95: ~80 %).
+  Adding it one-sidedly to "yes" (CT style) wrecks rejections (T 1.49, ai 0.5:
+  ~1 900 closed segments reopen), and it would make BirdNET evaluation circular.
+- Without AI, k = 10: T 1.0 closes 3 578 of 3 759 currently closed, 0 flips,
+  0 single-voter closes; T 1.49 closes 3 368, 0 flips.
+
+**Owner's decision (same day):** implement with k = 10, T = 1.49, no BirdNET
+vote, plus admin service pages mirroring CT (accuracy, weights, settings).
+
+**Implemented (not deployed):**
+- `app/pam/consensus.py` (pure rule), `pam_settings.py`, `verifier_weights.py`
+  (refresh with advisory lock, daily auto-refresh after a vote, recheck of
+  waiting segments), `weights_routes.py` + `pam_verifier_weights.html`
+  (accuracy overall / on "yes" / on "no", weights, threshold and k editor with
+  Estimate, Recheck button). CSS block copied from CT, `pam_style.css?v=63`.
+- Migration `0012_weighted_consensus.sql`: `pam_settings`,
+  `pam_verifier_weights`, trigger with the weighted condition. Kept the 2/3
+  head condition (unlike CT's "> half") so every PAM reader that infers a
+  verdict from vote counts stays consistent; closed segments judged by 2/3 only.
+- Display: pending segments with >= 2 votes leaning one way are shown as
+  provisional (`single_*`) in charts and the species ranking; "consensus"
+  counters in two routes now count closed segments only.
+- `scripts/init_pam_weighted_consensus.py` (dry run on prod: 3 368 of 3 759
+  closed segments keep their verdict, 391 would have waited, 0 flips, 117
+  pending with >= 2 votes), UI harness `scripts/pam_verifier_weights_ui_harness.py`.
+- Tests: `tests/test_pam_consensus.py` (pure), `tests/test_pam_consensus_trigger.py`
+  (trigger + page on a throwaway Postgres via the dev package `pgserver`,
+  installed in venv, not in requirements; skipped without it). Fixed the SQLite
+  fixture of `test_species_admin` (segments.status). i18n: PAM domain cycle,
+  67 en strings.
+- Checked in the browser pane via the harness (page, editor, estimate; no
+  console errors). Rejected: computing the rule in Python only (the trigger is
+  the single path for every writer); BirdNET as a vote.
+
+**Next:** deploy (README "Weighted closing rule" -> Deploy): init script
+`--apply`, code, then `--fill-weights` switches the rule on.
+
 ## 2026-12-07: registration institutions as checkboxes (iOS "0 items")
 
 **Report:** an applicant on an iPhone ticked every institution on /register

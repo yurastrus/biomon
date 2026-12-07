@@ -250,15 +250,16 @@ def test_pam_ranking_carries_red_book_and_filtered_verification(app, pam_engine)
             "CREATE TABLE locations (location_id INTEGER PRIMARY KEY)",
             "CREATE TABLE recordings (recording_id INTEGER PRIMARY KEY, location_id INTEGER, datetime_start TEXT)",
             "CREATE TABLE detections (detection_id INTEGER PRIMARY KEY, species_id INTEGER, recording_id INTEGER, confidence REAL)",
-            "CREATE TABLE segments (id INTEGER PRIMARY KEY, verification_count INTEGER, positive_verifications INTEGER)",
+            "CREATE TABLE segments (id INTEGER PRIMARY KEY, verification_count INTEGER, positive_verifications INTEGER, "
+            "status TEXT DEFAULT 'completed')",
             "CREATE TABLE detection_verification_map (detection_id INTEGER PRIMARY KEY, segment_id INTEGER, verification_result INTEGER)",
             "INSERT INTO locations VALUES (1)",
             "INSERT INTO recordings VALUES (1, 1, '2026-10-15'), (2, 1, '2026-09-30')",
             "INSERT INTO detections VALUES (1, 1, 1, 0.9), (2, 1, 1, 0.9), (3, 1, 1, 0.9), "
             "(4, 1, 1, 0.9), (5, 1, 1, 0.9), (6, 1, 1, 0.9), (7, 1, 1, 0.5), "
             "(8, 1, 2, 0.9), (9, 2, 1, 0.9)",
-            "INSERT INTO segments VALUES (1, 1, 1), (2, 1, 1), (3, 3, 1), (4, 1, 0), "
-            "(5, 2, 1), (7, 2, 2), (8, 2, 2), (9, 0, 0)",
+            "INSERT INTO segments (id, verification_count, positive_verifications) VALUES "
+            "(1, 1, 1), (2, 1, 1), (3, 3, 1), (4, 1, 0), (5, 2, 1), (7, 2, 2), (8, 2, 2), (9, 0, 0)",
             "INSERT INTO detection_verification_map VALUES (1, 1, 1), (2, 2, NULL), "
             "(3, 3, NULL), (4, 4, NULL), (5, 5, NULL), (7, 7, 1), (8, 8, 1), (9, 9, NULL)",
         ):
