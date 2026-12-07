@@ -3,6 +3,27 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-07: Empty chip in PAM overview multi-select filters
+
+- **Symptom:** on `/pam/overview`, picking a value in "Біотопи" or "Локації"
+  added a second, empty closable chip next to it.
+- **Cause:** `refreshSelect` in `pam_overview.html` rebuilt every filter with a
+  leading `{id: '', text: ''}` placeholder option. In a `<select multiple>`
+  select2 4.1 leaves that option selected (`val()` = `[""]` right after the
+  rebuild, reproduced on a bare page); it is hidden while alone, then shows as a
+  blank chip once a real value joins it. Harmless for the API (empty string was
+  in the joined list) but looks broken.
+- **Fix (shared-pam 4e1fd97):** the blank option is added only when the element
+  is not `multiple`. Single-select taxonomy filters keep it (select2 needs it for
+  the placeholder).
+- **Other pages checked:** only `pam_overview` had it. `pam_species_detailed`
+  appends a blank `new Option('', '', false, false)` to its multi-selects, which
+  stays unselected (verified, no chip). CT/PAM export and yearly-table helpers
+  add no blank option.
+- **Test:** `tests/test_select2_multi_placeholder.py` flags any
+  `{id: '', text: ''}` in app templates/JS without a `prop('multiple')` guard.
+- Not deployed.
+
 ## 2026-12-03: CT/PAM DOCX reports formatted in Chronicle of Nature style
 
 - Why: the owner wants the reports to follow Ukrainian conventions for this kind
