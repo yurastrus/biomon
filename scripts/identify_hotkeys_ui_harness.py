@@ -41,6 +41,24 @@ ct_session.add_all([
     m.Species(id=3, scientific_name='Sus scrofa', category='mammal',
               common_name_ua='Кабан', common_name_en='Wild boar'),
 ])
+if os.environ.get('HARNESS_REAL_SPECIES'):
+    # Docs screenshots (2026-12-07): a species list shaped like production's
+    # (real categories and the special negative-id options), for guide pictures.
+    ct_session.query(m.Species).filter(m.Species.id > 0).update({'category': 'mammals'})
+    ct_session.add_all([m.Species(id=i, scientific_name=s, category=c, common_name_ua=u,
+                                  common_name_en=e) for i, s, c, u, e in [
+        (4, 'Cervus elaphus', 'mammals', 'Олень благородний', 'Red deer'),
+        (5, 'Meles meles', 'mammals', 'Борсук', 'Badger'),
+        (6, 'Lepus europaeus', 'mammals', 'Заєць сірий', 'Brown hare'),
+        (7, 'Canis lupus', 'mammals', 'Вовк', 'Grey wolf'),
+        (12, 'Garrulus glandarius', 'birds', 'Сойка', 'Eurasian jay'),
+        (-18, 'otherbird', 'birds', 'Птах', 'Bird'),
+        (-29, 'mammal', 'mammals', 'Ссавець', 'Mammal'),
+        (-5, 'Homo sapiens', 'other', 'Людина', 'Human'),
+        (-3, 'vehicle', 'other', 'Автомобіль', 'Car'),
+        (-2, 'other', 'other', 'Інший вид', 'Other species'),
+        (-6, 'not identifiable', 'other', 'Неможливо визначити', 'Not identifiable'),
+    ]])
 TAGS = [('Переміщення', 'Moving', 1), ('Самець', 'Male', 2), ('Харчування', 'Feeding', 3),
         ('Обслуговування фотопасток', 'Photo traps maintenance', 4), ('Самиця', 'Female', 5),
         ('Пильність', 'Vigilance', 6), ('Дорослий з потомством', 'Adult with juveniles', 7),
@@ -111,11 +129,15 @@ AI_NAMES = {'roe deer': 'Козуля', 'fox': 'Лисиця', 'wild boar': 'К�
             'bird corvid': 'Воронові', 'bird passerine': 'Горобцеподібні', 'badger': 'Борсук'}
 
 
-def _sample_series(obs):
+AI_NAMES_EN = {k: k.capitalize() for k in AI_NAMES}
+
+
+def _sample_series(obs, lang_code='uk'):
     from types import SimpleNamespace
     from app.camera_traps.ai_runner import ai_boxes_from_rows
     if AI_SAMPLES:
-        s = AI_SAMPLES[obs % len(AI_SAMPLES)]
+        fixed = os.environ.get('HARNESS_FIXED_SAMPLE')  # docs screenshots: same series every time
+        s = AI_SAMPLES[int(fixed) if fixed else obs % len(AI_SAMPLES)]
         photos = [{'id': obs * 100 + i, 'thumbnail_url': f'/__thumb/{p["f"]}',
                    'captured_at': f'2026-11-02 12:00:{i:02d}'} for i, p in enumerate(s['photos'])]
         rows = [SimpleNamespace(photo_id=obs * 100 + i, bbox_json=p['bbox'], base_label=p['label'],
@@ -134,8 +156,8 @@ def _sample_series(obs):
             rows.append(SimpleNamespace(photo_id=obs * 100 + i, bbox_json=box,
                                         base_label='roe deer', base_score=0.9 + i / 100,
                                         top1_label='roe deer'))
-    return photos, {'species_id': 2, 'species_label': 'Козуля', 'score': 0.95,
-                    'animal_count': 1, 'boxes': ai_boxes_from_rows(rows, AI_NAMES)}
+    return photos, {'species_id': 2, 'species_label': 'Roe deer' if lang_code == 'en' else 'Козуля', 'score': 0.95,
+                    'animal_count': 1, 'boxes': ai_boxes_from_rows(rows, AI_NAMES_EN if lang_code == 'en' else AI_NAMES)}
 
 
 def fake_next(lang_code):
@@ -144,7 +166,7 @@ def fake_next(lang_code):
     time.sleep(NEXT_DELAY)
     obs = next(_series)
     NEXT_CALLS.append({'served': obs, 'exclude': request.args.getlist('exclude_obs_id')})
-    photos, ai_prediction = _sample_series(obs)
+    photos, ai_prediction = _sample_series(obs, lang_code)
     return jsonify({
         'observation_id': obs, 'location_name': 'Харнес', 'review_mode': False,
         'photos': photos, 'ai_prediction': ai_prediction, 'my_identification': None,
@@ -204,4 +226,4 @@ def _login():
 
 
 if __name__ == '__main__':
-    app.run(port=5079, debug=False, use_reloader=False)
+    app.run(port=int(os.environ.get('HARNESS_PORT', 5079)), debug=False, use_reloader=False)

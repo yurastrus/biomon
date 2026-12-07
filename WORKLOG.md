@@ -7302,3 +7302,33 @@ locations were public. CT creates locations private (model default 1); 30 of
   `logs/series_duration_density_linear_20261202.png` (0-180 s). Animal curve
   has a sharp peak at ~13-14 s, likely a camera setting (burst + re-trigger
   delay); not checked.
+
+## 2026-12-07: beginner guides in /docs (registration, CT photos, PAM audio)
+- Audit of /uk/docs: no beginner how-tos existed. `camera-trap-verification` and
+  `pam-verification` were conceptual pages without screenshots (CT page still said
+  "two people must agree", outdated since weighted consensus); registration was
+  three lines inside `data-access-and-security`.
+- Done (author `yurastrus`, import log `logs/docs_import_beginner_guides_20261207.log`):
+  - new `general/registration` "Як зареєструватися на платформі", **draft**
+    (6 steps, 6 screenshots per language);
+  - `camera-trap-verification` rewritten in place as "Як верифікувати фото з
+    фотопасток" (stays published): annotated page tour, step-by-step check,
+    special answers (Пусто / groups / Неможливо визначити ≥5 / Інший вид never
+    closes), several species, skip/back/flag, AI boxes, hotkeys, simplified
+    weighted-consensus explanation;
+  - `pam-verification` rewritten in place as "Як верифікувати аудіо (ПАМ)"
+    (stays published): page tour, how to answer, decision rule (≥2 yes/no votes,
+    ≥2/3 agree; "Не знаю" not counted, 3 of them with no yes/no discard the
+    segment), queue order; kept AI-accuracy and data-reading sections.
+- Bundles (uk.md/en.md/images): `logs/docs_bundles_20261207/`.
+- Screenshots without logging in to prod: `scripts/docs_screenshots.py`
+  (headless Chrome over CDP, stdlib WebSocket) and recipes in
+  `scripts/docs_screenshots_beginner.py` (register = public prod form, only
+  typed into, never submitted; identify = `identify_hotkeys_ui_harness.py` with
+  real DeepFaune samples, new env HARNESS_PORT / HARNESS_REAL_SPECIES /
+  HARNESS_FIXED_SAMPLE; pam = new `scripts/pam_verify_ui_harness.py` serving one
+  real robin segment). Location names replaced by neutral codes, human sample
+  dropped.
+- Open: publish `registration` (the two verification pages already link to it, so
+  the link 404s for anonymous readers until then). `data-access-and-security`
+  still has its short registration section; could link to the new page.
