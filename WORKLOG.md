@@ -3,6 +3,59 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-07: Blurred location coordinates for CT and PAM (coded, not deployed)
+
+**Why.** An audit showed that verifiers (and anonymous visitors, for public
+locations) saw exact camera / recorder coordinates on the dashboards, species
+maps, gap-analysis pages, PAM manage-locations (read-only view of
+`pam_verifier`) and the PAM detailed Excel. The owner's concern is theft of
+equipment.
+
+**Decisions (owner, 2026-12-07).**
+- Exact point only for admins and managers of the location's institution;
+  everybody else gets a point shifted exactly 100 m in a random direction.
+  Public locations are blurred too.
+- The shifted point is stored in extra columns, like the real one, and is
+  redrawn only when the real coordinates change. The distance is one constant
+  (`BLUR_DISTANCE_M`) plus a recompute switch in the init script.
+- Analytics that do not show coordinates keep using the exact point.
+- GBIF/DwC export stays exact for analysts and managers within their own
+  (export) institutions. PAM's export could include public locations of other
+  institutions: those now go out shifted, uncertainty +100 m. CT's export was
+  already limited to export institutions.
+- Rejected: HMAC-derived offset without storage (one leaked secret reveals
+  every point at a known 100 m distance), snapping to a grid (cameras in one
+  cell collapse onto one point).
+
+**What was built.**
+- `coord_privacy.py` in shared-ct and shared-pam (independent copies): DDL with
+  a BEFORE INSERT/UPDATE trigger, `shown()` (never exact by accident; a missing
+  shifted point falls back to ~1 km rounding), `CoordView` per request.
+- CT: `/api/stats/locations`, `/api/stats/distribution-map`,
+  `/api/location/<id>`, gap-analysis points. Model declares the columns
+  (`FetchedValue`, the app never writes them).
+- PAM: manage-locations, `locations-with-status`, `get-locations-map`,
+  `get-unique-points` (and so the detailed Excel), gap-analysis points,
+  co-occurrence points/pairs/CSV (projected `x`/`y` too), DwC export.
+- `scripts/init_coord_blur.py` (dry run / `--apply` / `--recompute` /
+  `--only`), `scripts/check_coord_blur_schema.py` (prod schema without rows in
+  pgserver, init script, 13 endpoints x 6 roles: no 500s, no swallowed SQL
+  errors; log `logs/check_coord_blur_schema_20261207.log`).
+- Tests: `tests/test_coord_privacy.py` (helpers, trigger on pgserver incl.
+  recompute with a new distance, CT map API per role); PAM manage-locations
+  and service-status tests; fixtures of gap/co-occurrence tests updated.
+- Dry run on prod: ct_db 810 locations, pam_db 192, columns and trigger absent.
+
+**Not covered / to know.**
+- `quality_control` role still sees exact points on deployments/data-quality
+  (full-access role, unchanged).
+- Distances between co-occurring recorders stay exact (relative only).
+- Location names can reveal a place; EXIF GPS in raw CT photos not checked;
+  whether GeoServer publishes `ct_db.locations.geom` was not checked.
+
+**Next:** deploy when the owner asks: `scripts.init_coord_blur --apply` on prod
+BEFORE the code, then shared-ct / shared-pam pointers in biomon and myproject.
+
 ## 2026-12-07: PAM weighted consensus deployed to biomon.app
 
 **Order (chosen for zero downtime):** code first, then the migration, then the

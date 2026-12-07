@@ -185,7 +185,7 @@ def _session(*result_sets):
 
 def test_fetch_gap_data_assembles_effort_and_detections():
     session = _session(
-        [(1, 'L1', 49.8, 23.9), (2, 'L2', None, None)],          # locations
+        [(1, 'L1', 49.8, 23.9, 49.8009, 23.9), (2, 'L2', None, None, None, None)],  # locations
         [(1, D0, True), (1, D0 + timedelta(days=5), True),
          (1, D0 + timedelta(days=2), False), (1, date(1900, 1, 1), True)],  # series days
         [(1, D0, D0 + timedelta(days=9))],                         # deployments

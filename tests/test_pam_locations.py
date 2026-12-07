@@ -38,6 +38,8 @@ def _make_location_row(location_id=1, name='Тестова локація', lat=
     row.location_name_en = name_en
     row.lat = lat
     row.lon = lon
+    row.lat_public = lat + 0.0009   # ~100 m north (coord_privacy)
+    row.lon_public = lon
     row.institution_id = institution_id
     row.state_province = state_province
     return row
@@ -112,15 +114,18 @@ def _make_access_conn(has_access=True):
 
 def _make_status_conn(location_rows, last_rec_rows=(), visit_rows=()):
     """
-    Mock conn for api_get_pam_locations_with_status, three executes:
+    Mock conn for api_get_pam_locations_with_status, executes in order:
     1. locations (access-filtered), 2. last recording per location,
-    3. service visits with per-interval recording aggregates.
+    3. service visits with per-interval recording aggregates,
+    4. location_institutions of the managed institutions (coord_privacy,
+       non-admins only; none here, so every point is the shifted one).
     """
     mock_conn = MagicMock()
     locs = MagicMock(); locs.fetchall.return_value = list(location_rows)
     last = MagicMock(); last.fetchall.return_value = list(last_rec_rows)
     visits = MagicMock(); visits.fetchall.return_value = list(visit_rows)
-    mock_conn.execute.side_effect = [locs, last, visits]
+    links = MagicMock(); links.__iter__.return_value = iter([])
+    mock_conn.execute.side_effect = [locs, last, visits, links]
     return mock_conn
 
 
@@ -334,6 +339,26 @@ class TestManagePamLocationsContent(PamLocationTestBase):
         self.assertEqual(resp.status_code, 200)
         self.assertNotIn('Якась локація'.encode(), resp.data)
 
+    # ── Blurred coordinates (coord_privacy.py, 2026-12-07) ──────────────────
+    def _row_with_points(self):
+        row = _make_location_row(1, 'Реєстратор', lat=49.12345, lon=24.54321,
+                                 institution_id=self.inst_a.id)
+        row.lat_public, row.lon_public = 49.98765, 24.56789
+        return row
+
+    def test_verifier_sees_only_the_shifted_point(self):
+        """The read-only view of a verifier of the same institution."""
+        resp = self._get_with_mock_locations(self.pam_verifier.id, [self._row_with_points()])
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(b'49.98765', resp.data)
+        self.assertNotIn(b'49.12345', resp.data)
+        self.assertNotIn(b'24.54321', resp.data)
+
+    def test_manager_of_the_institution_sees_the_exact_point(self):
+        resp = self._get_with_mock_locations(self.manager.id, [self._row_with_points()])
+        self.assertIn(b'49.12345', resp.data)
+        self.assertNotIn(b'49.98765', resp.data)
+
     def test_manager_b_does_not_see_inst_a_locations(self):
         rows = [
             _make_location_row(1, 'Локація А-1', institution_id=self.inst_a.id),
@@ -427,6 +452,22 @@ class TestPamLocationsWithStatus(PamLocationTestBase):
         sql, loc_params = mock_conn.execute.call_args_list[0][0]
         self.assertEqual(loc_params['selected_loc_id'], 77)
         self.assertIn('li_perm', str(sql))   # access condition still applies
+
+    def test_verifier_gets_the_shifted_point(self):
+        """Service-mode markers of a verifier (no managed institution)."""
+        mock_conn = _make_status_conn([_make_location_row(5, 'Р', lat=49.12345, lon=24.54321)])
+        _login(self.client, self.pam_verifier.id)
+        with patch('app.pam.routes.get_pam_db_connection', return_value=mock_conn):
+            item = self.client.get(self.URL).get_json()[0]
+        self.assertAlmostEqual(item['latitude'], 49.12345 + 0.0009)
+        self.assertEqual(mock_conn.execute.call_count, 3)   # no link lookup needed
+
+    def test_admin_gets_the_exact_point(self):
+        mock_conn = _make_status_conn([_make_location_row(5, 'Р', lat=49.12345, lon=24.54321)])
+        _login(self.client, self.admin.id)
+        with patch('app.pam.routes.get_pam_db_connection', return_value=mock_conn):
+            item = self.client.get(self.URL).get_json()[0]
+        self.assertEqual((item['latitude'], item['longitude']), (49.12345, 24.54321))
 
     def test_location_response_has_required_fields(self):
         """Each JSON item contains the expected keys."""

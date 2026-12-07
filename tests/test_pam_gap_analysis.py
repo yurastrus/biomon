@@ -224,7 +224,8 @@ def _conn(*row_sets):
 def test_fetch_gap_data_assembles_effort_scores_and_verification():
     lon, lat = 23.5, 50.0
     conn = _conn(
-        [(1, 'Точка', None, lat, lon, True), (2, 'Без координат', 'No coords', None, None, False)],
+        [(1, 'Точка', None, lat, lon, lat + 0.0009, lon, True),
+         (2, 'Без координат', 'No coords', None, None, None, None, False)],
         [(1, D0, 300), (1, D0 + timedelta(days=1), 60), (9, D0, 5)],     # 9: out of scope
         [(1, 5, 300), (1, 6, 60), (1, None, 5)],
         [(1, D0, 10, 0.97, False), (1, D0 + timedelta(days=1), 10, None, True),
@@ -280,8 +281,9 @@ def test_location_activity_uses_latest_service_history(purposes, active):
     stmt, params = mock.execute.call_args.args
     with create_engine('sqlite://').connect() as conn:
         conn.execute(text('CREATE TABLE locations (location_id INTEGER, location_name TEXT, '
-                          'location_name_en TEXT, lat REAL, lon REAL)'))
-        conn.execute(text("INSERT INTO locations VALUES (1, 'Recorder', NULL, 50, 23)"))
+                          'location_name_en TEXT, lat REAL, lon REAL, '
+                          'lat_public REAL, lon_public REAL)'))
+        conn.execute(text("INSERT INTO locations VALUES (1, 'Recorder', NULL, 50, 23, 50.0009, 23)"))
         conn.execute(text('CREATE TABLE service_visits (id INTEGER, location_id INTEGER, '
                           'visit_datetime TEXT, visit_purpose_id INTEGER)'))
         # Insert in reverse order to ensure chronology, not row order, wins.
@@ -292,7 +294,7 @@ def test_location_activity_uses_latest_service_history(purposes, active):
 
 
 def test_fetch_gap_data_skips_species_query_without_detections():
-    conn = _conn([(1, 'Т', 'P', 50.0, 23.5, False)], [(1, D0, 60)], [], [], [])
+    conn = _conn([(1, 'Т', 'P', 50.0, 23.5, 50.0009, 23.5, False)], [(1, D0, 60)], [], [], [])
     data = ga.fetch_gap_data(conn, '1=1', {}, taxon='bats')
     assert conn.execute.call_count == 5
     assert data.species == {}

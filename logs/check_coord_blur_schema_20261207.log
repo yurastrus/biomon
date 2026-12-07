@@ -1,0 +1,309 @@
+C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\flask_limiter\_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+  warnings.warn(
+[2026-12-07 18:04:10,698] WARNING in errors: [http] 403 Forbidden /uk/pam/manage-locations
+[2026-12-07 18:04:10,815] WARNING in errors: [http] 403 Forbidden /uk/api/pam/cooccurrence/run?species=Strix+aluco&start_date=2025-01-01&end_date=2026-12-31
+[2026-12-07 18:04:10,817] WARNING in errors: [http] 403 Forbidden /uk/api/pam/cooccurrence/sweep?species=Strix+aluco&start_date=2025-01-01&end_date=2026-12-31
+[2026-12-07 18:04:10,818] WARNING in errors: [http] 403 Forbidden /uk/api/pam/data-preview?start_date=2025-01-01&end_date=2026-12-31
+[2026-12-07 18:04:10,818] WARNING in errors: [http] 403 Forbidden /uk/api/pam/export-detailed-data?species=Strix+aluco&start_date=2025-01-01&end_date=2026-12-31
+[2026-12-07 18:04:10,926] WARNING in errors: [http] 403 Forbidden /uk/api/pam/cooccurrence/run?species=Strix+aluco&start_date=2025-01-01&end_date=2026-12-31
+[2026-12-07 18:04:10,927] WARNING in errors: [http] 403 Forbidden /uk/api/pam/cooccurrence/sweep?species=Strix+aluco&start_date=2025-01-01&end_date=2026-12-31
+[2026-12-07 18:04:10,927] WARNING in errors: [http] 403 Forbidden /uk/api/pam/data-preview?start_date=2025-01-01&end_date=2026-12-31
+[2026-12-07 18:04:10,965] ERROR in utils: Weather Util Critical Error: (psycopg2.errors.UndefinedTable) relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+[SQL: 
+            SELECT date FROM weather.daily_archive 
+            WHERE latitude = %(lat)s AND longitude = %(lon)s 
+            AND date BETWEEN %(start_date)s AND %(end_date)s
+            AND (
+                date <= %(cutoff_date)s
+                OR
+                updated_at >= %(refresh_time)s
+            )
+        ]
+[parameters: {'lat': 49.94, 'lon': 23.7, 'start_date': '2025-01-01', 'end_date': '2026-12-31', 'cutoff_date': datetime.date(2026, 11, 30), 'refresh_time': datetime.datetime(2026, 12, 6, 18, 4, 10, 965901)}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Traceback (most recent call last):
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1963, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 943, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\IuriiStrus\repositories\biomon\app\pam\utils.py", line 2027, in get_weather_data
+    result = conn.execute(existing_valid_query, {
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1415, in execute
+    return meth(
+           ^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 523, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1637, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1842, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1982, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1963, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 943, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+[SQL: 
+            SELECT date FROM weather.daily_archive 
+            WHERE latitude = %(lat)s AND longitude = %(lon)s 
+            AND date BETWEEN %(start_date)s AND %(end_date)s
+            AND (
+                date <= %(cutoff_date)s
+                OR
+                updated_at >= %(refresh_time)s
+            )
+        ]
+[parameters: {'lat': 49.94, 'lon': 23.7, 'start_date': '2025-01-01', 'end_date': '2026-12-31', 'cutoff_date': datetime.date(2026, 11, 30), 'refresh_time': datetime.datetime(2026, 12, 6, 18, 4, 10, 965901)}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+[2026-12-07 18:04:11,382] ERROR in utils: Weather Util Critical Error: (psycopg2.errors.UndefinedTable) relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+[SQL: 
+            SELECT date FROM weather.daily_archive 
+            WHERE latitude = %(lat)s AND longitude = %(lon)s 
+            AND date BETWEEN %(start_date)s AND %(end_date)s
+            AND (
+                date <= %(cutoff_date)s
+                OR
+                updated_at >= %(refresh_time)s
+            )
+        ]
+[parameters: {'lat': 49.94, 'lon': 23.7, 'start_date': '2025-01-01', 'end_date': '2026-12-31', 'cutoff_date': datetime.date(2026, 11, 30), 'refresh_time': datetime.datetime(2026, 12, 6, 18, 4, 11, 382157)}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Traceback (most recent call last):
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1963, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 943, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\IuriiStrus\repositories\biomon\app\pam\utils.py", line 2027, in get_weather_data
+    result = conn.execute(existing_valid_query, {
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1415, in execute
+    return meth(
+           ^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 523, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1637, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1842, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1982, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1963, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 943, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+[SQL: 
+            SELECT date FROM weather.daily_archive 
+            WHERE latitude = %(lat)s AND longitude = %(lon)s 
+            AND date BETWEEN %(start_date)s AND %(end_date)s
+            AND (
+                date <= %(cutoff_date)s
+                OR
+                updated_at >= %(refresh_time)s
+            )
+        ]
+[parameters: {'lat': 49.94, 'lon': 23.7, 'start_date': '2025-01-01', 'end_date': '2026-12-31', 'cutoff_date': datetime.date(2026, 11, 30), 'refresh_time': datetime.datetime(2026, 12, 6, 18, 4, 11, 382157)}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+[2026-12-07 18:04:11,409] WARNING in errors: [http] 403 Forbidden /uk/pam/manage-locations
+[2026-12-07 18:04:11,416] WARNING in errors: [http] 403 Forbidden /uk/api/pam/cooccurrence/run?species=Strix+aluco&start_date=2025-01-01&end_date=2026-12-31
+[2026-12-07 18:04:11,417] WARNING in errors: [http] 403 Forbidden /uk/api/pam/cooccurrence/sweep?species=Strix+aluco&start_date=2025-01-01&end_date=2026-12-31
+[2026-12-07 18:04:11,422] WARNING in errors: [http] 403 Forbidden /uk/api/pam/export-detailed-data?species=Strix+aluco&start_date=2025-01-01&end_date=2026-12-31
+[2026-12-07 18:04:11,459] ERROR in utils: Weather Util Critical Error: (psycopg2.errors.UndefinedTable) relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+[SQL: 
+            SELECT date FROM weather.daily_archive 
+            WHERE latitude = %(lat)s AND longitude = %(lon)s 
+            AND date BETWEEN %(start_date)s AND %(end_date)s
+            AND (
+                date <= %(cutoff_date)s
+                OR
+                updated_at >= %(refresh_time)s
+            )
+        ]
+[parameters: {'lat': 49.94, 'lon': 23.7, 'start_date': '2025-01-01', 'end_date': '2026-12-31', 'cutoff_date': datetime.date(2026, 11, 30), 'refresh_time': datetime.datetime(2026, 12, 6, 18, 4, 11, 458829)}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Traceback (most recent call last):
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1963, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 943, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\IuriiStrus\repositories\biomon\app\pam\utils.py", line 2027, in get_weather_data
+    result = conn.execute(existing_valid_query, {
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1415, in execute
+    return meth(
+           ^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 523, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1637, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1842, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1982, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1963, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 943, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+[SQL: 
+            SELECT date FROM weather.daily_archive 
+            WHERE latitude = %(lat)s AND longitude = %(lon)s 
+            AND date BETWEEN %(start_date)s AND %(end_date)s
+            AND (
+                date <= %(cutoff_date)s
+                OR
+                updated_at >= %(refresh_time)s
+            )
+        ]
+[parameters: {'lat': 49.94, 'lon': 23.7, 'start_date': '2025-01-01', 'end_date': '2026-12-31', 'cutoff_date': datetime.date(2026, 11, 30), 'refresh_time': datetime.datetime(2026, 12, 6, 18, 4, 11, 458829)}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+dumping schemas (read only)...
+[ct]
+  schema loaded, 4 statement(s) skipped (PostGIS)
+[pam]
+  schema loaded, 9 statement(s) skipped (PostGIS)
+[ct] locations 2; columns MISSING; trigger MISSING; without shifted point 2; distance in code 100 m
+[ct] applied: trigger at 100 m, 2 location(s) given a new point
+[ct] now: trigger blur distance 100 m; without shifted point 0; shift 99.8..100.1 m over 2 location(s)
+[pam] locations 2; columns MISSING; trigger MISSING; without shifted point 2; distance in code 100 m
+[pam] applied: trigger at 100 m, 2 location(s) given a new point
+[pam] now: trigger blur distance 100 m; without shifted point 0; shift 100.0..100.0 m over 2 location(s)
+ok   200 anon     /uk/camera-traps/api/stats/locations
+ok   200 anon     /uk/camera-traps/api/stats/distribution-map
+ok   302 anon     /uk/camera-traps/api/location/1
+ok   302 anon     /uk/camera-traps/api/gap-analysis/grid
+ok   200 anon     /uk/api/pam/get-locations-map
+ok   200 anon     /uk/api/pam/get-unique-points
+ok   302 anon     /uk/pam/manage-locations
+ok   302 anon     /uk/api/pam/locations-with-status
+ok   302 anon     /uk/api/pam/gap-analysis/grid
+ok   302 anon     /uk/api/pam/cooccurrence/run
+ok   302 anon     /uk/api/pam/cooccurrence/sweep
+ok   302 anon     /uk/api/pam/data-preview
+ok   302 anon     /uk/api/pam/export-detailed-data
+ok   200 verif    /uk/camera-traps/api/stats/locations
+ok   200 verif    /uk/camera-traps/api/stats/distribution-map
+ok   200 verif    /uk/camera-traps/api/location/1
+ok   200 verif    /uk/camera-traps/api/gap-analysis/grid
+ok   200 verif    /uk/api/pam/get-locations-map
+ok   200 verif    /uk/api/pam/get-unique-points
+ok   403 verif    /uk/pam/manage-locations
+ok   200 verif    /uk/api/pam/locations-with-status
+ok   200 verif    /uk/api/pam/gap-analysis/grid
+ok   403 verif    /uk/api/pam/cooccurrence/run
+ok   403 verif    /uk/api/pam/cooccurrence/sweep
+ok   403 verif    /uk/api/pam/data-preview
+ok   403 verif    /uk/api/pam/export-detailed-data
+ok   200 pverif   /uk/camera-traps/api/stats/locations
+ok   200 pverif   /uk/camera-traps/api/stats/distribution-map
+ok   200 pverif   /uk/camera-traps/api/location/1
+ok   200 pverif   /uk/camera-traps/api/gap-analysis/grid
+ok   200 pverif   /uk/api/pam/get-locations-map
+ok   200 pverif   /uk/api/pam/get-unique-points
+ok   200 pverif   /uk/pam/manage-locations
+ok   200 pverif   /uk/api/pam/locations-with-status
+ok   200 pverif   /uk/api/pam/gap-analysis/grid
+ok   403 pverif   /uk/api/pam/cooccurrence/run
+ok   403 pverif   /uk/api/pam/cooccurrence/sweep
+ok   403 pverif   /uk/api/pam/data-preview
+ok   200 pverif   /uk/api/pam/export-detailed-data
+ok   200 boss     /uk/camera-traps/api/stats/locations
+ok   200 boss     /uk/camera-traps/api/stats/distribution-map
+ok   200 boss     /uk/camera-traps/api/location/1
+ok   200 boss     /uk/camera-traps/api/gap-analysis/grid
+ok   200 boss     /uk/api/pam/get-locations-map
+ok   200 boss     /uk/api/pam/get-unique-points
+ok   200 boss     /uk/pam/manage-locations
+ok   200 boss     /uk/api/pam/locations-with-status
+ok   200 boss     /uk/api/pam/gap-analysis/grid
+ok   400 boss     /uk/api/pam/cooccurrence/run
+ok   400 boss     /uk/api/pam/cooccurrence/sweep
+ok   200 boss     /uk/api/pam/data-preview
+ok   200 boss     /uk/api/pam/export-detailed-data
+ok   200 analyst  /uk/camera-traps/api/stats/locations
+ok   200 analyst  /uk/camera-traps/api/stats/distribution-map
+ok   200 analyst  /uk/camera-traps/api/location/1
+ok   200 analyst  /uk/camera-traps/api/gap-analysis/grid
+ok   200 analyst  /uk/api/pam/get-locations-map
+ok   200 analyst  /uk/api/pam/get-unique-points
+ok   403 analyst  /uk/pam/manage-locations
+ok   200 analyst  /uk/api/pam/locations-with-status
+ok   200 analyst  /uk/api/pam/gap-analysis/grid
+ok   403 analyst  /uk/api/pam/cooccurrence/run
+ok   403 analyst  /uk/api/pam/cooccurrence/sweep
+ok   200 analyst  /uk/api/pam/data-preview
+ok   403 analyst  /uk/api/pam/export-detailed-data
+ok   200 admin    /uk/camera-traps/api/stats/locations
+ok   200 admin    /uk/camera-traps/api/stats/distribution-map
+ok   200 admin    /uk/camera-traps/api/location/1
+ok   200 admin    /uk/camera-traps/api/gap-analysis/grid
+ok   200 admin    /uk/api/pam/get-locations-map
+ok   200 admin    /uk/api/pam/get-unique-points
+ok   200 admin    /uk/pam/manage-locations
+ok   200 admin    /uk/api/pam/locations-with-status
+ok   200 admin    /uk/api/pam/gap-analysis/grid
+ok   400 admin    /uk/api/pam/cooccurrence/run
+ok   400 admin    /uk/api/pam/cooccurrence/sweep
+ok   200 admin    /uk/api/pam/data-preview
+ok   200 admin    /uk/api/pam/export-detailed-data
+
+no 500s 
