@@ -3,6 +3,36 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-07: "Рамки ШІ" toggle on /identify (DeepFaune boxes) — not committed
+
+- **Ask:** a checkbox next to autoplay, remembered between sessions, that draws
+  thin red DeepFaune boxes over the photo with the classifier confidence.
+- **What is stored (checked on prod, read only):** `ai_predictions.bbox_json`,
+  ONE best box per photo (first animal box, else human/vehicle). 843k rows,
+  764k with a bbox, ~600k of those are (0,0,0,0) = nothing detected, ~164k real.
+  Coordinates are **pixels of the classified file**, not 0..1 as the adapter
+  docstring claimed (fixed the docstring). The worker uses raw if present,
+  else the thumbnail; on prod max x2 = 960 and thumbnails are 760-960 px wide,
+  so the frame is the thumbnail. No detector confidence is stored.
+- **Done (shared-ct):** `ai_runner.get_observation_ai_boxes` + pure
+  `ai_boxes_from_rows`; `get_observation_ai_prediction` now returns `boxes`
+  `{photo_id: {x1..y2, label, score}}` from the winning model, non-zero only.
+  Caption = per-photo `base_label`/`base_score` (top-1 label when 'undefined'),
+  mapped to the species name via `ai_label_map`. A failure there logs and
+  returns `{}`, the hint itself is unaffected.
+  `identification.html`: checkbox "▭ Рамки ШІ" (localStorage `ct-ai-boxes`,
+  off by default), layer placed over the letterboxed picture, box in % of the
+  shown thumbnail's natural size; skipped if it does not fit the thumbnail
+  (measured on another file). Redraws on frame change, image load, resize.
+  CSS in `camera_traps.css` (cache `?v=61`). EN translations added.
+- **Tests:** `tests/test_ct_ai_boxes.py`.
+- **Local check:** `scripts/identify_hotkeys_ui_harness.py` now serves boxes;
+  `HARNESS_AI_BOXES=<dir>` with `ai_box_samples.json` + `ai_box_thumbs/` uses
+  real prod thumbnails and boxes (launch config `identify-ai-boxes-ui`).
+  Boxes land on the animals for 760, 866 and 960 px thumbnails.
+- **Left:** commit (shared-ct, then biomon pointer), deploy biomon + myproject.
+  No DB change.
+
 ## 2026-12-07: Empty chip in PAM overview multi-select filters
 
 - **Symptom:** on `/pam/overview`, picking a value in "Біотопи" or "Локації"

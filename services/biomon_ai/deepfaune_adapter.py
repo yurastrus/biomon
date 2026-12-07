@@ -257,8 +257,10 @@ def _safe_int(value) -> Optional[int]:
 def _bbox_to_dict(bbox) -> Optional[dict]:
     """Convert a numpy-array bbox to a plain dict for JSONB.
 
-    DeepFaune returns the bbox as [x1, y1, x2, y2] in normalized coordinates
-    (0..1 of the image dimensions).
+    DeepFaune returns the bbox as [x1, y1, x2, y2] in PIXELS of the file it
+    was given (ultralytics xyxy in orig_img space), not 0..1: in practice the
+    thumbnail (760-960 px wide), so /identify divides by the shown thumbnail's
+    natural size. No detection gives (0, 0, 0, 0). Checked on prod 2026-12-07.
     """
     if bbox is None:
         return None

@@ -6,6 +6,8 @@ Touches no real database. Serves on http://127.0.0.1:5079; open /__login
 first (logs in a fake admin and lands on /uk/camera-traps/identify).
 
     venv/Scripts/python scripts/identify_hotkeys_ui_harness.py
+
+AI boxes: set HARNESS_AI_BOXES to a folder with real samples (see _sample_series).
 """
 import itertools
 import os
@@ -95,18 +97,66 @@ NEXT_CALLS = []
 NEXT_DELAY = float(os.environ.get('HARNESS_NEXT_DELAY', '0.6'))
 
 
+# "Рамки ШІ" (2026-12-07): HARNESS_AI_BOXES=<dir> with ai_box_samples.json
+# ([{obs, photos: [{f, bbox, label, score, top1}]}]) and ai_box_thumbs/<f>
+# serves real thumbnails with their real DeepFaune boxes. Without it the SVG
+# frames get a synthetic box (frame 3 has none, frame 1 sits at the top edge).
+AI_BOX_DIR = os.environ.get('HARNESS_AI_BOXES')
+AI_SAMPLES = []
+if AI_BOX_DIR:
+    import json
+    with open(os.path.join(AI_BOX_DIR, 'ai_box_samples.json'), encoding='utf-8') as fh:
+        AI_SAMPLES = json.load(fh)
+AI_NAMES = {'roe deer': 'Козуля', 'fox': 'Лисиця', 'wild boar': 'Кабан', 'red deer': 'Олень',
+            'bird corvid': 'Воронові', 'bird passerine': 'Горобцеподібні', 'badger': 'Борсук'}
+
+
+def _sample_series(obs):
+    from types import SimpleNamespace
+    from app.camera_traps.ai_runner import ai_boxes_from_rows
+    if AI_SAMPLES:
+        s = AI_SAMPLES[obs % len(AI_SAMPLES)]
+        photos = [{'id': obs * 100 + i, 'thumbnail_url': f'/__thumb/{p["f"]}',
+                   'captured_at': f'2026-11-02 12:00:{i:02d}'} for i, p in enumerate(s['photos'])]
+        rows = [SimpleNamespace(photo_id=obs * 100 + i, bbox_json=p['bbox'], base_label=p['label'],
+                                base_score=p['score'], top1_label=p['top1'])
+                for i, p in enumerate(s['photos'])]
+    else:
+        photos = [{'id': obs * 100 + i, 'thumbnail_url': f'/__img/{obs}/{i}',
+                   'captured_at': f'2026-11-02 12:00:{i:02d}'} for i in range(6)]
+        sizes = [(960, 720), (866, 649), (822, 616)]
+        rows = []
+        for i in range(6):
+            w, h = sizes[i % 3]
+            box = (None if i == 2 else
+                   {'x1': w * 0.30, 'y1': 2.0 if i == 0 else h * 0.40,
+                    'x2': w * 0.55, 'y2': h * 0.75})
+            rows.append(SimpleNamespace(photo_id=obs * 100 + i, bbox_json=box,
+                                        base_label='roe deer', base_score=0.9 + i / 100,
+                                        top1_label='roe deer'))
+    return photos, {'species_id': 2, 'species_label': 'Козуля', 'score': 0.95,
+                    'animal_count': 1, 'boxes': ai_boxes_from_rows(rows, AI_NAMES)}
+
+
 def fake_next(lang_code):
     import time
     from flask import jsonify, request
     time.sleep(NEXT_DELAY)
     obs = next(_series)
     NEXT_CALLS.append({'served': obs, 'exclude': request.args.getlist('exclude_obs_id')})
+    photos, ai_prediction = _sample_series(obs)
     return jsonify({
         'observation_id': obs, 'location_name': 'Харнес', 'review_mode': False,
-        'photos': [{'thumbnail_url': f'/__img/{obs}/{i}', 'captured_at': f'2026-11-02 12:00:{i:02d}'}
-                   for i in range(6)],
-        'ai_prediction': None, 'my_identification': None,
+        'photos': photos, 'ai_prediction': ai_prediction, 'my_identification': None,
     })
+
+
+@app.route('/__thumb/<path:name>')
+def _thumb(name):
+    from flask import abort, send_from_directory
+    if not AI_BOX_DIR:
+        abort(404)
+    return send_from_directory(os.path.join(AI_BOX_DIR, 'ai_box_thumbs'), name)
 
 
 def fake_submit(lang_code):
