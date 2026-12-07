@@ -33,6 +33,14 @@
   pull + submodule update + HUP; `/uk/pam/pam_overview` 200, and on biomon.app
   the biotope list has no blank option and a pick gives one chip. Log:
   `logs/deploy_pam_overview_empty_chip_biomon_*.log`.
+- **Hardening, also deployed 2026-12-07 (shared-pam 823c076):** the two harmless
+  spots that still appended an (unselected) blank option to multi-selects now
+  add none: `dashboard_scope.js` (institution/ecoregion filter on
+  `pam_overview` and `pam_detailed`) and `updateSelectOptions` in
+  `pam_species_detailed.html` (biotopes, locations). Test extended. Live check
+  on biomon.app, both pages, all three filters: no blank option, one chip per
+  pick, placeholder back after clearing. Log:
+  `logs/deploy_pam_multiselect_blank_biomon_*.log`.
 
 ## 2026-12-03: CT/PAM DOCX reports formatted in Chronicle of Nature style
 

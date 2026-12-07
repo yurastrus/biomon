@@ -1,0 +1,8 @@
+Submodule path 'app/pam': checked out '823c07600864ea199ff7bfe5d1d8e8d77d8792db'
+203f9fc Bump shared-pam (no blank option in multi-select rebuilds); test
+ 823c07600864ea199ff7bfe5d1d8e8d77d8792db app/pam (remotes/origin/HEAD)
+pam_overview 200
+species_detailed 404
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
