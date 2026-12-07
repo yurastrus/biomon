@@ -1,0 +1,22 @@
+== 2026-12-07T10:09:41+00:00 before: 57e1bb6
+From https://github.com/yurastrus/biomon
+ * branch            master     -> FETCH_HEAD
+   57e1bb6..89caa44  master     -> origin/master
+Updating 57e1bb6..89caa44
+Fast-forward
+ WORKLOG.md                              |  22 +++++++++++
+ app/templates/register.html             |  64 +++++++++++++++++++++++++-------
+ messages.pot                            |  39 ++++++++++---------
+ tests/test_verification_institutions.py |  25 +++++++++++++
+ translations/en/LC_MESSAGES/messages.mo | Bin 42823 -> 42874 bytes
+ translations/en/LC_MESSAGES/messages.po |  43 +++++++++++----------
+ translations/uk/LC_MESSAGES/messages.mo | Bin 519 -> 519 bytes
+ translations/uk/LC_MESSAGES/messages.po |  47 ++++++++++++++---------
+ 8 files changed, 170 insertions(+), 70 deletions(-)
+after: 89caa44
+HUP 3438788
+register uk: 200
+register en: 200
+ct: 200
+checkboxes: 32
+select-multiple left: 0

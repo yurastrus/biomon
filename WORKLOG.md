@@ -23,7 +23,10 @@ translation updated (root i18n cycle). Tests: two new in
 `tests/test_verification_institutions.py`; registration suites 76 passed.
 Checked in the browser pane at 375 px (5 regions, 32 boxes, counters update).
 
-**Not deployed.** Root repo only (no submodule); deploy = pull + HUP.
+**Deployed 2026-12-07 10:09 UTC** (graceful: pull 57e1bb6..89caa44 + HUP, no
+restart, no DB change). Smoke: /uk and /en register 200, 32 checkboxes, no
+`<select id="institutions">` left, CT hub 200, biomon.app/en shows the new
+counter. Log `logs/deploy_register_checkboxes_*.log`.
 
 ## 2026-12-07: "Рамки ШІ" toggle on /identify (DeepFaune boxes) — not committed
 
