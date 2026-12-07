@@ -1,0 +1,6 @@
+weights rows: 160
+[('verifier_experience_k', '10'), ('weighted_consensus_threshold', '1.49')]
+fn has weighted rule: True
+[('archived', 8141), ('completed', 416), ('pending', 26332)]
+200 161933 True
+200 b'{"close_now_new":0,"close_now_old":0,"close_now_species":[],"gained":[],"lost":[],"new":1.49,"new_k":10.0,"old":1.49,"old_k":10.0,"pair_new":0.745,"pair_old":0.745,"pending_total":117}\n'

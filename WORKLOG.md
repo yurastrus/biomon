@@ -3,6 +3,36 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-07: PAM weighted consensus deployed to biomon.app
+
+**Order (chosen for zero downtime):** code first, then the migration, then the
+weights. The new code tolerates missing tables, while the reverse order would
+leave a window where old workers render new templates (pam_admin links
+`pam.pam_verifier_weights_page`, which old workers do not have).
+
+1. `git pull` on the server first aborted: an untracked
+   `logs/deploy_register_checkboxes_20261207_1009.log` collided with the committed
+   copy (byte-identical, moved to /tmp). Nothing had changed, no HUP had run.
+2. Pull + submodule (shared-pam 700a117) + `kill -HUP` in one chain. Smoke:
+   /uk/camera-traps/ 200, /uk/pam 200, new page 302 anonymous, 200 as admin
+   (with tables still missing).
+3. Dry run on prod: 3,759 closed segments, 3,368 same verdict, 391 would wait,
+   0 flips; 117 pending with >= 2 votes. Old `update_segment_stats` saved to
+   server `logs/pam_update_segment_stats_before_0012_20261207_1303.sql`.
+4. `--apply`: migration 0012, threshold 1.49, k 10 seeded.
+5. Weights filled: 160 person x species rows, so the rule is on. Estimate API:
+   0 of 117 pending would close now (they lack a 2/3 majority anyway), so the
+   "recheck" button was not pressed. Segment statuses unchanged (archived 8,141,
+   completed 416, pending 26,332): closed segments are never recomputed.
+6. Journal: only the usual "Exception during reset" from old workers closing a
+   stale SSL connection at HUP (same pattern on Dec 5, 6 and earlier today).
+
+**Revert without code:** `INSERT INTO pam_settings (key, value) VALUES
+('consensus_mode','majority')`; full revert of the trigger from the saved SQL.
+
+Logs: server `logs/deploy_pam_weighted_consensus_{code,dryrun,apply}_20261207_*.log`,
+local `logs/deploy_pam_weighted_consensus_fill_20261207.log`.
+
 ## 2026-12-07: research, weighted consensus for PAM verification (proposal only)
 
 **Ask:** port the CT weighted closing rule (votes weighted by each person's
