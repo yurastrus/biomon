@@ -3,6 +3,65 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-08: Propose a missing species from /identify (coded, not deployed)
+
+**Why.** Verifiers often see a species that is not in the list and write to
+the owner. A read-only probe of prod: 510 series carry an "Other species" (-2)
+vote from 19 people, only 5 with a comment naming the animal (Крук, Павук,
+"Щур?"...). The names were lost, and since 2026-11-29 "Other species" never
+closes a series, so those series wait forever.
+
+**What.** Under the species list on /identify: "➕ Виду немає у списку" opens
+a small form (Ukrainian name, Latin name if known, group: mammals / birds /
+other). "Запропонувати й обрати" creates a proposal and selects it. Pending
+proposals show to every verifier as the group "Запропоновані (чекають
+перевірки)", so the second person picks the same one instead of retyping it.
+The empty search result has a "Запропонувати вид" link that prefills the form
+with the query (Latin letters go to the Latin field).
+
+**Storage (option B of three).** New table `species_proposals`; the vote is
+stored as "Other species" (-2) with `identifications.proposal_id`. Consensus,
+exports, cleanup, analytics and myproject see nothing new: the series simply
+waits as with any "Other species" vote. Rejected options: a `pending` status
+on `species` (every reader of `species` would need a filter, one missed spot
+leaks an unreviewed name into DwC exports), and free text only (no grouping
+of spellings, no way to join an existing proposal).
+
+**Admin.** `/admin/species` shows "Запропоновані види" on top: names, group,
+author, series/people, a link to a photo, a "looks like existing species X"
+hint. Actions: "Схвалити…" (new-species form prefilled; taxonomy from the GBIF
+backbone match when a Latin name is given at species rank), "Об'єднати" with
+an existing species (look-alike preselected), "Відхилити" (votes stay -2).
+Approve and merge rewrite the proposal's -2 votes to the real species (a
+person who named both on the same photo keeps one row, UNIQUE key) and recount
+consensus for pending series. Completed series are not recounted.
+
+**Rules.** At least one name and a group. Same name as an active species ->
+that species is returned and selected (no proposal). Same name as a pending
+proposal -> reused. At most 5 open proposals per person. One species outside
+the list per answer (two -2 rows would break UNIQUE(photo, user, species)).
+A stale page voting for an already approved/merged proposal votes for the
+real species. No notifications (owner's decision).
+
+**Speed.** /identify: one query on a few-row table inside a savepoint. Submit:
+proposals are read only when an entry carries one. Admin-only paths do the
+rest. Partial index `identifications(proposal_id) WHERE NOT NULL`.
+
+**Files.** shared-ct: `species_proposals.py` (new), `models.py`
+(`SpeciesProposal`, `Identification.proposal_id`), `routes.py` (identify,
+validation, submit, step-back answer), `species_admin.py` + both templates,
+`identification.html`, CSS (`?v=62`), translations. biomon:
+`scripts/init_species_proposals.py`, `tests/test_ct_species_proposals.py`
+(22 tests), conftest, harness `identify-hotkeys-ui` (proposals table).
+Checked in the harness: search -> link -> form prefilled, Enter in the form
+proposes and never submits the identification, payload
+`{species_id: -2, proposal_id: 1}`.
+
+**Deploy (not done).** `venv/bin/python -m scripts.init_species_proposals`
+(dry run), then `--apply` BEFORE code (the model declares the column; ct_db is
+shared, one run covers myproject), then shared-ct -> pointers in biomon and
+myproject, `kill -HUP`.
+
 ## 2026-12-08: Per-institution verification statistics page (deployed)
 
 **Deployed 2026-12-08** (shared-ct `192a030`, biomon `a922b04`, myproject

@@ -197,7 +197,7 @@ def test_step_back_payload_carries_my_answer(ct, series, species, voters):
     assert resp.status_code == 200
     mine = resp.get_json()['my_identification']
     assert mine == {'species_id': fox.id, 'quantity': 1, 'comment': 'нотатка',
-                    'behavior_ids': [walking.id]}
+                    'behavior_ids': [walking.id], 'proposal_id': None}
 
 
 def test_step_back_payload_has_no_answer_for_other_verifiers(ct, series, species, voters):

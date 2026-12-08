@@ -28,7 +28,7 @@ from app.camera_traps import models as m  # noqa: E402
 
 ct_engine = create_engine('sqlite://', connect_args={'check_same_thread': False},
                           poolclass=StaticPool)
-for t in (m.Species.__table__, m.BehaviorType.__table__):
+for t in (m.Species.__table__, m.BehaviorType.__table__, m.SpeciesProposal.__table__):
     t.create(bind=ct_engine)
 ct_session = sessionmaker(bind=ct_engine)()
 ct_session.add_all([
@@ -72,6 +72,9 @@ ct_session.close = lambda: None
 
 patch('app.camera_traps.routes.get_ct_session', return_value=ct_session).start()
 patch('app.camera_traps.routes.close_ct_session').start()
+# Species proposals (2026-12): "Виду немає у списку" and the pending group.
+patch('app.camera_traps.species_proposals.get_ct_session', return_value=ct_session).start()
+patch('app.camera_traps.species_proposals.close_ct_session').start()
 patch('app.camera_traps.routes.get_species_ranking', return_value={}).start()
 patch('app.camera_traps.routes.get_behavior_ranking', return_value={}).start()
 # AI filter list: "Empty" sits mid-alphabet in the real query, the template

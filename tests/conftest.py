@@ -165,6 +165,7 @@ def ct_session():
         m.UploadBatch.__table__,
         m.Photo.__table__,
         m.BehaviorType.__table__,
+        m.SpeciesProposal.__table__,
         m.Identification.__table__,
         m.UserProfile.__table__,
     ]
