@@ -3,7 +3,16 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-12-08: Per-institution verification statistics page (coded, not deployed)
+## 2026-12-08: Per-institution verification statistics page (deployed)
+
+**Deployed 2026-12-08** (shared-ct `192a030`, biomon `a922b04`, myproject
+`32637d3`; myproject pytest 234 passed). No DB change: git pull + `kill -HUP`
+on both. Prod checks (test_client as real users, read-only): admin list 200
+with links, institution 1 page ~1 s, species/all-time 200; a single-institution
+user sees 1 link, own page 200, another institution 404. myproject smoked
+before HUP (pages + `/api/next-observation-for-identification` 200).
+Logs: `logs/deploy_inst_verification_stats_*` on the server.
+
 
 **What.** Institution names on `/<lang>/camera-traps/institution-stats` now
 link (same window) to `/<lang>/camera-traps/institution-stats/<id>`: how and
