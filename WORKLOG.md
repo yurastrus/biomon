@@ -7631,3 +7631,10 @@ locations were public. CT creates locations private (model default 1); 30 of
   preview at 1300 px and 375 px.
 - Deployed to biomon (pull + HUP): `logs/deploy_pam_top_verifiers_bars_biomon_*.log`.
   No DB change; shared-pam is not used by myproject.
+
+## 2026-12-08 Hub section order: work sections first
+
+- CT hub (`/<lang>/camera-traps/`): "Робота" moved above "Аналітика"; PAM hub (`/<lang>/pam`): "Верифікація" moved above "Аналітика". Admin/Management sections stay last.
+- Supersedes #40 (analytics first on the CT hub), at the user's request: the people who open the hub daily come to work, not to read charts.
+- `tests/test_ct_hub_order.py` rewritten to check the order of `hub-section-title` headings on both hubs.
+- Not deployed. Deploy = git pull + `kill -HUP` on biomon and myproject (template only, no DB change).

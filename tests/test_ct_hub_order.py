@@ -1,20 +1,28 @@
 """
-#40: camera-trap landing page — the "Analytics" section comes FIRST
-(aligned with the PAM hub: public analytics on top, role-based sections below).
+Hub section order on the CT and PAM landing pages.
+
+History: #40 (earlier) put "Analytics" first on the CT hub. Superseded on
+2026-12-08 at the user's request: the working sections come first, i.e.
+"Робота" on the CT hub and "Верифікація" on the PAM hub, analytics below.
 """
-from unittest.mock import patch
+import re
 
 
-def test_ct_overview_analytics_before_work(auth_client, db_session):
-    """Admin sees both "Analytics" and "Work" — analytics must come first."""
+def _section_titles(body):
+    return re.findall(r'class="hub-section-title">([^<]+)<', body)
+
+
+def test_ct_overview_work_first(auth_client, db_session):
     cl = auth_client(role='admin')
     resp = cl.get('/uk/camera-traps/')
     assert resp.status_code == 200
-    body = resp.get_data(as_text=True)
-    i_analytics = body.find('>{}'.format('Аналітика'))
-    if i_analytics == -1:
-        i_analytics = body.find('Аналітика')
-    i_work = body.find('Робота')
-    assert i_analytics != -1, 'секція «Аналітика» не знайдена'
-    assert i_work != -1, 'секція «Робота» не знайдена'
-    assert i_analytics < i_work, 'секція «Аналітика» має бути вище за «Робота»'
+    titles = _section_titles(resp.get_data(as_text=True))
+    assert titles[:2] == ['Робота', 'Аналітика'], titles
+
+
+def test_pam_home_verification_first(auth_client, db_session):
+    cl = auth_client(role='admin')
+    resp = cl.get('/uk/pam')
+    assert resp.status_code == 200
+    titles = _section_titles(resp.get_data(as_text=True))
+    assert titles[:2] == ['Верифікація', 'Аналітика'], titles
