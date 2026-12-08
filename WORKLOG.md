@@ -13,6 +13,14 @@ test_client (GET only) on both hosts: /identify 200 with the button,
 next-observation API 200, /admin/species 200. Logs:
 `logs/deploy_species_proposals_{dryrun,apply}_*` on the server.
 
+**Fix, same day (deployed: shared-ct `63610d4`, biomon `882ce93`, myproject
+`2d4d329`).** The proposal form was always open and the "➕" toggle looked dead:
+`.species-proposal-form {display: flex}` beats the `[hidden]` attribute. Added
+`.species-proposal-form[hidden] {display: none}`; the toggle is now an amber
+dashed outline (not the primary blue), with aria-expanded. CSS `?v=63`.
+Regression test checks the rule. Lesson: any class that sets `display` on an
+element toggled with `hidden` needs its own `[hidden]` rule.
+
 **Why.** Verifiers often see a species that is not in the list and write to
 the owner. A read-only probe of prod: 510 series carry an "Other species" (-2)
 vote from 19 people, only 5 with a comment naming the animal (Крук, Павук,
