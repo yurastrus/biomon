@@ -3,6 +3,29 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-08: "⬇ GIF" on /identify, series as an animated GIF (coded, not deployed)
+
+**What.** A small button in the autoplay row (after "кадр/с") downloads the
+series on screen as a GIF. Frame delay = current autoplay speed (1000/fps ms).
+Shown to analyst, manager and admin (`can_export_gif = has_role('analyst')`,
+role hierarchy), hidden from plain verifiers.
+
+**How.** Fully in the browser: frames are the same `photo-file/<id>/thumb`
+thumbnails the page already shows, scaled to max 640 px wide, per-frame
+256-colour palette, encoded by `gifenc@1.0.3` loaded from jsdelivr on first
+click (dynamic `import()`, CSP already allows jsdelivr). Capped at 300 frames.
+File name `series_<obs_id>.gif` (no stored filename, which embeds coordinates;
+GIF carries no EXIF). Rejected: server-side encoding (CPU on a busy box, new
+endpoint to secure for no gain, since the frames are already in the browser).
+
+**Limits.** Role gating is UI-only by nature: a verifier already sees every
+frame. Long series (video frames) make large files (~2-300 KB per frame at
+640 px for real photos).
+
+**Checked.** `tests/test_ct_identify_gif.py` (button per role, delay, name);
+harness `identify-hotkeys-ui`: valid GIF89a, 6 frames, 25 cs at 4 fps, 640x480.
+Deploy: no DB change, `shared-ct` → pointers in biomon and myproject.
+
 ## 2026-12-07: CT photos linked by id instead of the stored name (deployed)
 
 **Why.** Stored photo names start with the location's exact lat/lon (all
