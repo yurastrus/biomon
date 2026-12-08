@@ -313,3 +313,14 @@ def test_proposal_routes_are_admin_only(ct, species, voters):
     assert resp.status_code in (302, 403)
     from app.camera_traps.models import SpeciesProposal
     assert ct.get(SpeciesProposal, pid).status == 'pending'
+
+
+def test_proposal_form_starts_closed_and_can_close():
+    """`.species-proposal-form {display: flex}` beats the [hidden] attribute,
+    so the form stayed open and the toggle seemed dead (fixed 2026-12-08)."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1] / 'app' / 'camera_traps'
+    css = (root / 'static' / 'css' / 'camera_traps.css').read_text(encoding='utf-8')
+    assert '.species-proposal-form[hidden] { display: none; }' in css
+    html = (root / 'templates' / 'identification.html').read_text(encoding='utf-8')
+    assert 'id="propose-species-form" class="species-proposal-form" hidden' in html
