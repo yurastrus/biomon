@@ -3,7 +3,15 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-12-08: Propose a missing species from /identify (coded, not deployed)
+## 2026-12-08: Propose a missing species from /identify (deployed)
+
+**Deployed 2026-12-08** (shared-ct `5e44c53`, biomon `0303994`, myproject
+`4cc0177`; myproject pytest 234 passed). `init_species_proposals` dry run,
+then `--apply` on ct_db (2 s, table + column + partial index), then biomon
+pull + HUP, myproject pull + smoke before HUP + HUP. Prod checks as admin via
+test_client (GET only) on both hosts: /identify 200 with the button,
+next-observation API 200, /admin/species 200. Logs:
+`logs/deploy_species_proposals_{dryrun,apply}_*` on the server.
 
 **Why.** Verifiers often see a species that is not in the list and write to
 the owner. A read-only probe of prod: 510 series carry an "Other species" (-2)
@@ -57,7 +65,7 @@ Checked in the harness: search -> link -> form prefilled, Enter in the form
 proposes and never submits the identification, payload
 `{species_id: -2, proposal_id: 1}`.
 
-**Deploy (not done).** `venv/bin/python -m scripts.init_species_proposals`
+**Deploy order.** `venv/bin/python -m scripts.init_species_proposals`
 (dry run), then `--apply` BEFORE code (the model declares the column; ct_db is
 shared, one run covers myproject), then shared-ct -> pointers in biomon and
 myproject, `kill -HUP`.
