@@ -3,6 +3,34 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-08: AI filter "Не пусто" now includes labels with no species (deployed)
+
+**Deployed** (shared-ct `1d186f6`, biomon `552e5f9`, myproject `15fe681`;
+myproject pytest 234 passed).
+
+**Question.** On /identify, Розточчя showed "Будь-який (2298)" and "Не пусто
+(35)", and "any - empty" did not equal "not empty". Read-only probes on prod
+(user 1): YNNP 2254 candidate series = 2153 DeepFaune "empty" + 94 series whose
+winning label has no species row (`prediction_species_id` NULL) + 7 others;
+PSNNP 13109 = 12559 empty + 455 unmapped + ~95. Overall ~1.9k series with an
+unmapped label sat in "Будь-який" but in neither "Пусто" nor "Не пусто", and
+no AI filter could reach them. The small "not empty" numbers themselves are
+right: DeepFaune calls almost every pending series in those parks empty.
+
+**Change (owner chose option 2 of 2).** "Не пусто" = every series whose
+winning AI answer is not "empty", unmapped labels included: count (LEFT JOIN
+species, a NULL row adds to `not_empty` and gets no list item) and filter
+(`observations_subq_for_ai_group`: outer join, `species_id IS NULL OR
+scientific_name != 'empty'`). "Лише тварини" is unchanged. A series with no
+prediction at all is still outside "Не пусто" (none today). Rejected for now:
+option 1, mapping the unmapped labels to species in the label map (would
+also name those series; still possible later).
+
+**Checked on prod before HUP:** ALL 33782 - 25703 = 8079 = not_empty, YNNP
+2250 - 2153 = 97, Розточчя 2266 - 2165 = 101; page counter for YNNP: any 2248,
+empty 2153, not_empty 95. Seen in passing, not touched: YNNP "Лише тварини"
+shows 3 in the list but the counter gave 0.
+
 ## 2026-12-08: Propose a missing species from /identify (deployed)
 
 **Deployed 2026-12-08** (shared-ct `5e44c53`, biomon `0303994`, myproject
