@@ -7616,3 +7616,18 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Registration page published the same day on the owner's request.
   Open: `data-access-and-security`
   still has its short registration section; could link to the new page.
+
+## 2026-12-08: PAM top verifiers as bars (deployed)
+
+- `/pam/verification/segments`, block "Топ верифікаторів (за фільтром)": the plain
+  numbered list left most of the full-width card empty. Now each row is rank, login,
+  a horizontal bar and the count (CSS grid in `pam_style.css`, `?v=64`).
+- Import accounts are muted: `/api/pam/verification/top-verifiers` adds `is_system`
+  (username starts with "system"); such rows go last, grey, without a rank, and the
+  bar scale is set by the top human so "system (import)" does not squash the rest.
+- Alternatives offered: two columns, or a narrower card next to the summary; the
+  owner chose bars.
+- Tests: `tests/test_pam_top_verifiers.py`; PAM suite 1128 passed. Checked on a static
+  preview at 1300 px and 375 px.
+- Deployed to biomon (pull + HUP): `logs/deploy_pam_top_verifiers_bars_biomon_*.log`.
+  No DB change; shared-pam is not used by myproject.
