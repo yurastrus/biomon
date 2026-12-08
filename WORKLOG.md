@@ -3,6 +3,56 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-08: Per-institution verification statistics page (coded, not deployed)
+
+**What.** Institution names on `/<lang>/camera-traps/institution-stats` now
+link (same window) to `/<lang>/camera-traps/institution-stats/<id>`: how and
+when verification happens in one institution. Toggle "По людях / По видах"
+for the table (today / week / month / year / total, plus active days and
+series per active day for people, number of verifiers for species), and an
+analytics block with a period switch (90 d / 365 d / all time): cards (checks,
+distinct series, active verifiers, days with verification, checks per active
+day, median days upload -> first vote and -> closing vote, queue now), charts
+by month (stacked by top 6 people or species), ISO week of year, hour of day,
+weekday, a weekday x hour heatmap, top 15, speed histogram, verifiers per
+closed series and the open queue by number of votes.
+
+**Unit.** One "check" = one person's verification of one series. Rows are
+collapsed in SQL to (series, person, species) with MIN(created_at), then in
+Python to (series, person). Times converted to Europe/Kyiv
+(`identifications.created_at` is timestamptz, server tz UTC). Closing time
+has no column, so "closing vote" = last vote of a completed/archived series.
+
+**Access (user asked mid-task).** Not every logged-in user: admin opens any
+institution, others only one in `ct_access.allowed_institution_ids`; else 404
+(no existence leak; also for users without institutions). On the list the
+name is a link only where the viewer may open it. Data inside are scoped with
+`get_institution_filter(..., selected_inst_id=[id])`. Names: full name for
+manager/admin, username otherwise (as on /contributors).
+
+**Files.** shared-ct: `verification_stats.py` (fetch + pure
+`build_verification_stats`), route `institution_verification_stats` in
+`routes.py`, `templates/institution_verification_stats.html`, link in
+`institution_stats.html`, CT-domain translations. biomon:
+`tests/test_ct_institution_verification_stats.py` (15 tests), harness
+`scripts/verification_stats_ui_harness.py` (port 5086, `/__login`,
+`/__login/verifier`; real ct_db read-only), launch.json entry.
+
+**Checks.** Full suite 3402 passed, 44 skipped
+(`logs/pytest_verification_stats_20261208.log`). Harness on prod ct_db:
+RSNR page ~1.5 s (species mode, all time ~1.9 s) over the remote connection,
+charts render, no console errors; verifier of institution 1 gets only that
+link and 404 on institution 9. RSNR queue chart is tiny because only 67 of
+26 343 series are open (verified by a direct count).
+
+**Rejected.** SQL-side aggregation per chart (eight GROUP BYs, timezone SQL
+differing between PostgreSQL and SQLite): largest institution has ~54k
+(series, person) pairs, fetched in ~1 s, so one fetch plus pure Python is
+simpler and testable.
+
+**Deploy.** No DB change, no packages: shared-ct -> pointer in biomon and
+myproject, `git pull` + `kill -HUP`.
+
 ## 2026-12-08: "⬇ GIF" on /identify, series as an animated GIF (deployed)
 
 **Deployed 2026-12-08** (shared-ct `f1a20ee`, biomon `5f3a5a0`, myproject
