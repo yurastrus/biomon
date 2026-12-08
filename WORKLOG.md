@@ -3,7 +3,15 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-12-08: "⬇ GIF" on /identify, series as an animated GIF (coded, not deployed)
+## 2026-12-08: "⬇ GIF" on /identify, series as an animated GIF (deployed)
+
+**Deployed 2026-12-08** (shared-ct `f1a20ee`, biomon `5f3a5a0`, myproject
+`740c9f6`; myproject pytest 234 passed). No DB change: git pull + `kill -HUP`
+on both. Prod check (read-only view render with `login_user`): button shown to
+analyst, manager, admin, hidden from a plain ct_verifier; myproject identify
+and next-observation API 200 as admin. Logs: `logs/deploy_identify_gif_*`.
+Check trap: grep for `id="series-gif-btn"`, not the bare id, which the JS
+always contains.
 
 **What.** A small button in the autoplay row (after "кадр/с") downloads the
 series on screen as a GIF. Frame delay = current autoplay speed (1000/fps ms).

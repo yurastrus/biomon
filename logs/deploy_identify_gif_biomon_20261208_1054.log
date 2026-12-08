@@ -1,0 +1,6 @@
+channel_setup_fwd_listener_tcpip: cannot listen to port: 5433
+Submodule path 'app/camera_traps': checked out 'f1a20eea3a1fc4cbff90aebc4994441fe512d1b1'
+5f3a5a0 Bump shared-ct: series as GIF on /identify; tests, WORKLOG
+f1a20ee identify: download series as GIF (analyst+), autoplay frame rate
+ct 200
+identify 302

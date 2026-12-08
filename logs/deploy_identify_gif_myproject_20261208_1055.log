@@ -1,0 +1,12 @@
+Submodule path 'app/camera_traps': checked out 'f1a20eea3a1fc4cbff90aebc4994441fe512d1b1'
+740c9f6 Bump shared-ct: series as GIF on /identify
+/var/www/myproject/venv/lib/python3.12/site-packages/flask_limiter/_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+  warnings.warn(
+[2026-12-08 08:55:24,783] INFO in __init__: MyProject startup
+[2026-12-08 08:55:25,555] INFO in routes: Species ranking cache updated with 58 species
+[2026-12-08 08:55:25,841] INFO in routes: Behavior ranking cache updated with 14 behaviors
+[2026-12-08 08:55:26,153] INFO in routes: Photos order for observation 32765:
+[2026-12-08 08:55:26,153] INFO in routes:   Index 0: photo 152899 - 12.12.2023 08:06:04
+identify 200 gif btn True
+next-obs 200
+myproject root 302
