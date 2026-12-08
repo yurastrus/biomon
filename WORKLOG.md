@@ -7741,3 +7741,10 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Supersedes #40 (analytics first on the CT hub), at the user's request: the people who open the hub daily come to work, not to read charts.
 - `tests/test_ct_hub_order.py` rewritten to check the order of `hub-section-title` headings on both hubs.
 - Deployed 2026-12-08: biomon (git pull + HUP) and myproject (shared-ct bump b15d48d, pytest 234 passed, HUP). Checked on prod as admin: CT hub Робота, Аналітика, Адміністрування; PAM hub Верифікація, Аналітика, Управління.
+
+## 2026-12-08 Volunteer guide: how to propose a missing species
+
+- Page `camera-trap-verification` (uk + en) got a section "Якщо виду немає у списку" / "If the species is not in the list": search first, the "Запропонувати вид" link or the "➕ Виду немає у списку" button, fields, group, "Запропонувати й обрати", then what happens after review (vote counts as "Other species" until approved/merged, then moves automatically; rejected stays -2; reuse pending proposals; one per answer, at most 5 pending per person).
+- "Special answers" table row for a missing species now points to the proposal button instead of "Other species"; the "Other species" bullet says to propose the species when you know it.
+- Two new screenshots from the `identify-hotkeys-ui` harness (790 px viewport, so the crop is 1:1).
+- Bundle: `logs/docs_bundles_20261208/camera-trap-verification/` (exported from prod, edited). Dry run and import on the server with `--update --author yurastrus`; `flask docs translations`: all in step. Log: `logs/docs_import_propose_species_20261208.log`. Checked live: both languages show the section and the images return 200.
