@@ -46,6 +46,21 @@ def test_group_counts_follow_the_group_filter_rules():
     assert len(opts['items']) == 5
 
 
+def test_label_without_a_species_counts_as_not_empty():
+    """2026-12-08: any - empty = not empty. A DeepFaune label with no species
+    row (prediction_species_id NULL) used to fall out of every group: 94 of
+    2254 series in YNNP, ~1.9k overall. It has no item in the list."""
+    opts = _options([
+        _row(-1, 'empty', None, 500, cand_total=600),
+        _row(None, None, None, 60, cand_total=600),
+        _row(2, 'Capreolus capreolus', 'Animalia', 40, cand_total=600),
+    ])
+    counts = opts['group_counts']
+    assert counts == {'': 600, 'not_empty': 100, 'animals': 40}
+    assert counts[''] - 500 == counts['not_empty']
+    assert [i['id'] for i in opts['items']] == [-1, 2]
+
+
 def test_no_predictions_gives_no_counts():
     assert _options([]) == {'items': [], 'group_counts': {}}
 

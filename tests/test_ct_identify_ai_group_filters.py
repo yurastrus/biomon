@@ -88,6 +88,14 @@ def test_not_empty_excludes_empty_and_nothing_else(app):
     assert 'Homo sapiens' not in sql
 
 
+def test_not_empty_keeps_labels_without_a_species(app):
+    """2026-12-08: a label with no species is an answer, and not "empty"."""
+    with app.app_context():
+        sql = _sql(observations_subq_for_ai_group(AI_GROUP_NOT_EMPTY))
+    assert 'LEFT OUTER JOIN species' in sql
+    assert 'species_id IS NULL OR' in sql
+
+
 def test_animals_excludes_non_animals_by_taxonomy(app):
     with app.app_context():
         sql = _sql(observations_subq_for_ai_group(AI_GROUP_ANIMALS))
