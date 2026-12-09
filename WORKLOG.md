@@ -7812,3 +7812,11 @@ locations were public. CT creates locations private (model default 1); 30 of
 - "Special answers" table row for a missing species now points to the proposal button instead of "Other species"; the "Other species" bullet says to propose the species when you know it.
 - Two new screenshots from the `identify-hotkeys-ui` harness (790 px viewport, so the crop is 1:1).
 - Bundle: `logs/docs_bundles_20261208/camera-trap-verification/` (exported from prod, edited). Dry run and import on the server with `--update --author yurastrus`; `flask docs translations`: all in step. Log: `logs/docs_import_propose_species_20261208.log`. Checked live: both languages show the section and the images return 200.
+
+## 2026-12-09 PAM location save 500 (InvalidRequestError, rid 987dfa55b521)
+
+- Report: a manager (uid 76) saving a location on `/uk/pam/manage-locations` got "Помилка на сервері ... 987dfa55b521 [InvalidRequestError]". Journal: `POST /uk/pam/api/update-location/513`, `conn.begin()` raised "connection has already initialized a Transaction ... via autobegin".
+- Cause: `_user_can_edit_pam_location(conn, ...)` runs a SELECT for non-admins on the same `engine.connect()` connection; SQLAlchemy 2 autobegins, so the following `with conn.begin()` fails. Admins skip the SELECT, which is why it went unnoticed. `delete_pam_location` had the same bug for every role (data-guard SELECTs on recordings/service_visits). The route tests used MagicMock, which has no autobegin.
+- Fix (shared-pam): `conn.rollback()` before `with conn.begin()` in both routes (ends the read-only transaction). Other `conn.begin()` sites in PAM checked: none follow a SELECT on the same connection.
+- Tests: `TestPamLocationWriteOnRealConnection` in `tests/test_pam_locations.py` uses a real SQLite engine; both tests fail without the fix and pass with it. File: 105 passed.
+- State: committed and pushed (shared-pam + biomon bump). Not deployed yet.
