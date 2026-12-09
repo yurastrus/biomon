@@ -1075,6 +1075,66 @@ class TestPamDeleteLocation(PamLocationTestBase):
         self.assertEqual(self._post(self.admin, conn).status_code, 409)
 
 
+class TestPamLocationWriteOnRealConnection(PamLocationTestBase):
+    """A real SQLAlchemy connection autobegins on the first SELECT, so a later
+    conn.begin() raised InvalidRequestError (rid 987dfa55b521, 2026-12-09:
+    a manager's save on /pam/manage-locations). MagicMock hides this."""
+
+    def setUp(self):
+        super().setUp()
+        from sqlalchemy import create_engine, text
+        from sqlalchemy.pool import StaticPool
+        self.engine = create_engine('sqlite://', poolclass=StaticPool,
+                                    connect_args={'check_same_thread': False})
+        with self.engine.begin() as c:
+            for ddl in (
+                "CREATE TABLE locations (location_id INTEGER PRIMARY KEY,"
+                " location_name TEXT, location_name_en TEXT)",
+                "CREATE TABLE location_institutions (location_id INTEGER, institution_id INTEGER)",
+                "CREATE TABLE location_biotopes (location_id INTEGER, biotope_id INTEGER)",
+                "CREATE TABLE recordings (location_id INTEGER)",
+                "CREATE TABLE service_visits (location_id INTEGER)",
+            ):
+                c.execute(text(ddl))
+            c.execute(text("INSERT INTO locations VALUES (101, 'Стара', 'Old')"))
+            c.execute(text("INSERT INTO location_institutions VALUES (101, :i)"),
+                      {'i': self.inst_a.id})
+
+    def tearDown(self):
+        self.engine.dispose()
+        super().tearDown()
+
+    def _scalar(self, sql):
+        from sqlalchemy import text
+        with self.engine.connect() as c:
+            return c.execute(text(sql)).scalar()
+
+    def test_update_after_access_select_commits(self):
+        from sqlalchemy import text
+
+        def access_check(conn, location_id):
+            # What the manager path does: a SELECT on the same connection.
+            return conn.execute(text("SELECT 1 FROM location_institutions"
+                                     " WHERE location_id = :l"), {'l': location_id}).fetchone() is not None
+
+        _login(self.client, self.admin.id)
+        with patch('app.pam.routes.get_pam_db_connection', side_effect=self.engine.connect), \
+             patch('app.pam.routes._user_can_edit_pam_location', side_effect=access_check):
+            resp = self.client.post('/uk/pam/api/update-location/101', json={
+                'name': 'Нова', 'name_en': 'New', 'institution_ids': [self.inst_b.id]})
+        self.assertEqual(resp.status_code, 200, resp.get_data(as_text=True))
+        self.assertEqual(self._scalar("SELECT location_name FROM locations"), 'Нова')
+        self.assertEqual(self._scalar("SELECT institution_id FROM location_institutions"),
+                         self.inst_b.id)
+
+    def test_delete_after_data_guard_selects_commits(self):
+        _login(self.client, self.admin.id)
+        with patch('app.pam.routes.get_pam_db_connection', side_effect=self.engine.connect):
+            resp = self.client.post('/uk/pam/api/location/101/delete')
+        self.assertEqual(resp.status_code, 200, resp.get_data(as_text=True))
+        self.assertEqual(self._scalar("SELECT COUNT(*) FROM locations"), 0)
+
+
 # ════════════════════════════════════════════════════════════════════════════
 # 3b. API LOCATIONS-WITH-STATUS — FORECAST MATH (battery/SD days_left)
 #     Guards the data consumed by the service-mode marker popup on manage-locations.
