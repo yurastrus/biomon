@@ -7819,4 +7819,4 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Cause: `_user_can_edit_pam_location(conn, ...)` runs a SELECT for non-admins on the same `engine.connect()` connection; SQLAlchemy 2 autobegins, so the following `with conn.begin()` fails. Admins skip the SELECT, which is why it went unnoticed. `delete_pam_location` had the same bug for every role (data-guard SELECTs on recordings/service_visits). The route tests used MagicMock, which has no autobegin.
 - Fix (shared-pam): `conn.rollback()` before `with conn.begin()` in both routes (ends the read-only transaction). Other `conn.begin()` sites in PAM checked: none follow a SELECT on the same connection.
 - Tests: `TestPamLocationWriteOnRealConnection` in `tests/test_pam_locations.py` uses a real SQLite engine; both tests fail without the fix and pass with it. File: 105 passed.
-- State: committed and pushed (shared-pam + biomon bump). Not deployed yet.
+- State: deployed 2026-12-09 on biomon (git pull + HUP; PAM is biomon-only). Smoke: /uk/pam and /uk/camera-traps/ 200, no errors in the journal. Log: `logs/deploy_pam_location_save_fix_biomon_*.log`.
