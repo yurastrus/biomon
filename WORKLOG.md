@@ -32,6 +32,28 @@ answer → bird 651, human 361, red deer 314, roe deer 313, jackal 195…; 67 st
 **Open.** Labels mapped with no species (chamois 114, reindeer, porcupine,
 wolverine, ibex, genet) still show the raw English label, as on the boxes.
 
+### Follow-up: the AI filter agrees with the hint
+
+User asked whether the /identify AI dropdown follows the new hint: it did not
+(filter read the raw series answer, so 147289 was not under "Людина").
+
+- `UNDEFINED_FALLBACK_CTES` (SQL form of `undefined_hint_fallback`) turns the
+  winner `win` into `win_eff`; used by `_winning_prediction_subq` (filter, now
+  a `text()` subquery) and by the dropdown counts in
+  `get_species_with_ai_predictions`. Export, consensus, AI accuracy page keep
+  the raw series answer.
+- Rule aligned both ways: an unmapped winner group counts as 'undefined' when
+  ANY of its rows is 'undefined' (two series mix 'chamois' + 'undefined'); the
+  second tier is now the frames' top-1 labels (was the picked row's top-1),
+  so SQL can express it.
+- Parity on prod (`scripts/probe_undefined_filter_parity.py`, log
+  `logs/probe_undefined_filter_parity_20261209.log`): 3305/3305 series agree.
+  "Людина" filter: 3425 → 3728 series.
+- Cost: filter query ~360 → ~560 ms (correlated subquery for ~3k undefined
+  winners, 0.06 ms each). A join version materialised `win` (+250 ms);
+  `lower()` on all 843k labels was dropped (labels are stored lower-case).
+  /identify prefetches the next series, so this is mostly hidden.
+
 ## 2026-12-08: AI filter "Не пусто" now includes labels with no species (deployed)
 
 **Deployed** (shared-ct `1d186f6`, biomon `552e5f9`, myproject `15fe681`;

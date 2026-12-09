@@ -87,10 +87,10 @@ def test_filter_subquery_counts_frames_before_picking(app):
     'empty' last, so it cannot disagree with the hint."""
     with app.app_context():
         sql = _sql(_winning_prediction_subq())
-    assert 'count(*) AS n_frames' in sql
+    assert 'COUNT(*) AS n_frames' in sql
     assert 'GROUP BY' in sql
-    assert f'coalesce(anon_1.species_id, 0) = {EMPTY}' in sql
-    assert sql.index('n_frames DESC') > sql.index('accuracy_rank')
+    assert 'ORDER BY agg.observation_id, ' + ' '.join(SERIES_PICK_ORDER_SQL.split()) in sql
+    assert 'win_eff' in sql  # 'undefined' winners take the hint's fallback (2026-12-09)
 
 
 def test_sql_order_matches_python_rule():
