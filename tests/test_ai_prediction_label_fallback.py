@@ -55,10 +55,10 @@ def test_null_species_resolved_through_label_map():
 
 
 def test_label_still_unmapped_keeps_raw_label():
-    sess = _session(_row(None, 'undefined'), [_result(scalar=None)])
+    sess = _session(_row(None, 'wolverine'), [_result(scalar=None)])
     res = _call(sess)
     assert res['species_id'] is None
-    assert res['species_label'] == 'undefined'
+    assert res['species_label'] == 'wolverine'
     assert sess.execute.call_count == 1
 
 

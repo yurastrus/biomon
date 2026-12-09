@@ -3,6 +3,35 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-09: AI hint no longer says "undefined" (deployed)
+
+**Problem.** Series 147289 showed "AI пропонує: undefined" on /identify, while
+the "Рамки ШІ" boxes said "Людина 100 %" and "Собака 66 %". DeepFaune stores two
+answers per photo: `prediction_label` is the series (sequence) verdict, the
+same on every frame ('undefined' 0.66 here: top class dog below threshold), and
+`base_label` is the frame's own answer (empty ×2, human ×3 from the detector,
+undefined ×1 with top-1 dog). The hint showed the series verdict raw ('undefined'
+has no mapping); the boxes showed frame answers and already replaced
+'undefined' with top-1.
+
+**Fix (shared-ct `ffbc1c3`).** `ai_runner.undefined_hint_fallback`: when the
+series answer is 'undefined' and unmapped, the hint takes the frame answer on
+the most frames (empty/undefined skipped, an undefined frame counts as its
+top-1), ties by best score; no such frame → series top-1; nothing → keeps
+'undefined'. Score shown = that label's best frame score; the species is
+pre-selected like any hint. Filter, export, consensus unchanged (user asked:
+"для решти серій як є").
+
+**Checked.** 7 tests (`tests/test_ct_ai_undefined_hint.py`), full suite 3438
+passed; one old test used 'undefined' as an example unmapped label, now
+'wolverine'. Read-only probe on prod (`scripts/probe_undefined_hint.py`, log
+`logs/probe_undefined_hint_20261209.log`): 3413 series with an 'undefined'
+answer → bird 651, human 361, red deer 314, roe deer 313, jackal 195…; 67 stay
+'undefined'. 147289 → human 1.0.
+
+**Open.** Labels mapped with no species (chamois 114, reindeer, porcupine,
+wolverine, ibex, genet) still show the raw English label, as on the boxes.
+
 ## 2026-12-08: AI filter "Не пусто" now includes labels with no species (deployed)
 
 **Deployed** (shared-ct `1d186f6`, biomon `552e5f9`, myproject `15fe681`;
