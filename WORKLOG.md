@@ -216,6 +216,13 @@ simpler and testable.
 **Deploy.** No DB change, no packages: shared-ct -> pointer in biomon and
 myproject, `git pull` + `kill -HUP`.
 
+## 2026-12-09: "⬇ GIF" opened to every ct_verifier (coded, not deployed)
+
+Owner's request: the GIF button is now shown to every ct_verifier and up
+(`can_export_gif = has_role('ct_verifier')`, i.e. everyone who can open
+/identify). The flag stays so the button can be restricted again by putting a
+higher role there. Tests updated (`tests/test_ct_identify_gif.py`).
+
 ## 2026-12-08: "⬇ GIF" on /identify, series as an animated GIF (deployed)
 
 **Deployed 2026-12-08** (shared-ct `f1a20ee`, biomon `5f3a5a0`, myproject
