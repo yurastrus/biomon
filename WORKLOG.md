@@ -216,7 +216,13 @@ simpler and testable.
 **Deploy.** No DB change, no packages: shared-ct -> pointer in biomon and
 myproject, `git pull` + `kill -HUP`.
 
-## 2026-12-09: "⬇ GIF" opened to every ct_verifier (coded, not deployed)
+## 2026-12-09: "⬇ GIF" opened to every ct_verifier (deployed)
+
+**Deployed 2026-12-09** (shared-ct `6dd8a15`, biomon `ba2daff`, myproject
+`1a755a8`, which moved its pointer by this one commit only; myproject pytest
+234 passed). git pull + `kill -HUP` on both. Prod check (read-only view render
+with `login_user`): a plain ct_verifier and an analyst both get the button on
+biomon and myproject; myproject next-observation API 200 as admin.
 
 Owner's request: the GIF button is now shown to every ct_verifier and up
 (`can_export_gif = has_role('ct_verifier')`, i.e. everyone who can open
