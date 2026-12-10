@@ -7856,3 +7856,32 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Three pending proposals from /identify checked against `species` (Latin name, genus, ua/en names): no duplicates; GBIF exact accepted matches; none in the Red Book 2021.
 - Approved after the owner confirmed a preview table: 74 Dryocopus martius (Жовна чорна; the proposal had no Latin name), 75 Falco subbuteo (Підсоколик великий), 76 Poecile palustris (Гаїчка болотяна). All birds, Animalia/Chordata/Aves, native.
 - Done with a one-off server script that calls `species_proposals.resolve_proposal` (same path as the admin page) after aligning `species_id_seq`. 3 + 6 + 3 votes moved off -2; each series recounted and still pending (one verifier each). Log: `logs/approve_species_proposals_20261210.log`.
+
+## 2026-12-10 /identify AI filter 11 s -> 0.6 s; speed probe for the page
+
+- Complaint: "photos load slowly" for azazellj. Server idle (load 0.02), uploads
+  fine (8.12: 120 photos in 22 s, none since). The real slowness was /identify with
+  the AI filter: `ai_species_id=-1` 11.3 s, `animals` 8.4 s per "next series" and
+  stats request, institution 18; no AI filter 0.1-0.2 s.
+- Cause: `Observation.id IN (ai_subq)` is pulled up into a semi-join; Postgres
+  estimates ai_subq at 1 row (DISTINCT ON over an aggregate + CASE filter from
+  the 2026-12-09 'undefined' fallback, no statistics) and nested-loops 13k pending
+  series against 95k AI rows = 366M comparisons (EXPLAIN ANALYZE on prod).
+- Fix (shared-ct 75cdc42): `ai_runner.ai_filter_predicate` =
+  `COALESCE(id IN (subq), false)`, which blocks the pull-up, so the list runs once
+  as a hashed SubPlan. All 4 call sites in routes.py. Rejected: `enable_nestloop
+  = off` (hurts the good index loops), a precomputed series-answer table (bigger
+  change, can come later if the 0.5 s aggregate itself becomes a problem).
+- New `scripts/probe_identify_speed.py`: replays every GET of the /identify page
+  (page, ai-species, stats, next for 6 sorts + prefetch, review) over scope x AI
+  filter (any, empty, not_empty, animals, top-3 species), median of N runs,
+  compares with `logs/identify_speed_baseline_<user>.json`, exit 1 on regression
+  (> baseline x 2 and + 300 ms) or > 3 s. Run on the server after any /identify
+  or AI change. Before fix: 16 of 61 cases > 8 s; after: all <= 0.8 s
+  (logs/identify_speed_after_fix_*.log on the server).
+- Tests: 3 new in test_ct_identify_ai_group_filters.py; full suite 3407 passed,
+  1 flaky (test_no_institution_picked_is_still_a_valid_signup passes alone, with
+  and without the change). myproject 234 passed.
+- Deployed 2026-12-10 ~20:10 UTC: biomon (pull, HUP), myproject 8e64a57 (smoke as
+  admin via test_client, then HUP). Baseline for azazellj (all their scopes, 3 runs)
+  saved on the server.
