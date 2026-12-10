@@ -3,7 +3,7 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-12-10: "Remember me" on login (phones kept logging people out)
+## 2026-12-10: "Remember me" on login (phones kept logging people out) (deployed)
 
 **Problem.** Users on phones had to log in again after a while idle; desktop
 seemed to remember them. Cause: `login_user(user)` without `remember`, and
@@ -25,7 +25,13 @@ clears it on that device only.
 
 **Checked.** 5 new tests in `tests/test_login_hardening.py` (default ticked,
 cookie set/not set, session lost but remember restores login, deactivated user
-rejected); auth tests 18 passed. Not deployed.
+rejected); auth tests 18 passed.
+
+**Deployed 2026-12-10 14:05 UTC** on biomon only (root repo, not a submodule, so
+myproject is untouched): git pull + `kill -HUP`, CT hub 200, https://biomon.app/uk/login
+renders the checkbox pre-checked, en label "Remember me". Log
+`logs/deploy_remember_me_biomon_*.log`. People already logged in keep the old
+session cookie until they next log in with the box ticked.
 
 ## 2026-12-09: AI hint no longer says "undefined" (deployed)
 
