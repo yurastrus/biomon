@@ -165,3 +165,44 @@ def test_select_rebuild_preserves_a_chosen_group(app):
                         'identification.html').read_text(encoding='utf-8')
     assert 'const isGroup = aiGroupOptions.some' in html
     assert 'isGroup ||' in html
+
+
+# ── the filter is planned as a hash lookup, not a semi-join ──────────────────
+
+def test_ai_filter_predicate_is_not_a_bare_in(app):
+    """A bare IN is pulled up into a semi-join that Postgres plans as a nested
+    loop (it estimates the AI list at one row): 11 s on /identify for the
+    "empty" filter, 2026-12-10. COALESCE keeps it a hashed SubPlan."""
+    from sqlalchemy import column
+    from app.camera_traps.ai_runner import ai_filter_predicate
+    with app.app_context():
+        sql = _sql(ai_filter_predicate(column('id'), observations_subq_for_ai_species(-1)))
+    assert sql.lower().startswith('coalesce(id in (select')
+    assert sql.lower().endswith(', false)')
+
+
+def test_identify_routes_use_the_hashed_predicate(app):
+    """Every AI filter in routes.py goes through ai_filter_predicate."""
+    import pathlib
+    src = pathlib.Path(app.root_path, 'camera_traps', 'routes.py').read_text(encoding='utf-8')
+    assert 'in_(ai_observation_subq)' not in src
+    assert src.count('ai_filter_predicate(Observation.id, ai_observation_subq)') == 4
+
+
+def test_ai_filter_predicate_selects_the_same_rows(app):
+    """Same rows as a plain IN, on a real (SQLite) query: True for members,
+    False (not NULL) for the rest, so NOT and AND behave as before."""
+    from sqlalchemy import Column, Integer, MetaData, Table, create_engine, select
+    from app.camera_traps.ai_runner import ai_filter_predicate
+    md = MetaData()
+    obs = Table('obs', md, Column('id', Integer))
+    ai = Table('ai', md, Column('oid', Integer))
+    eng = create_engine('sqlite://')
+    md.create_all(eng)
+    with eng.begin() as c:
+        c.execute(obs.insert(), [{'id': 1}, {'id': 2}, {'id': 3}])
+        c.execute(ai.insert(), [{'oid': 2}, {'oid': 3}])
+        got = c.execute(select(obs.c.id, ai_filter_predicate(obs.c.id, select(ai.c.oid)))
+                        .order_by(obs.c.id)).all()
+    assert [(r[0], bool(r[1])) for r in got] == [(1, False), (2, True), (3, True)]
+    assert all(r[1] is not None for r in got)
