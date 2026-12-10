@@ -24,6 +24,11 @@
             {{ form.password.label(class="form-label") }}
             {{ form.password(class="form-control", style="width: 100%; padding: 8px;") }}
         </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+            <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                {{ form.remember() }} {{ form.remember.label.text }}
+            </label>
+        </div>
         <div class="form-group">
             {{ form.submit(class="button") }}
         </div>

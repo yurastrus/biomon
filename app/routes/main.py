@@ -132,7 +132,7 @@ def login(lang_code):
                 flash(_l('Цей акаунт деактивовано. Зверніться до адміністратора.'), 'danger')
                 return render_template('login.html', title=_l('Увійти'), form=form)
             session.clear()
-            login_user(user)
+            login_user(user, remember=bool(form.remember.data))
             next_page = request.args.get('next')
             if not is_safe_url(next_page):
                 return redirect(url_for('main.index', lang_code=g.lang_code))

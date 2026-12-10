@@ -22,6 +22,9 @@ _PASSWORD_VALIDATORS = [
 class LoginForm(FlaskForm):
     username = StringField(_l('Ім\'я користувача'), validators=[DataRequired()])
     password = PasswordField(_l('Пароль'), validators=[DataRequired()])
+    # Ticked by default: mobile browsers drop session cookies whenever they
+    # evict a backgrounded tab, so without this people were logged out daily.
+    remember = BooleanField(_l('Запам\'ятати мене'), default=True)
     submit = SubmitField(_l('Увійти в систему'))
 
 class ContactForm(FlaskForm):

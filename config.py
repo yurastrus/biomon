@@ -168,6 +168,13 @@ class Config:
     SESSION_COOKIE_SECURE = False
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
+    # "Remember me" on the login form (ticked by default). The session cookie
+    # above has no expiry, so mobile browsers lose it whenever they evict a
+    # backgrounded tab; this cookie survives that (10.12.2026). Deactivated
+    # accounts are still dropped by the user_loader on the next request.
+    REMEMBER_COOKIE_DURATION = timedelta(days=30)
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = 'Lax'
 
     # Password policy (#27): minimum length for NEW passwords (admin create/edit forms).
     # Complexity (letters+digits) is enforced by form validators.

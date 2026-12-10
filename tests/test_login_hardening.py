@@ -65,3 +65,55 @@ def test_successful_login_still_works(client, make_user):
         follow_redirects=False,
     )
     assert response.status_code == 302
+
+
+# ── "Remember me" (10.12.2026): mobile browsers drop the session cookie ─────
+
+def _set_cookies(response):
+    return response.headers.getlist('Set-Cookie')
+
+
+def test_login_form_remember_ticked_by_default(client):
+    body = client.get('/uk/login').get_data(as_text=True)
+    assert 'name="remember"' in body
+    assert 'id="remember"' in body and 'checked' in body
+
+
+def test_login_with_remember_sets_30_day_cookie(client, make_user, app):
+    make_user(username='mobileuser', password='secret123')
+    r = client.post('/uk/login', data={'username': 'mobileuser',
+                                      'password': 'secret123', 'remember': 'y'})
+    assert r.status_code == 302
+    remember = [c for c in _set_cookies(r) if c.startswith('remember_token=')]
+    assert remember, _set_cookies(r)
+    assert 'HttpOnly' in remember[0]
+    assert app.config['REMEMBER_COOKIE_DURATION'].days == 30
+
+
+def test_login_without_remember_sets_no_cookie(client, make_user):
+    make_user(username='shareduser', password='secret123')
+    r = client.post('/uk/login', data={'username': 'shareduser',
+                                      'password': 'secret123'})
+    assert r.status_code == 302
+    assert not any(c.startswith('remember_token=') for c in _set_cookies(r))
+
+
+def test_remember_cookie_restores_login_after_session_lost(client, make_user):
+    """The phone case: session cookie gone, remember cookie still there."""
+    make_user(username='phoneuser', password='secret123')
+    client.post('/uk/login', data={'username': 'phoneuser',
+                                   'password': 'secret123', 'remember': 'y'})
+    client.delete_cookie('session')
+    r = client.get('/uk/profile', follow_redirects=False)
+    assert r.status_code == 200
+
+
+def test_remember_cookie_ignored_for_deactivated_user(client, make_user, db_session):
+    user = make_user(username='goneuser', password='secret123')
+    client.post('/uk/login', data={'username': 'goneuser',
+                                   'password': 'secret123', 'remember': 'y'})
+    client.delete_cookie('session')
+    user.is_active = False
+    db_session.commit()
+    r = client.get('/uk/profile', follow_redirects=False)
+    assert r.status_code == 302

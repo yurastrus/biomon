@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 11:59+0200\n"
+"POT-Creation-Date: 2026-12-10 16:04+0200\n"
 "PO-Revision-Date: 2025-08-05 22:27+0300\n"
 "Last-Translator: FULL NAME EMAIL@ADDRESS\n"
 "Language: en\n"
@@ -84,13 +84,13 @@ msgid "Логін"
 msgstr "Login"
 
 #: app/admin/forms.py:32 app/templates/admin/admin_user_form.html:40
-#: app/utils/forms.py:24 app/utils/forms.py:80
+#: app/utils/forms.py:24 app/utils/forms.py:83
 msgid "Пароль"
 msgstr "Password"
 
 #: app/admin/forms.py:33 app/admin/forms.py:52
-#: app/templates/admin/admin_user_form.html:65 app/utils/forms.py:77
-#: app/utils/forms.py:137
+#: app/templates/admin/admin_user_form.html:65 app/utils/forms.py:80
+#: app/utils/forms.py:140
 msgid "Email"
 msgstr "Email"
 
@@ -100,12 +100,12 @@ msgid "Телефон"
 msgstr "Phone"
 
 #: app/admin/forms.py:35 app/admin/forms.py:54
-#: app/templates/admin/admin_user_form.html:81 app/utils/forms.py:78
+#: app/templates/admin/admin_user_form.html:81 app/utils/forms.py:81
 msgid "Ім'я"
 msgstr "First name"
 
 #: app/admin/forms.py:36 app/admin/forms.py:55
-#: app/templates/admin/admin_user_form.html:87 app/utils/forms.py:79
+#: app/templates/admin/admin_user_form.html:87 app/utils/forms.py:82
 msgid "Прізвище"
 msgstr "Last name"
 
@@ -113,7 +113,7 @@ msgstr "Last name"
 msgid "Користувач з таким іменем вже існує."
 msgstr "A user with this name already exists."
 
-#: app/admin/forms.py:51 app/utils/forms.py:39
+#: app/admin/forms.py:51 app/utils/forms.py:42
 msgid "Новий пароль"
 msgstr "New password"
 
@@ -475,7 +475,7 @@ msgstr ""
 "passive acoustic monitoring (PAM) and species distribution modelling in "
 "one platform."
 
-#: app/templates/login.html:9 app/utils/forms.py:25
+#: app/templates/login.html:9 app/utils/forms.py:28
 msgid "Увійти в систему"
 msgstr "Sign in"
 
@@ -491,7 +491,7 @@ msgstr "Create one"
 msgid "— щоб допомагати визначати тварин на фото та звукозаписах."
 msgstr "— and help identify animals in photos and sound recordings."
 
-#: app/templates/login.html:33
+#: app/templates/login.html:38
 msgid "Не надійшов лист із підтвердженням?"
 msgstr "Confirmation email did not arrive?"
 
@@ -706,7 +706,7 @@ msgstr "Already have an account?"
 msgid "Повторне підтвердження email"
 msgstr "Resend email confirmation"
 
-#: app/templates/resend_confirmation.html:9 app/utils/forms.py:139
+#: app/templates/resend_confirmation.html:9 app/utils/forms.py:142
 msgid "Надіслати посилання ще раз"
 msgstr "Send the link again"
 
@@ -1778,99 +1778,103 @@ msgstr "If you contact the administrator, quote the request id:"
 msgid "На головну"
 msgstr "Home page"
 
-#: app/utils/forms.py:23 app/utils/forms.py:73
+#: app/utils/forms.py:23 app/utils/forms.py:76
 msgid "Ім'я користувача"
 msgstr "Username"
 
-#: app/utils/forms.py:28
+#: app/utils/forms.py:27
+msgid "Запам'ятати мене"
+msgstr "Remember me"
+
+#: app/utils/forms.py:31
 msgid "Ваше ім'я"
 msgstr "Your name"
 
-#: app/utils/forms.py:29
+#: app/utils/forms.py:32
 msgid "Ваш Email"
 msgstr "Your Email"
 
-#: app/utils/forms.py:30
+#: app/utils/forms.py:33
 msgid "Тема"
 msgstr "Subject"
 
-#: app/utils/forms.py:31
+#: app/utils/forms.py:34
 msgid "Повідомлення"
 msgstr "Message"
 
-#: app/utils/forms.py:33
+#: app/utils/forms.py:36
 msgid "Надіслати"
 msgstr "Send"
 
-#: app/utils/forms.py:38
+#: app/utils/forms.py:41
 msgid "Поточний пароль"
 msgstr "Current password"
 
-#: app/utils/forms.py:41
+#: app/utils/forms.py:44
 msgid "Підтвердити новий пароль"
 msgstr "Confirm new password"
 
-#: app/utils/forms.py:42 app/utils/forms.py:83
+#: app/utils/forms.py:45 app/utils/forms.py:86
 msgid "Паролі не співпадають."
 msgstr "Passwords do not match."
 
-#: app/utils/forms.py:44
+#: app/utils/forms.py:47
 msgid "Змінити пароль"
 msgstr "Change password"
 
-#: app/utils/forms.py:49
+#: app/utils/forms.py:52
 msgid "Новий логін"
 msgstr "New username"
 
-#: app/utils/forms.py:51
+#: app/utils/forms.py:54
 msgid "Змінити логін"
 msgstr "Change username"
 
-#: app/utils/forms.py:61
+#: app/utils/forms.py:64
 msgid "Зберегти налаштування сповіщень"
 msgstr "Save notification settings"
 
-#: app/utils/forms.py:76
+#: app/utils/forms.py:79
 msgid "Лише латинські літери, цифри, «_», «.» та «-»."
 msgstr "Latin letters, digits, \"_\", \".\" and \"-\" only."
 
-#: app/utils/forms.py:82
+#: app/utils/forms.py:85
 msgid "Підтвердити пароль"
 msgstr "Confirm password"
 
-#: app/utils/forms.py:85
+#: app/utils/forms.py:88
 msgid "Визначати тварин на фото з фотопасток"
 msgstr "Identify animals in camera-trap photos"
 
-#: app/utils/forms.py:86
+#: app/utils/forms.py:89
 msgid "Визначати голоси тварин на звукозаписах"
 msgstr "Identify animal calls in sound recordings"
 
-#: app/utils/forms.py:94
+#: app/utils/forms.py:97
 msgid "Установи, дані яких ви хочете опрацьовувати"
 msgstr "Institutions whose data you want to work with"
 
-#: app/utils/forms.py:101
+#: app/utils/forms.py:104
 msgid "Чому ви хочете верифікувати дані і який у вас досвід?"
 msgstr "Why do you want to verify data, and what is your experience?"
 
-#: app/utils/forms.py:105
+#: app/utils/forms.py:108
 msgid "Погоджуюся на обробку вказаних даних для роботи в системі"
 msgstr "I agree to the processing of the data above for working in the system"
 
-#: app/utils/forms.py:106
+#: app/utils/forms.py:109
 msgid "Без цієї згоди ми не можемо створити акаунт."
 msgstr "Without this consent we cannot create the account."
 
-#: app/utils/forms.py:112
+#: app/utils/forms.py:115
 msgid "Зареєструватися"
 msgstr "Sign up"
 
-#: app/utils/forms.py:116
+#: app/utils/forms.py:119
 msgid "Помилка перевірки форми."
 msgstr "Form validation error."
 
-#: app/utils/forms.py:121
+#: app/utils/forms.py:124
 msgid "Виберіть хоча б один вид роботи."
 msgstr "Choose at least one kind of work."
 

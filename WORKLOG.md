@@ -3,6 +3,30 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-10: "Remember me" on login (phones kept logging people out)
+
+**Problem.** Users on phones had to log in again after a while idle; desktop
+seemed to remember them. Cause: `login_user(user)` without `remember`, and
+`session.permanent` never set, so `PERMANENT_SESSION_LIFETIME` (7 days) had no
+effect and the login lived only in a browser-session cookie. Desktop browsers
+keep running for days and restore session cookies; mobile Safari/Chrome evict
+backgrounded tabs and the cookie goes with them.
+
+**Fix.** Checkbox "Запам'ятати мене" on the login form, ticked by default
+(user's choice over the no-checkbox `session.permanent` variant, so people on
+a shared computer can untick it). `login_user(user, remember=...)`;
+`REMEMBER_COOKIE_DURATION` 30 days, HttpOnly, SameSite Lax (Secure already in
+ProductionConfig). Deactivated accounts are still dropped by `load_user`.
+Translation "Remember me" added (root domain).
+
+**Not covered.** Changing the password does not revoke existing remember
+cookies (same as the old session cookie: both carry only the user id). Logout
+clears it on that device only.
+
+**Checked.** 5 new tests in `tests/test_login_hardening.py` (default ticked,
+cookie set/not set, session lost but remember restores login, deactivated user
+rejected); auth tests 18 passed. Not deployed.
+
 ## 2026-12-09: AI hint no longer says "undefined" (deployed)
 
 **Problem.** Series 147289 showed "AI пропонує: undefined" on /identify, while
