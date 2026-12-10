@@ -7850,3 +7850,9 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Fix (shared-pam): `conn.rollback()` before `with conn.begin()` in both routes (ends the read-only transaction). Other `conn.begin()` sites in PAM checked: none follow a SELECT on the same connection.
 - Tests: `TestPamLocationWriteOnRealConnection` in `tests/test_pam_locations.py` uses a real SQLite engine; both tests fail without the fix and pass with it. File: 105 passed.
 - State: deployed 2026-12-09 on biomon (git pull + HUP; PAM is biomon-only). Smoke: /uk/pam and /uk/camera-traps/ 200, no errors in the journal. Log: `logs/deploy_pam_location_save_fix_biomon_*.log`.
+
+## 2026-12-10 First species proposals approved
+
+- Three pending proposals from /identify checked against `species` (Latin name, genus, ua/en names): no duplicates; GBIF exact accepted matches; none in the Red Book 2021.
+- Approved after the owner confirmed a preview table: 74 Dryocopus martius (Жовна чорна; the proposal had no Latin name), 75 Falco subbuteo (Підсоколик великий), 76 Poecile palustris (Гаїчка болотяна). All birds, Animalia/Chordata/Aves, native.
+- Done with a one-off server script that calls `species_proposals.resolve_proposal` (same path as the admin page) after aligning `species_id_seq`. 3 + 6 + 3 votes moved off -2; each series recounted and still pending (one verifier each). Log: `logs/approve_species_proposals_20261210.log`.
