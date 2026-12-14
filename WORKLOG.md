@@ -43,11 +43,11 @@ every event and photo lies inside its deployment. Page checked in the harness
 
 **Deployed 2026-12-14** on biomon and myproject (git pull + HUP, no DB change) with an
 orange Beta badge on the button. On prod RSNR 2026 builds in 2.1 s; the whole archive in
-109 s, just under the 120 s gunicorn timeout. myproject's model contract test flagged
+109 s (biomon gunicorn `--timeout` is 600, so there is room). myproject's model contract test flagged
 `inst.get(` on a dict (false positive); the variable was renamed.
 
-**Left.** Whole-archive download is close to the gunicorn timeout; move it to a background
-job like the DOCX report if it starts failing.
+**Left.** If the archive grows several-fold, move the whole-archive build to a background
+job like the DOCX report.
 Not yet tried: publishing a package through the GBIF IPT.
 
 ## 2026-12-14: Terms of use, privacy policy and per-institution agreements
