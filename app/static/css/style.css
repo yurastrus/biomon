@@ -1471,3 +1471,6 @@ a.inst-badge.ia-person:hover { filter: brightness(0.9); }
 }
 .ia-modal-foot .button { margin: 0; min-width: auto; }
 .ia-modal-status { margin-right: auto; font-size: 13px; color: #666; }
+
+/* Agreements banner (app/agreements): one centred line under the flash messages. */
+.agreements-banner { text-align: center; align-self: stretch; }
