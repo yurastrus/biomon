@@ -90,8 +90,9 @@ _public_owner_cache = {}
 
 def _query_public_owners(module):
     """Institution ids owning at least one public location in ``module``."""
+    key = 'id' if module == 'ct' else 'location_id'  # pam_db names the key location_id
     sql = ('SELECT DISTINCT li.institution_id FROM location_institutions li '
-           'JOIN locations l ON l.id = li.location_id WHERE l.visibility_level = 0')
+           f'JOIN locations l ON l.{key} = li.location_id WHERE l.visibility_level = 0')
     from sqlalchemy import text
     if module == 'ct':
         from app.camera_traps.database import get_ct_engine

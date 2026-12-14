@@ -487,14 +487,17 @@ def test_public_owner_query_reads_both_modules(app, monkeypatch):
     """The real query (no config hook) through each module's SQLAlchemy engine."""
     from sqlalchemy import create_engine, text
     from app.agreements import core
-    eng = create_engine('sqlite://')
-    with eng.begin() as conn:
-        conn.execute(text('CREATE TABLE locations (id INTEGER, visibility_level INTEGER)'))
-        conn.execute(text('CREATE TABLE location_institutions (location_id INTEGER, '
-                          'institution_id INTEGER)'))
-        conn.execute(text('INSERT INTO locations VALUES (1, 0), (2, 2)'))
-        conn.execute(text('INSERT INTO location_institutions VALUES (1, 7), (2, 8)'))
-    monkeypatch.setattr('app.camera_traps.database.get_ct_engine', lambda: eng)
-    monkeypatch.setattr('app.pam.utils.get_pam_engine', lambda: eng)
+    engines = {}
+    for module, key in (('ct', 'id'), ('pam', 'location_id')):  # real key names differ
+        eng = create_engine('sqlite://')
+        with eng.begin() as conn:
+            conn.execute(text(f'CREATE TABLE locations ({key} INTEGER, visibility_level INTEGER)'))
+            conn.execute(text('CREATE TABLE location_institutions (location_id INTEGER, '
+                              'institution_id INTEGER)'))
+            conn.execute(text('INSERT INTO locations VALUES (1, 0), (2, 2)'))
+            conn.execute(text('INSERT INTO location_institutions VALUES (1, 7), (2, 8)'))
+        engines[module] = eng
+    monkeypatch.setattr('app.camera_traps.database.get_ct_engine', lambda: engines['ct'])
+    monkeypatch.setattr('app.pam.utils.get_pam_engine', lambda: engines['pam'])
     assert core._query_public_owners('ct') == {7}
     assert core._query_public_owners('pam') == {7}
