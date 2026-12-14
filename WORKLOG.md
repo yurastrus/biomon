@@ -8068,3 +8068,17 @@ locations were public. CT creates locations private (model default 1); 30 of
   `logs/audit_agreement_gating_20261214.log`. Routes with ids not crawled (they use the
   institution helpers checked earlier).
 - Tests: agreements + access suites 447 + 57 passed; full suite not run (owner's request).
+
+## 2026-12-14 — «Угоди» filter in the admin user list; end of day
+
+- `/admin/users`: new filter «Угоди» (pending with deadline / working unsigned, not requested /
+  expired / all signed / none needed). Rows carry `data-agr`; shown only for admins with
+  enforcement on. Prod after deploy 07aeba4: 3 pending, 87 grandfathered, 7 none.
+- Jinja trap: `{% set _ = ... %}` shadows gettext `_` for the rest of the template (500 in tests).
+- Request button pressed for daria.svidzinska and azazellj (deadline 28.12.2026); journal shows
+  both emails sent. Note: a sample email sent from a one-off script needs the delivery thread
+  joined, otherwise the process exits first.
+- Decided: agreements are not ported to myproject.
+- Open: `TERMS_ACCEPTANCE_REQUIRED`; delete test_license after testing; no email when new rights
+  open a 14-day window (proposed auto-email, owner did not decide); gap-analysis points for
+  unsigned users; SPF/DKIM/DMARC not checked.
