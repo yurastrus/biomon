@@ -1473,4 +1473,11 @@ a.inst-badge.ia-person:hover { filter: brightness(0.9); }
 .ia-modal-status { margin-right: auto; font-size: 13px; color: #666; }
 
 /* Agreements banner (app/agreements): one centred line under the flash messages. */
-.agreements-banner { text-align: center; align-self: stretch; }
+.agreements-banner {
+    text-align: center; align-self: stretch;
+    /* Same panel as on the camera-trap pages (their .alert palette), so the
+       banner looks alike in PAM and elsewhere; camera traps keep their own
+       theme variables, which win there. */
+    background-color: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460;
+    padding: 10px 15px; border-radius: 4px;
+}
