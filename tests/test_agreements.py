@@ -726,3 +726,30 @@ def test_pam_role_names_follow_withholding(db_session, make_user, institutions, 
     assert pam_access.role_names(user) == []
     _sign(db_session, user, 'volunteer', [a.id])
     assert pam_access.role_names(user) == ['pam_verifier']
+
+
+def test_admin_list_agreement_filter_tags(app, db_session, make_user, institutions, enforce,
+                                          docs_pages):
+    """Rows carry data-agr for the «Угоди» filter (2026-12-14)."""
+    import re
+    a, b = institutions
+    grand = make_user('grandf', roles=('manager',))
+    _link(grand, a, can_view_ct=True, can_manage_ct=True)
+    _grandfather(db_session, grand, a, 'data')
+    waiting = make_user('waits', roles=('analyst',))
+    _link(waiting, b, can_view_pam=True)
+    signed = make_user('signs', roles=('analyst',))
+    _link(signed, a, can_view_ct=True)
+    _sign(db_session, signed, 'data', [a.id])
+    plain = make_user('plainv', roles=('viewer',))
+    admin = make_user('adm2', roles=('admin',))
+    html = _login(app, admin).get('/uk/admin/users').get_data(as_text=True)
+    assert 'id="filter-agreement"' in html
+
+    def tags(user):
+        m = re.search(r'data-search="%s [^"]*"(?:.|\n)*?data-agr="([^"]*)"' % user.username, html)
+        return set(m.group(1).split('|'))
+    assert tags(grand) == {'grandfathered'}
+    assert tags(waiting) == {'pending'}
+    assert tags(signed) == {'signed'}
+    assert tags(plain) == {'none'}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 15:58+0200\n"
+"POT-Creation-Date: 2026-12-14 17:30+0200\n"
 "PO-Revision-Date: 2025-08-05 22:25+0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: uk\n"
@@ -77,8 +77,8 @@ msgstr ""
 
 #: app/admin/forms.py:31 app/admin/forms.py:50
 #: app/templates/admin/admin_institution_access.html:146
-#: app/templates/admin/admin_users_list.html:107
-#: app/templates/admin/admin_users_list.html:127
+#: app/templates/admin/admin_users_list.html:121
+#: app/templates/admin/admin_users_list.html:143
 msgid "Логін"
 msgstr ""
 
@@ -416,7 +416,7 @@ msgstr ""
 #: app/templates/admin/admin_access_review.html:3
 #: app/templates/admin/admin_user_form.html:141
 #: app/templates/admin/admin_users_list.html:59
-#: app/templates/admin/admin_users_list.html:141 app/templates/base.html:82
+#: app/templates/admin/admin_users_list.html:157 app/templates/base.html:82
 msgid "ПАМ"
 msgstr ""
 
@@ -610,7 +610,7 @@ msgid ""
 " їхні установи."
 msgstr ""
 
-#: app/templates/profile.html:204
+#: app/templates/admin/admin_users_list.html:75 app/templates/profile.html:204
 msgid "Угоди"
 msgstr ""
 
@@ -711,8 +711,8 @@ msgstr ""
 #: app/templates/admin/admin_home.html:61
 #: app/templates/admin/admin_institution_form.html:8
 #: app/templates/admin/admin_institutions_list.html:8
-#: app/templates/admin/admin_users_list.html:109
-#: app/templates/admin/admin_users_list.html:132
+#: app/templates/admin/admin_users_list.html:123
+#: app/templates/admin/admin_users_list.html:148
 #: app/templates/admin/admin_verification_requests.html:40
 #: app/templates/admin/admin_verification_requests.html:71
 #: app/templates/agreements/signed.html:15 app/templates/register.html:114
@@ -1067,8 +1067,8 @@ msgstr ""
 #: app/templates/admin/admin_institutions_list.html:45
 #: app/templates/admin/admin_roles_list.html:25
 #: app/templates/admin/admin_roles_list.html:48
-#: app/templates/admin/admin_users_list.html:111
-#: app/templates/admin/admin_users_list.html:167
+#: app/templates/admin/admin_users_list.html:125
+#: app/templates/admin/admin_users_list.html:183
 #: app/templates/admin/admin_verification_requests.html:42
 #: app/templates/admin/admin_verification_requests.html:112
 msgid "Дії"
@@ -1083,7 +1083,7 @@ msgid "Видалити це звернення?"
 msgstr ""
 
 #: app/templates/admin/admin_contact_submissions.html:70
-#: app/templates/admin/admin_users_list.html:204
+#: app/templates/admin/admin_users_list.html:220
 msgid "Ця дія є незворотною."
 msgstr ""
 
@@ -1091,8 +1091,8 @@ msgstr ""
 #: app/templates/admin/admin_institutions_list.html:57
 #: app/templates/admin/admin_roles_list.html:61
 #: app/templates/admin/admin_roles_list.html:66
-#: app/templates/admin/admin_users_list.html:207
-#: app/templates/admin/admin_users_list.html:212
+#: app/templates/admin/admin_users_list.html:223
+#: app/templates/admin/admin_users_list.html:228
 msgid "Видалити"
 msgstr ""
 
@@ -1147,8 +1147,8 @@ msgstr ""
 #: app/templates/admin/admin_home.html:74
 #: app/templates/admin/admin_role_form.html:8
 #: app/templates/admin/admin_roles_list.html:8
-#: app/templates/admin/admin_users_list.html:110
-#: app/templates/admin/admin_users_list.html:162
+#: app/templates/admin/admin_users_list.html:124
+#: app/templates/admin/admin_users_list.html:178
 msgid "Ролі"
 msgstr ""
 
@@ -1224,14 +1224,14 @@ msgstr ""
 #: app/templates/admin/admin_institution_access.html:24
 #: app/templates/admin/admin_institution_access.html:69
 #: app/templates/admin/admin_users_list.html:6
-#: app/templates/admin/admin_users_list.html:93
+#: app/templates/admin/admin_users_list.html:107
 msgid "лише фотопастки"
 msgstr ""
 
 #: app/templates/admin/admin_institution_access.html:25
 #: app/templates/admin/admin_institution_access.html:70
 #: app/templates/admin/admin_users_list.html:7
-#: app/templates/admin/admin_users_list.html:94
+#: app/templates/admin/admin_users_list.html:108
 msgid "лише звукозаписи"
 msgstr ""
 
@@ -1259,7 +1259,7 @@ msgid "Лише установи з прогалинами"
 msgstr ""
 
 #: app/templates/admin/admin_institution_access.html:60
-#: app/templates/admin/admin_users_list.html:80
+#: app/templates/admin/admin_users_list.html:94
 msgid "Показано:"
 msgstr ""
 
@@ -1268,7 +1268,7 @@ msgid "Колір людини показує модулі, у яких вона
 msgstr ""
 
 #: app/templates/admin/admin_institution_access.html:68
-#: app/templates/admin/admin_users_list.html:92
+#: app/templates/admin/admin_users_list.html:106
 msgid "обидва модулі"
 msgstr ""
 
@@ -1446,7 +1446,7 @@ msgstr ""
 
 #: app/templates/admin/admin_institutions_list.html:47
 #: app/templates/admin/admin_roles_list.html:50
-#: app/templates/admin/admin_users_list.html:198
+#: app/templates/admin/admin_users_list.html:214
 msgid "Редагувати"
 msgstr ""
 
@@ -1636,6 +1636,7 @@ msgstr ""
 #: app/templates/admin/admin_users_list.html:47
 #: app/templates/admin/admin_users_list.html:57
 #: app/templates/admin/admin_users_list.html:66
+#: app/templates/admin/admin_users_list.html:77
 msgid "всі"
 msgstr ""
 
@@ -1643,119 +1644,139 @@ msgstr ""
 msgid "Роль"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:75
+#: app/templates/admin/admin_users_list.html:78
+msgid "Чекає підпису (строк іде)"
+msgstr ""
+
+#: app/templates/admin/admin_users_list.html:79
+msgid "Діє без підпису, запиту не було"
+msgstr ""
+
+#: app/templates/admin/admin_users_list.html:80
+msgid "Строк минув"
+msgstr ""
+
+#: app/templates/admin/admin_users_list.html:81
+msgid "Усе підписано"
+msgstr ""
+
+#: app/templates/admin/admin_users_list.html:82
+msgid "Угоди не потрібні"
+msgstr ""
+
+#: app/templates/admin/admin_users_list.html:89
 msgid "Скинути"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:91
+#: app/templates/admin/admin_users_list.html:105
 msgid "Колір установи показує, що саме відкрито:"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:95
-#: app/templates/admin/admin_users_list.html:157
+#: app/templates/admin/admin_users_list.html:109
+#: app/templates/admin/admin_users_list.html:173
 msgid "без доступу"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:98
+#: app/templates/admin/admin_users_list.html:112
 msgid "установа"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:99
+#: app/templates/admin/admin_users_list.html:113
 msgid ""
 "означає ще й право завантажувати дані. Стрілка з назвою модуля означає "
 "експорт лише в тому модулі."
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:100
+#: app/templates/admin/admin_users_list.html:114
 msgid "Червона зірочка"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:100
+#: app/templates/admin/admin_users_list.html:114
 msgid "означає, що людина керує цією установою."
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:108
-#: app/templates/admin/admin_users_list.html:131
+#: app/templates/admin/admin_users_list.html:122
+#: app/templates/admin/admin_users_list.html:147
 msgid "Прізвище та ім'я"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:140
+#: app/templates/admin/admin_users_list.html:156
 msgid "ФП"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:144
+#: app/templates/admin/admin_users_list.html:160
 msgid "експорт"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:147
+#: app/templates/admin/admin_users_list.html:163
 msgid "керує"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:174
+#: app/templates/admin/admin_users_list.html:190
 msgid "Чекає підпису"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:174
-#: app/templates/admin/admin_users_list.html:175
+#: app/templates/admin/admin_users_list.html:190
+#: app/templates/admin/admin_users_list.html:191
 msgid "до"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:174
+#: app/templates/admin/admin_users_list.html:190
 msgid "Діє без підпису (до запиту)"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:174
+#: app/templates/admin/admin_users_list.html:190
 msgid "Запит надіслано"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:175
+#: app/templates/admin/admin_users_list.html:191
 msgid "чекає"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:175
+#: app/templates/admin/admin_users_list.html:191
 msgid "без підпису"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:179
+#: app/templates/admin/admin_users_list.html:195
 msgid ""
 "Користувач отримає лист. Права, що діють без підпису, працюватимуть ще 14"
 " днів; якщо угоду не підпишуть, їх буде знято. Надіслати запит?"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:182
-#: app/templates/admin/admin_users_list.html:191
+#: app/templates/admin/admin_users_list.html:198
+#: app/templates/admin/admin_users_list.html:207
 msgid "Запросити підпис"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:182
+#: app/templates/admin/admin_users_list.html:198
 msgid "Нагадати про підпис"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:187
+#: app/templates/admin/admin_users_list.html:203
 msgid "Строк підпису минув, права не діють"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:187
+#: app/templates/admin/admin_users_list.html:203
 msgid "строк минув"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:194
+#: app/templates/admin/admin_users_list.html:210
 msgid "Усі потрібні угоди підписано"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:204
+#: app/templates/admin/admin_users_list.html:220
 msgid "Ви впевнені, що хочете видалити користувача:"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:211
+#: app/templates/admin/admin_users_list.html:227
 msgid "Ви не можете видалити себе"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:220
+#: app/templates/admin/admin_users_list.html:236
 msgid "Користувачів не знайдено."
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:227
+#: app/templates/admin/admin_users_list.html:243
 msgid "Жодного користувача не відповідає фільтру."
 msgstr ""
 

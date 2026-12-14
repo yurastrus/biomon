@@ -70,6 +70,20 @@
                 </select>
             </div>
 
+            {% if agreement_states %}
+            <div style="flex: 0 0 190px;">
+                <label class="admin-filter-label">{{ _('Угоди') }}</label>
+                <select id="filter-agreement" class="admin-filter-input">
+                    <option value="">— {{ _('всі') }} —</option>
+                    <option value="pending">{{ _('Чекає підпису (строк іде)') }}</option>
+                    <option value="grandfathered">{{ _('Діє без підпису, запиту не було') }}</option>
+                    <option value="expired">{{ _('Строк минув') }}</option>
+                    <option value="signed">{{ _('Усе підписано') }}</option>
+                    <option value="none">{{ _('Угоди не потрібні') }}</option>
+                </select>
+            </div>
+            {% endif %}
+
             <div style="flex: 0 0 auto; padding-bottom: 1px;">
                 <button onclick="resetFilters()" class="button cancel" style="margin: 0; padding: 7px 16px; font-size: 14px;">
                     {{ _('Скинути') }}
@@ -123,7 +137,9 @@
                 data-institution="{{ user.institutions | map(attribute='id') | join('|') }}"
                 data-inst-ct="{{ ct_ids | join('|') }}"
                 data-inst-pam="{{ pam_ids | join('|') }}"
-                data-role="{{ user.roles | map(attribute='name') | join('|') }}">
+                data-role="{{ user.roles | map(attribute='name') | join('|') }}"
+                {%- set agr_row = agreement_states.get(user.id) %}
+                data-agr="{% if not agr_row %}none{% else %}{{ ([agr_row.pending and 'pending', agr_row.grandfathered and 'grandfathered', agr_row.expired and 'expired'] | select | list | join('|')) or 'signed' }}{% endif %}">
                 <td data-label="{{ _('Логін') }}">
                     <strong>{{ user.username }}</strong><br>
                     <span style="font-size: 0.85em; color: gray;">{{ user.email or '' }}</span>
@@ -237,6 +253,8 @@ function applyFilters() {
     var instVal   = document.getElementById("filter-institution").value;
     var moduleVal = document.getElementById("filter-module").value;
     var roleVal   = document.getElementById("filter-role").value;
+    var agrSel    = document.getElementById("filter-agreement");
+    var agrVal    = agrSel ? agrSel.value : "";
 
     var rows = document.querySelectorAll("#users-tbody tr[data-search]");
     var visible = 0;
@@ -245,6 +263,7 @@ function applyFilters() {
         var row = rows[i];
         var search = row.getAttribute("data-search").toLowerCase();
         var roles  = row.getAttribute("data-role").split("|");
+        var agr    = (row.getAttribute("data-agr") || "none").split("|");
 
         /* With a module chosen, the institution filter asks that module's list,
            so "Ужанський + ПАМ" means "may work with its sounds", not "is linked
@@ -255,7 +274,8 @@ function applyFilters() {
         var ok = (!searchVal  || search.indexOf(searchVal) !== -1)
               && (!moduleVal  || insts.length > 0)
               && (!instVal    || insts.indexOf(instVal) !== -1)
-              && (!roleVal    || roles.indexOf(roleVal) !== -1);
+              && (!roleVal    || roles.indexOf(roleVal) !== -1)
+              && (!agrVal     || agr.indexOf(agrVal) !== -1);
 
         row.style.display = ok ? "" : "none";
         if (ok) visible++;
@@ -274,6 +294,7 @@ function resetFilters() {
     document.getElementById("filter-institution").value = "";
     document.getElementById("filter-module").value = "";
     document.getElementById("filter-role").value = "";
+    if (document.getElementById("filter-agreement")) document.getElementById("filter-agreement").value = "";
     applyFilters();
 }
 
@@ -281,5 +302,6 @@ document.getElementById("filter-search").addEventListener("input", applyFilters)
 document.getElementById("filter-institution").addEventListener("change", applyFilters);
 document.getElementById("filter-module").addEventListener("change", applyFilters);
 document.getElementById("filter-role").addEventListener("change", applyFilters);
+if (document.getElementById("filter-agreement")) document.getElementById("filter-agreement").addEventListener("change", applyFilters);
 </script>
 {% endblock %}
