@@ -76,7 +76,10 @@ signing, banner, profile, signed copy, admin chip and button, terms gate, Englis
 **Test account.** `test_license` (user 111) created on prod for the owner's own test:
 ct_verifier + pam_verifier, view CT/PAM in institutions 3, 6, 7; no grandfathering, so all
 rights wait (volunteer for 3, 6, 7 and public owners 1, 5, 30, 31, 32). Password set by the
-owner in the admin form; delete the account after testing.
+owner in the admin form; delete the account after testing. The owner signed the volunteer
+agreement as test_license (signature 1, 8 institutions); then the signature name field was
+made never-prefilled (deployed), and test_license got analyst + manager with view/export/
+manage in 3 and 6: data agreement now pending for 3, 6, 7.
 
 **Left.** Daria (user 20, analyst in 25 institutions) is the first real signer: admin presses the
 button for her. Decide when to switch `TERMS_ACCEPTANCE_REQUIRED` on. Legal review of the texts
