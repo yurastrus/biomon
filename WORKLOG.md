@@ -8042,7 +8042,8 @@ locations were public. CT creates locations private (model default 1); 30 of
   Role-only needs (verifier → public owner) have no flag to clear: the row stays `expired`,
   role stays withheld, banner silent; the request button reopens it.
   Sync runs in a before_request hook (per user, every 5 min), on the admin user list, after
-  add/edit user, and via `flask agreement-windows` (cron line in its docstring, NOT installed).
+  add/edit user, and via `flask agreement-windows` (cron of user yura, daily 04:10 UTC,
+  log /home/yura/logs/agreement_windows.log; installed 2026-12-14).
 - UI: deadline in banner, profile, email, admin list chip; request button amber (`button-agr`).
 - Alternative rejected: keeping flags and only hiding the banner (user wants a re-grant).
 - Tests: tests/test_agreements.py 37 (7 new); agreements+admin+export 163 passed. Full suite
