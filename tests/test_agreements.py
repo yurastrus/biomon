@@ -219,6 +219,33 @@ def test_verifier_role_waits_for_public_owner(db_session, make_user, institution
     assert user.has_role('ct_verifier')
 
 
+def test_verifier_role_kept_when_owner_need_is_raised_to_data(db_session, make_user,
+                                                              institutions, enforce, docs_pages):
+    """Volunteer signed, then analyst added: institution rights wait for the data
+    agreement, the verifier role (public locations) does not (test_license case)."""
+    from app.pam import access as pam_access
+    a, _b = institutions
+    enforce['pam'] = {a.id}
+    user = make_user('va', roles=('pam_verifier', 'analyst'))
+    _link(user, a, can_view_pam=True, can_export_pam=True)
+    _sign(db_session, user, 'volunteer', [a.id])
+    _fresh(user)
+    assert user.has_role('pam_verifier')
+    assert pam_access.allowed_institution_ids(user) == []
+    _sign(db_session, user, 'data', [a.id])
+    assert pam_access.allowed_institution_ids(user) == [a.id]
+
+
+def test_verifier_role_withheld_without_any_signature(db_session, make_user, institutions,
+                                                     enforce, docs_pages):
+    a, _b = institutions
+    enforce['pam'] = {a.id}
+    user = make_user('vb', roles=('pam_verifier', 'analyst'))
+    _link(user, a, can_view_pam=True)
+    _fresh(user)
+    assert not user.has_role('pam_verifier')
+
+
 def test_pam_verifier_not_affected_by_ct_owner(db_session, make_user, institutions, enforce,
                                                docs_pages):
     a, _b = institutions

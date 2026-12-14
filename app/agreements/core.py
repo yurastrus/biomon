@@ -216,8 +216,16 @@ def evaluate(user, signatures, grandfathered, roles=None, public_owners=None,
             continue
         owners = (public_owners or {}).get(module, set()) if public_owners is not None \
             else public_owner_ids(module)
-        if set(owners) & set(pending):
-            withheld_modules.add(module)
+        # Verifying public locations needs only the volunteer level. An owner
+        # whose need was raised to "data" (the person is also an analyst) does
+        # not take the verifier role away while a volunteer signature covers it.
+        for inst_id in owners or ():
+            if int(inst_id) not in pending:
+                continue
+            rank, _source = covered_level(inst_id, signatures, grandfathered)
+            if rank < RANK[KIND_VOLUNTEER]:
+                withheld_modules.add(module)
+                break
     return {'needs': need, 'pending': pending, 'grandfathered': grand_only,
             'withheld_modules': withheld_modules}
 

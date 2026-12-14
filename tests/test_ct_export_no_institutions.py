@@ -120,3 +120,64 @@ def test_data_layer_none_and_ids(app):
     assert 'AND FALSE' not in _captured_sql(dict(BASE, institution_ids=None))
     sql = _captured_sql(dict(BASE, institution_ids=[3]))
     assert 'export_inst_ids' in sql and 'AND FALSE' not in sql
+
+
+def test_species_dynamics_global_without_institutions_counts_public_only(
+        app, client, ct_session, make_ct_species, make_ct_location):
+    """Seasonal chart, global scope, anonymous: private locations must not count."""
+    from app.camera_traps.models import LocationMonthlyActivity, SpeciesYearlyTrend
+    bind = ct_session.get_bind()
+    LocationMonthlyActivity.__table__.create(bind=bind, checkfirst=True)
+    SpeciesYearlyTrend.__table__.create(bind=bind, checkfirst=True)
+    sp = make_ct_species()
+    public = make_ct_location('Pub', visibility_level=0)
+    private = make_ct_location('Priv', visibility_level=1)
+    for loc, n in ((public, 3), (private, 40)):
+        ct_session.add(LocationMonthlyActivity(species_id=sp.id, location_id=loc.id,
+                                               year=2025, month=5, detection_count=n,
+                                               trap_days=10))
+    ct_session.commit()
+    with patch('app.camera_traps.routes.get_ct_session', return_value=ct_session), \
+         patch('app.camera_traps.routes.close_ct_session'):
+        resp = client.get(f'/uk/camera-traps/api/stats/species-dynamics?species_id={sp.id}'
+                          '&start_year=2025&end_year=2025&scope_type=global')
+    assert resp.status_code == 200
+    counts = [r['count'] for r in resp.get_json()['seasonal_activity']]
+    assert counts == [3]
+
+
+def _pam_yearly_sql(client, query='start_year=2020&end_year=2024'):
+    conn = MagicMock()
+    seen = []
+
+    def _ex(stmt, params=None):
+        seen.append((str(stmt), dict(params or {})))
+        res = MagicMock()
+        res.mappings.return_value.fetchall.return_value = []
+        return res
+    conn.execute.side_effect = _ex
+    with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
+        resp = client.get(f'/uk/api/pam/yearly-trends-table?{query}')
+    assert resp.status_code == 200
+    return seen
+
+
+def test_pam_yearly_table_anonymous_public_only_no_restricted_species(client):
+    """The comparison table had no access check: private locations and bats leaked."""
+    seen = _pam_yearly_sql(client, 'start_year=2020&end_year=2024&institution_id=5')
+    assert seen, 'no query ran'
+    for sql, params in seen:
+        assert 'l.visibility_level = 0' in sql
+        assert 'user_inst_ids' not in params
+        assert params.get('selected_inst_id') == [5]
+    det_sql, det_params = seen[-1]
+    assert 's.required_role IS NULL OR s.required_role = ANY(:roles)' in det_sql
+    assert det_params['roles'] == []
+
+
+def test_pam_yearly_table_admin_unrestricted(app, db_session, make_user):
+    admin = make_user('adm2', roles=('admin',))
+    seen = _pam_yearly_sql(_client(app, admin))
+    for sql, _params in seen:
+        assert 'visibility_level' not in sql
+        assert 'required_role' not in sql
