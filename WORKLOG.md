@@ -73,6 +73,11 @@ photos are open to anonymous visitors anyway, so verification is what gets gated
 `logs/pytest_agreements_20261214.log`). Browser check on `scripts/agreements_ui_harness.py`:
 signing, banner, profile, signed copy, admin chip and button, terms gate, English, register.
 
+**Test account.** `test_license` (user 111) created on prod for the owner's own test:
+ct_verifier + pam_verifier, view CT/PAM in institutions 3, 6, 7; no grandfathering, so all
+rights wait (volunteer for 3, 6, 7 and public owners 1, 5, 30, 31, 32). Password set by the
+owner in the admin form; delete the account after testing.
+
 **Left.** Daria (user 20, analyst in 25 institutions) is the first real signer: admin presses the
 button for her. Decide when to switch `TERMS_ACCEPTANCE_REQUIRED` on. Legal review of the texts
 was not done (owner's working default).
