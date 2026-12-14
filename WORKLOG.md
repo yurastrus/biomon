@@ -8006,3 +8006,18 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Deployed 2026-12-10 ~20:10 UTC: biomon (pull, HUP), myproject 8e64a57 (smoke as
   admin via test_client, then HUP). Baseline for azazellj (all their scopes, 3 runs)
   saved on the server.
+
+## 2026-12-14 — PAM evaluation controls moved to /pam/admin (admin only)
+
+- Problem: managers (test_license, no data agreement signed) saw the control panel on
+  `/pam/evaluation/results`; "Recalculate metrics" and "Delete completed files" were
+  `role_required('manager')` server-side, although both act on every institution.
+- Fix (shared-pam 573f5b8, biomon f93cb60): the panel moved to `/pam/admin` (two sections:
+  BirdNET accuracy metrics; verification files and spectrograms). Both endpoints now need
+  admin; all four actions redirect to `/pam/admin`. Results page keeps only a link for admins.
+  Also fixed missing `import traceback` in `get_evaluation_summary` (NameError on DB errors).
+- Tests: `tests/test_pam_evaluation_admin_only.py` (new), `TestAdminRecalculateRoute` now
+  logs in as admin and has `test_manager_blocked`. Full suite 3529 passed
+  (`logs/pytest_pam_admin_move_20261214.log`).
+- Deployed on biomon (HUP); prod check: test_license sees no panel, `/pam/admin` anonymous → redirect.
+- Not changed: `/api/verification/consensus-status` (manager, global aggregate counts).

@@ -1,0 +1,5 @@
+2026-12-14 12:48:08,617 INFO app [rid=- uid=111 ip=- GET /uk/pam/evaluation/results] Last calculation type: <class 'datetime.datetime'>
+2026-12-14 12:48:08,617 INFO app [rid=- uid=111 ip=- GET /uk/pam/evaluation/results] Rendering template...
+test_license admin? False
+panel on results: False
+2026-12-14 12:48:08,688 INFO app [rid=- uid=111 ip=- GET /uk/pam/evaluation/results] Template rendered successfully
