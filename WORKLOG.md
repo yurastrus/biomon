@@ -8082,3 +8082,6 @@ locations were public. CT creates locations private (model default 1); 30 of
 - Open: `TERMS_ACCEPTANCE_REQUIRED`; delete test_license after testing; no email when new rights
   open a 14-day window (proposed auto-email, owner did not decide); gap-analysis points for
   unsigned users; SPF/DKIM/DMARC not checked.
+
+### 2026-12-14 — test_license deleted
+On the owner's request, test user test_license (id 111) was deleted on prod: 8 agreement_deadlines rows, 4 roles, 3 institution links; no signatures, invites or CT/PAM data. Log: `logs/delete_test_license_20261214.log`.
