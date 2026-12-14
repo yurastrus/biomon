@@ -3,6 +3,48 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-14: Camtrap DP export next to Darwin Core
+
+**Why.** User request: besides the GBIF Darwin Core CSV, export camera-trap data as
+Camtrap DP (TDWG, v1.0.2), the format camtrapdp/camtrapR and the GBIF IPT read with
+deployments (effort) and media kept.
+
+**What.** `app/camera_traps/camtrap_dp.py` (shared-ct): pure mapping + `build_package`
+(zip: datapackage.json, deployments/media/observations CSV) + `fetch_and_build` (ct_db
+reads). Route `GET /<lang>/camera-traps/api/data-download-camtrap-dp` (analyst+, same
+institution scoping as DwC). Export page: «Завантажити Camtrap DP (ZIP)» and a metadata
+block (title, project, sampling design, data/media licences). `get_ct_occurrence_data`
+got `return_rows=True` (no SQL change) so both exports share records and consensus rules.
+
+**Decisions.**
+- Event-level observations (event = series); no media-level rows, no bounding boxes
+  (`bbox_json` is in thumbnail pixels and one box per photo, not per animal).
+- Deployments: biomon links photos to deployments by date overlap, so the exporter
+  assigns series the same way and invents "inferred" deployments for the rest
+  (gap > 15 days, the coverage-calendar rule). Effort is computed from all series in
+  scope, so species filters keep non-detections. Alternative rejected: one deployment
+  per location over the whole period (would claim years of effort with no photos).
+- Timestamps: ct_db stores camera wall clock labelled UTC; written with Europe/Kyiv
+  offset. Vote times written in UTC.
+- Pseudo-species map to real higher taxa (Canid → Canidae), domestic groups to species.
+- Media URLs are the login-only `/photo-file/<id>/raw`; stored names (coordinates) never
+  leave.
+
+**Found in the data.** 98 series (477 photos) had their series year corrected by hand
+after upload but not their photos; media timestamps follow the series (`media_offset`).
+43k of 147k series lie outside any deployment record; 25k fall in overlapping ones.
+
+**Checks.** `tests/test_ct_camtrap_dp.py` (29, incl. pgserver SQL test). Real data via
+`scripts.preview_camtrap_dp` (read only): RSNR 2026 in 4 s (22 deployments, 30k media,
+7.2k observations); whole archive 119 s over the SSH tunnel (989 deployments, 888k media,
+149k observations, 16 MB). Both pass `frictionless validate` and the 1.0.2 profile schema;
+every event and photo lies inside its deployment. Page checked in the harness
+(`scripts/camtrap_dp_ui_harness.py`, port 5087).
+
+**Left.** Not deployed (shared-ct → biomon and myproject). Whole-archive download may hit
+the gunicorn timeout on prod; if so, move it to a background job like the DOCX report.
+Not yet tried: publishing a package through the GBIF IPT.
+
 ## 2026-12-14: Terms of use, privacy policy and per-institution agreements
 
 **Why.** Notion task "Правовий режим даних biomon". Analysts, managers and verifiers saw and
