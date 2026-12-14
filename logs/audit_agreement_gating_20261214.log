@@ -1,0 +1,25 @@
+162 routes
+OPEN   302 -> 200  /uk/agreements/sign  [agreements.sign]
+OPEN   302 -> 200  /uk/agreements/terms  [agreements.terms]
+OPEN   302 -> 200  /uk/camera-traps/api/gap-analysis/biotopes  [camera_traps.api_gap_biotopes]
+OPEN   302 -> 200  /uk/camera-traps/api/gap-analysis/gbif/status  [camera_traps.api_gap_gbif_status]
+OPEN   302 -> 200  /uk/camera-traps/api/gap-analysis/grid  [camera_traps.api_gap_grid]
+OPEN   302 -> 200  /uk/camera-traps/api/gap-analysis/kernel  [camera_traps.api_gap_kernel]
+OPEN   302 -> 200  /uk/camera-traps/api/get-taxonomic-filters  [camera_traps.api_get_ct_taxonomic_filters]
+OPEN   302 -> 200  /uk/camera-traps/analysis/gap-analysis  [camera_traps.gap_analysis_page]
+OPEN   302 -> 200  /uk/camera-traps/institution-stats  [camera_traps.institution_stats]
+OPEN   302 -> 200  /uk/docs/changes  [docs.changes]
+OPEN   302 -> 200  /uk/profile  [main.profile]
+OPEN   302 -> 200  /uk/api/pam/locations-with-status  [pam.api_get_pam_locations_with_status]
+OPEN   302 -> 200  /uk/api/pam/gap-analysis/biotopes  [pam.api_pam_gap_biotopes]
+OPEN   302 -> 200  /uk/api/pam/gap-analysis/grid  [pam.api_pam_gap_grid]
+OPEN   302 -> 200  /uk/api/pam/gap-analysis/kernel  [pam.api_pam_gap_kernel]
+OPEN   302 -> 200  /uk/pam/gap-analysis  [pam.pam_gap_analysis_page]
+
+# test_license (111) spot checks after deploy f3d6080
+/uk/ admin-nav: False
+/uk/camera-traps/ cards: public analytics only (dashboard, species, activity, gap, gallery, comparison, institution-stats, contributors, behavior)
+/uk/pam cards: evaluation/results, overview, detailed, species-dashboard, yearly-table, gap-analysis
+/uk/admin/ 403, /uk/admin/users 403, /uk/pam/verification/verify 403, /uk/pam/manage-locations 403
+/uk/camera-traps/identify 302, /uk/camera-traps/upload-fast 302, /uk/camera-traps/manage-locations 302
+/uk/api/pam/locations-with-status -> []

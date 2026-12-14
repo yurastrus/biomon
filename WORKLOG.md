@@ -8050,3 +8050,21 @@ locations were public. CT creates locations private (model default 1); 30 of
   not run (user asked to keep test runs short).
 - Deployed on biomon (db upgrade, then HUP). Prod: nobody waiting (test_license signed the
   data agreement 13:17 UTC), 89 grandfathered users untouched.
+
+## 2026-12-14 — Nothing role-gated before signing; request window 14 days
+
+- Owner: until a person signs, they must not see or do anything that needs a role; test_license
+  still had the ADMIN menu (manager role was never withheld, only verifier roles).
+- `core.evaluate` now returns `withheld_roles` = {manager, analyst} when the person has
+  institution rights needing the data agreement and none is covered; `User.has_role` drops them
+  before the hierarchy. No institution rights → nothing to sign → role kept.
+- shared-pam: SQL species filters read `current_user.roles` raw; now `access.role_names()`
+  (roles that `has_role` grants). PAM hub verification cards and priorities: `pam_verifier` only.
+  Excel exports on species pages need PAM export rights (buttons and endpoints).
+- Request-signature window changed 30 → 14 days (owner's change of mind, same day).
+- Audit: `scripts/audit_agreement_gating.py <user_id>` crawls parameter-free GET routes anon vs
+  user. For test_license only login-level pages remain (profile, agreements, gap analysis,
+  institution stats, docs changes); admin/manager/verifier pages 302/403. Log:
+  `logs/audit_agreement_gating_20261214.log`. Routes with ids not crawled (they use the
+  institution helpers checked earlier).
+- Tests: agreements + access suites 447 + 57 passed; full suite not run (owner's request).
