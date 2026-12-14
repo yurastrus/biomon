@@ -1,0 +1,16 @@
+== biomon
+d019d4e Verifier role needs only the volunteer level; species dynamics and PAM comparison table scoped
+== myproject
+cef746a shared-ct: species dynamics public-only without institutions
+active
+active
+biomon 200
+pam table anon 200
+test_license pam_verifier True ct_verifier True pam allowed []
+anon table species 2 dict ['species_data', 'years']
+anon species 192 restricted shown 0
+anon 192 admin 192 restricted in anon 0 restricted in admin 0
+anon 192 admin 192 restricted in anon 0 restricted in admin 0
+anon 192 restricted 0
+admin 311 restricted 119
+test_license 309 restricted 117

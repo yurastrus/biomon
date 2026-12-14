@@ -50,6 +50,25 @@ orange Beta badge on the button. On prod RSNR 2026 builds in 2.1 s; the whole ar
 job like the DOCX report.
 Not yet tried: publishing a package through the GBIF IPT.
 
+## 2026-12-14: audit for "empty list means everything"; verifier role rule (fixed, deployed)
+
+Audit of every caller of the per-institution helpers in shared-ct and shared-pam. Export,
+upload, locations, deployments, service plans, reports and coordinate blur all handle an
+empty list correctly (nothing, or public locations only). Two aggregate endpoints did not:
+- shared-ct cbcd359: `/api/stats/species-dynamics`, global scope, seasonal chart summed every
+  location for a viewer with no institutions; now public locations only.
+- shared-pam a919c03: `/api/pam/yearly-trends-table` (public "Порівняльна таблиця") had no
+  access check at all: private locations of every institution and `required_role` species
+  (147 species marked pam_verifier) were shown to anyone. Now `get_institution_filter` plus the
+  required_role filter; EXISTS instead of a join also stops double counting. On prod: anonymous
+  192 species, admin 311, test_license 309.
+Agreements (biomon d019d4e): test_license lost `pam_verifier` after getting analyst rights,
+because the need for institution 3 (a public PAM owner) rose to "data". The verifier role is
+now withheld only when a public owner is not covered even at volunteer level; institution
+rights still wait for the data agreement. Export notice on the CT page centred.
+Full suite 3518 passed. Deployed on biomon and myproject (logs/deploy_access_fixes_20261214.log).
+Not changed: the ecoregion scope of CT dashboards still sums all institutions of the region.
+
 ## 2026-12-14: CT export leaked every institution to analysts without export rights (fixed, deployed)
 
 Found while testing agreements: test_license (analyst + manager, agreement unsigned) could
