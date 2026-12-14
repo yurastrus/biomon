@@ -8021,3 +8021,12 @@ locations were public. CT creates locations private (model default 1); 30 of
   (`logs/pytest_pam_admin_move_20261214.log`).
 - Deployed on biomon (HUP); prod check: test_license sees no panel, `/pam/admin` anonymous → redirect.
 - Not changed: `/api/verification/consensus-status` (manager, global aggregate counts).
+
+## 2026-12-14 — CT hub export card follows the PAM rule
+
+- CT hub showed the "Data export" card to any analyst; PAM only with at least one export
+  institution. Unified on the PAM rule (user's choice): `overview()` sets
+  `can_export = admin or (analyst and export_institution_ids)`. The CT export page itself
+  is unchanged (direct URL still shows the "no export institutions" alert with the sign link).
+- shared-ct 647f130, biomon 42eb996, myproject c6e05ac; deployed on both (HUP).
+  Prod: test_license no longer sees the card. Targeted tests only (74 passed).
