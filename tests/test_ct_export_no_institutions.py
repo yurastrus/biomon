@@ -212,3 +212,38 @@ def test_hub_shows_export_card_with_export_institution(app, db_session, make_use
 
 def test_hub_shows_export_card_for_admin(app, db_session, make_user):
     assert _EXPORT_HREF in _hub(app, make_user('adm3', roles=('admin',)))
+
+
+# ── PAM Excel exports on the species pages need PAM export rights (2026-12-14) ──
+
+@pytest.mark.parametrize('url', [
+    '/uk/api/pam/export-detailed-data?species=Parus%20major',
+    '/uk/pam/evaluation/export-species/1',
+])
+def test_pam_excel_exports_refuse_without_export_rights(app, db_session, make_user, url):
+    verifier = make_user('pamver', roles=('pam_verifier',))
+    manager = make_user('pammgr', roles=('manager',))
+    for user in (verifier, manager):
+        assert _client(app, user).get(url).status_code == 403
+
+
+def test_pam_excel_buttons_follow_export_rights(app, db_session, make_user):
+    from app.models import Institution, UserInstitution
+    plain = make_user('pamplain', roles=('manager',))
+    exporter = make_user('pamexp', roles=('analyst',))
+    inst = Institution(name_uk='Установа PAM', code='T-PAMX')
+    db_session.add(inst)
+    db_session.flush()
+    exporter.institution_links.append(UserInstitution(
+        institution_id=inst.id, can_view_pam=True, can_export_pam=True))
+    db_session.commit()
+    conn = MagicMock()
+    conn.execute.return_value.fetchall.return_value = []
+    with patch('app.pam.routes.get_pam_db_connection', return_value=conn, create=True), \
+         patch('app.pam.utils.get_pam_db_connection', return_value=conn), \
+         patch('app.pam.utils.get_available_species',
+               return_value=[{'id': 1, 'name': 'Parus major', 'scientific_name': 'Parus major'}]):
+        assert 'id="export-data-btn"' not in _client(app, plain).get(
+            '/uk/pam/pam_detailed').get_data(as_text=True)
+        assert 'id="export-data-btn"' in _client(app, exporter).get(
+            '/uk/pam/pam_detailed').get_data(as_text=True)
