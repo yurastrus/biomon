@@ -181,3 +181,34 @@ def test_pam_yearly_table_admin_unrestricted(app, db_session, make_user):
     for sql, _params in seen:
         assert 'visibility_level' not in sql
         assert 'required_role' not in sql
+
+
+# ── Hub card (2026-12-14): shown only with something to export, as on the PAM hub ──
+
+_EXPORT_HREF = '/uk/camera-traps/data-export'
+
+
+def _hub(app, user):
+    with patch('app.camera_traps.routes.ct_access.manages_any', return_value=False):
+        return _client(app, user).get('/uk/camera-traps/').get_data(as_text=True)
+
+
+def test_hub_hides_export_card_without_export_institutions(app, db_session,
+                                                          analyst_without_export):
+    assert _EXPORT_HREF not in _hub(app, analyst_without_export)
+
+
+def test_hub_shows_export_card_with_export_institution(app, db_session, make_user):
+    from app.models import Institution, UserInstitution
+    user = make_user('withexport', roles=('analyst',))
+    inst = Institution(name_uk='Установа експорту', code='T-EXP')
+    db_session.add(inst)
+    db_session.flush()
+    user.institution_links.append(UserInstitution(
+        institution_id=inst.id, can_view_ct=True, can_export_ct=True))
+    db_session.commit()
+    assert _EXPORT_HREF in _hub(app, user)
+
+
+def test_hub_shows_export_card_for_admin(app, db_session, make_user):
+    assert _EXPORT_HREF in _hub(app, make_user('adm3', roles=('admin',)))
