@@ -133,6 +133,16 @@ class User(db.Model, UserMixin):
     MODULE_CT = 'ct'
     MODULE_PAM = 'pam'
 
+    def _withheld_ids(self):
+        """Institutions whose agreement is not signed yet (see app/agreements).
+
+        Every access helper below leaves them out, so camera traps and PAM stop
+        granting anything there until the person signs. Empty for admins and
+        when ``AGREEMENTS_ENFORCED`` is off.
+        """
+        from app.agreements import core as agreements_core
+        return agreements_core.withheld_institution_ids(self)
+
     def module_institutions(self, module):
         """Institutions this person may work with **in one module**.
 
@@ -149,25 +159,31 @@ class User(db.Model, UserMixin):
             module: ``'ct'`` or ``'pam'``.
         """
         key = 'view_pam' if module == self.MODULE_PAM else 'view_ct'
+        withheld = self._withheld_ids()
         return [link.institution for link in self.institution_links
-                if link.institution is not None and link.module_flags(self)[key]]
+                if link.institution is not None and link.module_flags(self)[key]
+                and link.institution_id not in withheld]
 
     def allowed_institution_ids(self, module='ct'):
         """Ids of :meth:`module_institutions` — the shape most filters want."""
         key = 'view_pam' if module == self.MODULE_PAM else 'view_ct'
+        withheld = self._withheld_ids()
         return [link.institution_id for link in self.institution_links
-                if link.module_flags(self)[key]]
+                if link.module_flags(self)[key] and link.institution_id not in withheld]
 
     def export_institutions_for(self, module):
         """Institutions this person may download data from in one module."""
         key = 'export_pam' if module == self.MODULE_PAM else 'export_ct'
+        withheld = self._withheld_ids()
         return [link.institution for link in self.institution_links
-                if link.institution is not None and link.module_flags(self)[key]]
+                if link.institution is not None and link.module_flags(self)[key]
+                and link.institution_id not in withheld]
 
     def export_institution_ids(self, module='ct'):
         key = 'export_pam' if module == self.MODULE_PAM else 'export_ct'
+        withheld = self._withheld_ids()
         return [link.institution_id for link in self.institution_links
-                if link.module_flags(self)[key]]
+                if link.module_flags(self)[key] and link.institution_id not in withheld]
 
     def manage_institution_ids(self, module='ct'):
         """Ids of institutions this person **manages** in one module.
@@ -184,8 +200,10 @@ class User(db.Model, UserMixin):
             return []
         view = 'can_view_pam' if module == self.MODULE_PAM else 'can_view_ct'
         manage = 'can_manage_pam' if module == self.MODULE_PAM else 'can_manage_ct'
+        withheld = self._withheld_ids()
         return [link.institution_id for link in self.institution_links
-                if getattr(link, manage) and getattr(link, view)]
+                if getattr(link, manage) and getattr(link, view)
+                and link.institution_id not in withheld]
 
     def manage_institutions(self, module='ct'):
         """Institution objects of :meth:`manage_institution_ids`."""
@@ -201,8 +219,10 @@ class User(db.Model, UserMixin):
         for it when the host has no per-module methods (``/var/www/myproject``).
         Inside biomon prefer :meth:`export_institutions_for`.
         """
+        withheld = self._withheld_ids()
         return [link.institution for link in self.institution_links
-                if link.can_export_ct or link.can_export_pam]
+                if (link.can_export_ct or link.can_export_pam)
+                and link.institution_id not in withheld]
 
     @property
     def full_name(self):
@@ -237,6 +257,14 @@ class User(db.Model, UserMixin):
         for role in user_base_roles:
             if role in ROLE_HIERARCHY:
                 expanded_user_roles.update(ROLE_HIERARCHY[role])
+
+        # A verifier role waits while the agreement with an owner of public
+        # locations in that module is unsigned (app/agreements). Only looked up
+        # when a verifier role is asked for, so other checks stay query-free.
+        if expanded_user_roles & {'ct_verifier', 'pam_verifier'} \
+                and set(required_roles) & {'ct_verifier', 'pam_verifier'}:
+            from app.agreements import core as agreements_core
+            expanded_user_roles -= agreements_core.withheld_verifier_roles(self)
 
         for req_role in required_roles:
             if req_role in expanded_user_roles:

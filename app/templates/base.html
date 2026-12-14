@@ -130,6 +130,15 @@
                 {% endif %}
             {% endwith %}
 
+            {% if current_user.is_authenticated and request.blueprint != 'agreements' and agreements_pending_count() %}
+                <div class="container">
+                    <div class="alert alert-warning agreements-banner">
+                        {{ _('Частина ваших прав чекає на підпис угоди про користування даними установ.') }}
+                        <a href="{{ url_for('agreements.sign', lang_code=g.lang_code or 'uk', next=request.full_path.rstrip('?')) }}"><strong>{{ _('Переглянути й підписати') }}</strong></a>
+                    </div>
+                </div>
+            {% endif %}
+
             {% block content %}
             {% endblock %}
         </main>

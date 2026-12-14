@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Підписання угоди') }}{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/agreements.css', v=3) }}">{% endblock %}
+
+{% set kind_titles = {'data': _('Угода користувача даних'), 'volunteer': _('Угода волонтера-верифікатора')} %}
+
+{% block content %}
+<div class="container agr-page">
+    <h1>{{ _('Підписання угоди') }}</h1>
+    <p class="agr-lead">
+        {{ _('Ваші права щодо даних установ, перелічених нижче, почнуть діяти після підпису. Прочитайте текст до кінця, позначте згоду й впишіть своє ім’я та прізвище.') }}
+    </p>
+
+    <form method="POST" action="{{ url_for('agreements.sign', lang_code=g.lang_code) }}" id="agr-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="hidden" name="snapshot" value="{{ snapshot }}">
+
+        {% for kind, insts, docs in groups %}
+        <div class="agr-group" data-agr-group="{{ kind }}">
+            <h2>{{ kind_titles.get(kind, kind) }}</h2>
+            <p style="margin: 0;">{{ _('Установи, щодо яких ви підписуєте угоду:') }}</p>
+            <ul class="agr-insts">
+                {% for inst in insts %}<li>{{ inst.label(g.lang_code) }}</li>{% endfor %}
+            </ul>
+            {% if docs %}
+                {% for d in docs %}<div class="agr-text">{{ d.html | safe }}</div>{% endfor %}
+                <p class="agr-scroll-hint">{{ _('Прогорніть текст до кінця, щоб поставити позначку.') }}</p>
+                <div class="agr-check">
+                    <input type="checkbox" name="accept_{{ kind }}" value="yes" id="accept-{{ kind }}" disabled>
+                    <label for="accept-{{ kind }}">{{ _('Я прочитав(-ла) угоду і погоджуюся з нею щодо перелічених установ') }}</label>
+                </div>
+            {% else %}
+                <p class="alert alert-warning">{{ _('Текст угоди ще не опубліковано. Зверніться до адміністратора.') }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="agr-sign">
+            <label for="typed_name">{{ _('Ім’я та прізвище (підпис)') }}</label>
+            <input type="text" name="typed_name" id="typed_name" required minlength="3" maxlength="200"
+                   value="{{ request.form.get('typed_name', default_name) }}" autocomplete="name">
+            <div>
+                <button type="submit" class="btn">{{ _('Підписати') }}</button>
+                <a class="agr-later" href="{{ next or url_for('main.index', lang_code=g.lang_code) }}">{{ _('Пізніше') }}</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}{% include 'agreements/_scroll_gate.html' %}{% endblock %}

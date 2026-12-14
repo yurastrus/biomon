@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Умови користування') }}{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/agreements.css', v=3) }}">{% endblock %}
+
+{% block content %}
+<div class="container agr-page">
+    <h1>{{ _('Умови користування та Політика конфіденційності') }}</h1>
+    {% if accepted %}
+    <p class="agr-lead">{{ _('Ви вже прийняли ці умови.') }}</p>
+    {% else %}
+    <p class="agr-lead">{{ _('Щоб користуватися biomon, прочитайте й прийміть умови нижче.') }}</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('agreements.terms', lang_code=g.lang_code) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="agr-group" data-agr-group="terms">
+            {% for d in docs %}
+            <h2>{{ d.title }}</h2>
+            <div class="agr-text">{{ d.html | safe }}</div>
+            {% endfor %}
+            {% if not accepted %}
+            <p class="agr-scroll-hint">{{ _('Прогорніть кожен текст до кінця, щоб поставити позначку.') }}</p>
+            <div class="agr-check">
+                <input type="checkbox" name="accept" value="yes" id="accept-terms" disabled>
+                <label for="accept-terms">{{ _('Я прочитав(-ла) і приймаю Умови користування та Політику конфіденційності') }}</label>
+            </div>
+            {% endif %}
+        </div>
+        {% if not accepted %}
+        <button type="submit" class="btn">{{ _('Прийняти') }}</button>
+        <a class="agr-later" href="{{ url_for('main.logout', lang_code=g.lang_code) }}">{{ _('Вийти') }}</a>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}{% include 'agreements/_scroll_gate.html' %}{% endblock %}

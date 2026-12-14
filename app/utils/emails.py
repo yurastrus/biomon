@@ -195,6 +195,44 @@ def send_rights_granted_email(user, modules):
     return send_email(subject, [user.email], body)
 
 
+def send_agreement_request_email(user, institution_names):
+    """Ask a person to sign the agreement for the institutions listed.
+
+    Sent when the admin presses «Запросити підпис» in the user list. Returns
+    False (nothing sent) when the person has no email address.
+    """
+    if not user.email:
+        return False
+    lang = _lang(user)
+    insts = '\n'.join(f"  - {name}" for name in institution_names)
+    link = f"{_site_url()}/{lang}/agreements/sign"
+    if lang == 'en':
+        subject = "Please sign the data agreement — biomon"
+        body = (
+            f"Hello, {user.full_name}!\n\n"
+            "The biomon administrator asks you to sign the agreement on using the "
+            "data of these institutions:\n\n"
+            f"{insts}\n\n"
+            "Until you sign it, your rights for these institutions are on hold. "
+            "Signing takes a few minutes: read the text, tick the box and type "
+            "your name.\n\n"
+            f"Sign here: {link}\n"
+        )
+    else:
+        subject = "Просимо підписати угоду про дані — biomon"
+        body = (
+            f"Вітаємо, {user.full_name}!\n\n"
+            "Адміністратор biomon просить вас підписати угоду про користування "
+            "даними таких установ:\n\n"
+            f"{insts}\n\n"
+            "Поки угоду не підписано, ваші права щодо цих установ не діють. "
+            "Підписання займе кілька хвилин: прочитайте текст, поставте позначку "
+            "й впишіть своє ім'я.\n\n"
+            f"Підписати: {link}\n"
+        )
+    return send_email(subject, [user.email], body)
+
+
 def notify_admin_new_requests(user, modules):
     """Announce a confirmed registration: Telegram channel plus one email each
     to every admin and to the managers of the institutions named in the request.

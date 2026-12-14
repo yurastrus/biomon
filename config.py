@@ -176,6 +176,14 @@ class Config:
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_SAMESITE = 'Lax'
 
+    # Signed agreements (app/agreements, legal/README.md). Rights in an
+    # institution wait until the person has signed the agreement for it; rights
+    # that existed at launch are grandfathered by scripts/init_agreements.py.
+    AGREEMENTS_ENFORCED = os.environ.get('AGREEMENTS_ENFORCED', 'true').lower() != 'false'
+    # Every signed-in user must accept the terms of use before using the site.
+    # Off until the owner switches it on in .env (the texts must be on the site).
+    TERMS_ACCEPTANCE_REQUIRED = os.environ.get('TERMS_ACCEPTANCE_REQUIRED', 'false').lower() == 'true'
+
     # Password policy (#27): minimum length for NEW passwords (admin create/edit forms).
     # Complexity (letters+digits) is enforced by form validators.
     PASSWORD_MIN_LENGTH = 8
@@ -269,6 +277,11 @@ class TestingConfig(Config):
     # server backup root, and a test that ran the exporter unpatched would write
     # into it. Tests pass their own tmp_path-based storage config instead.
     CT_CSV_BACKUP = {'ROOT': None, 'KEEP_VERSIONS': 2, 'STORAGES': []}
+
+    # Existing tests build users with institution rights and no signatures;
+    # tests of the agreements switch these on themselves.
+    AGREEMENTS_ENFORCED = False
+    TERMS_ACCEPTANCE_REQUIRED = False
 
 config = {
     'development': DevelopmentConfig,

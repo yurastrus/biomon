@@ -1,0 +1,26 @@
+{# Enables each agreement checkbox only after its text box was scrolled to the end.
+   The server still requires the box to be ticked; this only makes people scroll. #}
+<script>
+(function () {
+    var DONE = {{ _('Текст прочитано до кінця.') | tojson }};
+    document.querySelectorAll('[data-agr-group]').forEach(function (group) {
+        var boxes = group.querySelectorAll('.agr-text');
+        var check = group.querySelector('input[type=checkbox]');
+        var hint = group.querySelector('.agr-scroll-hint');
+        if (!check) return;
+        var seen = new Set();
+        function atEnd(el) { return el.scrollHeight - el.scrollTop - el.clientHeight < 24; }
+        function update() {
+            if (seen.size >= boxes.length) {
+                check.disabled = false;
+                if (hint) { hint.textContent = DONE; hint.classList.add('is-done'); }
+            }
+        }
+        boxes.forEach(function (box, i) {
+            function onScroll() { if (atEnd(box)) { seen.add(i); update(); } }
+            box.addEventListener('scroll', onScroll);
+            onScroll();  // short texts that need no scrolling
+        });
+    });
+})();
+</script>

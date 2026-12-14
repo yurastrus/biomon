@@ -107,13 +107,57 @@ def user_list():
                          if inst.id not in {l.institution_id for l in grants[user.id]}]
                for user in users}
 
+    # Agreements (app/agreements): who has rights that wait for, or are only
+    # grandfathered without, a signature. Admin only: the button is theirs.
+    agreement_states = {}
+    agreement_inst_names = {}
+    if current_user.has_role('admin'):
+        from app.agreements import core as agreements_core
+        agreement_states = agreements_core.admin_states(users)
+        ids = {i for st in agreement_states.values()
+               for i in st['pending'] + st['grandfathered']}
+        if ids:
+            agreement_inst_names = {inst.id: label(inst) for inst in
+                                    Institution.query.filter(Institution.id.in_(ids)).all()}
+
     return render_template('admin_users_list.html',
                            users=users,
                            grants=grants,
                            missing=missing,
                            inst_label=label,
                            filter_institutions=filter_institutions,
-                           filter_roles=filter_roles)
+                           filter_roles=filter_roles,
+                           agreement_states=agreement_states,
+                           agreement_inst_names=agreement_inst_names)
+
+
+@admin_bp.route('/users/<int:user_id>/request-agreement', methods=['POST'])
+@login_required
+@role_required('admin')
+def request_agreement(user_id):
+    """Ask a person to sign: their grandfathered rights start waiting too."""
+    from app.agreements import core as agreements_core
+    from app.utils.emails import send_agreement_request_email
+    user = User.query.get_or_404(user_id)
+    pending = agreements_core.request_signature(user, current_user)
+    db.session.commit()
+    if not pending:
+        flash(_('Користувач %(name)s уже підписав усі потрібні угоди.',
+                name=user.username), 'info')
+        return redirect(url_for('admin.user_list', lang_code=g.lang_code))
+    names = [inst.label(user.locale or 'uk') for inst in
+             Institution.query.filter(Institution.id.in_(pending))
+             .order_by(Institution.name_uk).all()]
+    sent = send_agreement_request_email(user, names)
+    current_app.logger.info('agreements: admin user_id=%s asked user_id=%s to sign for %s',
+                            current_user.id, user.id, pending)
+    if sent:
+        flash(_('Запит надіслано: %(name)s отримає лист і побачить угоду після входу.',
+                name=user.username), 'success')
+    else:
+        flash(_('Запит створено, але лист не надіслано (немає email або пошта не налаштована). '
+                '%(name)s побачить угоду після входу.', name=user.username), 'warning')
+    return redirect(url_for('admin.user_list', lang_code=g.lang_code))
 
 
 @admin_bp.route('/users/add', methods=['GET', 'POST'])

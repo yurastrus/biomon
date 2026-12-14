@@ -197,6 +197,31 @@
     </div>
     {% endif %}
 
+    {% set agreements_pending = agreements_pending_count() %}
+    {% if agreement_signatures or agreements_pending %}
+    <div style="margin-bottom: 25px;" id="agreements">
+        <section class="dashboard-section">
+            <h2 class="section-title">{{ _('Угоди') }}</h2>
+            {% if agreements_pending %}
+            <p class="alert alert-warning" style="margin: 0 0 12px;">
+                {{ _('Частина ваших прав чекає на підпис угоди.') }}
+                <a href="{{ url_for('agreements.sign', lang_code=g.lang_code) }}"><strong>{{ _('Переглянути й підписати') }}</strong></a>
+            </p>
+            {% endif %}
+            {% set kind_labels = {'terms': _('Умови користування та Політика конфіденційності'), 'volunteer': _('Угода волонтера-верифікатора'), 'data': _('Угода користувача даних')} %}
+            {% for sig in agreement_signatures %}
+            <div class="stat-line">
+                <span class="stat-label">
+                    <a href="{{ url_for('agreements.signed', lang_code=g.lang_code, sig_id=sig.id) }}">{{ kind_labels.get(sig.kind, sig.kind) }}</a>
+                    {% if sig.institution_names %}<br><span style="font-size: 0.85em; color: #666;">{{ sig.institution_names | join(', ') }}</span>{% endif %}
+                </span>
+                <span class="stat-num" style="font-size: 0.9rem;">{{ sig.signed_at | docs_local_time('%d.%m.%Y') }}</span>
+            </div>
+            {% endfor %}
+        </section>
+    </div>
+    {% endif %}
+
     <div class="dashboard-grid">
 
         <section class="dashboard-section">

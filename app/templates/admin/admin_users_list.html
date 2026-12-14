@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block head_extra %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/agreements.css', v=3) }}">{% endblock %}
 
 {% set module_titles = {
     'both': _('фотопастки і звукозаписи'),
@@ -164,6 +165,26 @@
                     {% endfor %}
                 </td>
                 <td class="admin-cell-actions" data-label="{{ _('Дії') }}">
+                    {% set agr = agreement_states.get(user.id) %}
+                    {% if agr %}
+                        {% set waiting = agr.pending + agr.grandfathered %}
+                        {% if waiting %}
+                            <span class="admin-agr"
+                                  title="{% if agr.pending %}{{ _('Чекає підпису') }}: {% for i in agr.pending %}{{ agreement_inst_names.get(i, i) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}{% if agr.pending and agr.grandfathered %}. {% endif %}{% if agr.grandfathered %}{{ _('Діє без підпису (до запиту)') }}: {% for i in agr.grandfathered %}{{ agreement_inst_names.get(i, i) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}{% if agr.last_invite %}. {{ _('Запит надіслано') }} {{ agr.last_invite | docs_local_time('%d.%m.%Y') }}{% endif %}">
+                                ✍ {% if agr.pending %}{{ _('чекає') }}: {{ agr.pending | length }}{% endif %}{% if agr.pending and agr.grandfathered %}, {% endif %}{% if agr.grandfathered %}{{ _('без підпису') }}: {{ agr.grandfathered | length }}{% endif %}
+                            </span>
+                            <form action="{{ url_for('admin.request_agreement', lang_code=g.lang_code, user_id=user.id) }}"
+                                  method="POST" style="display: inline-block; margin: 0; padding: 0;"
+                                  {% if agr.grandfathered %}onsubmit="return confirm({{ (_('Права цього користувача, що діють без підпису, перестануть діяти до підпису угоди. Надіслати запит?')) | tojson | forceescape }});"{% endif %}>
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="button-small" style="border: none; cursor: pointer; font-family: inherit;">
+                                    {% if agr.grandfathered %}{{ _('Запросити підпис') }}{% else %}{{ _('Нагадати про підпис') }}{% endif %}
+                                </button>
+                            </form>
+                        {% else %}
+                            <span class="admin-agr is-ok" title="{{ _('Усі потрібні угоди підписано') }}">✍ ✓</span>
+                        {% endif %}
+                    {% endif %}
                     <a href="{{ url_for('admin.edit_user', lang_code=g.lang_code, user_id=user.id) }}" class="button-small">
                         {{ _('Редагувати') }}
                     </a>

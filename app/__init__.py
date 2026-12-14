@@ -150,6 +150,13 @@ def create_app(config_name=None):
     from app.docs import docs_bp
     app.register_blueprint(docs_bp, url_prefix='/<lang_code>/docs')
 
+    # Signed agreements: terms of use and per-institution agreements
+    # (legal/README.md). Tables in the main DB (migration a1c4e7f20b13).
+    from app.agreements import agreements_bp
+    from app.agreements import hooks as agreements_hooks
+    app.register_blueprint(agreements_bp)
+    agreements_hooks.init_app(app)
+
     # SEO: /robots.txt and /sitemap.xml at the domain root (no lang prefix).
     from app.seo import seo_bp, INDEXABLE_ENDPOINTS
     app.register_blueprint(seo_bp)

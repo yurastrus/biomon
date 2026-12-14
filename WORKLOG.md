@@ -3,6 +3,38 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-14: Terms of use, privacy policy and per-institution agreements
+
+**Why.** Notion task "Правовий режим даних biomon". Analysts, managers and verifiers saw and
+downloaded institutions' data without any written undertaking. Base: the FZS Data Sharing
+Agreement v0.2 (Daria Svidzinska et al., under review), adapted from an FZS ↔ park contract
+into an individual's undertaking towards each data owner.
+
+**Texts** (`legal/drafts/*/{uk,en}.md`, version 1 of 14.12.2026, Ukrainian prevails): Terms of
+Use, Privacy Policy (Hetzner, Brevo, reCAPTCHA, CDNs, tiles; retention 3 y / 2 y), Volunteer
+Verifier Agreement, Data User Agreement. Both agreements allow showing a single frame to a
+specialist privately for identification. Owner's decisions in `legal/README.md`.
+
+**Mechanism** (`app/agreements/`): signatures per kind and institution set, grandfathered
+rights, admin invites; gating inside the host `User` helpers so shared-ct/shared-pam follow
+unchanged; verifier role withheld while a public-location owner is unsigned; sign page with
+scroll-gated checkboxes and typed name; signed copies in the profile; admin chip + «Запросити
+підпис» / «Нагадати про підпис» + email; registration consent links the texts and records a
+terms signature; optional terms gate (`TERMS_ACCEPTANCE_REQUIRED`, off).
+
+**Alternatives rejected.** Hooks in every admin grant path (the User-level gate covers them all
+and cannot be forgotten in a new path); a request table where an open request withholds (a new
+grant would have needed a hook to create the request); gating public-photo viewing (public
+photos are open to anonymous visitors anyway, so verification is what gets gated).
+
+**Tests.** `tests/test_agreements.py` (27); full suite green (see
+`logs/pytest_agreements_20261214.log`). Browser check on `scripts/agreements_ui_harness.py`:
+signing, banner, profile, signed copy, admin chip and button, terms gate, English, register.
+
+**Left.** Daria (user 20, analyst in 25 institutions) is the first real signer: admin presses the
+button for her. Decide when to switch `TERMS_ACCEPTANCE_REQUIRED` on. Legal review of the texts
+was not done (owner's working default).
+
 ## 2026-12-10: "Remember me" on login (phones kept logging people out) (deployed)
 
 **Problem.** Users on phones had to log in again after a while idle; desktop

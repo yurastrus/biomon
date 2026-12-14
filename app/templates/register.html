@@ -157,7 +157,15 @@
         </div>
 
         <div class="check-row">
+            {% if agreements_terms_available() %}
+            {{ form.consent() }}
+            <label for="{{ form.consent.id }}">{{ _('Я прочитав(-ла) і приймаю') }}
+                <a href="{{ url_for('docs.page', lang_code=g.lang_code, slug='terms-of-use') }}" target="_blank" rel="noopener">{{ _('Умови користування') }}</a>
+                {{ _('та') }}
+                <a href="{{ url_for('docs.page', lang_code=g.lang_code, slug='privacy-policy') }}" target="_blank" rel="noopener">{{ _('Політику конфіденційності') }}</a></label>
+            {% else %}
             {{ form.consent() }} {{ form.consent.label }}
+            {% endif %}
         </div>
         {% for error in form.consent.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
 

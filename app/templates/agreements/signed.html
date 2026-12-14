@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Підписана угода') }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/agreements.css', v=3) }}">{% endblock %}
+
+{% set kind_labels = {'terms': _('Умови користування та Політика конфіденційності'), 'volunteer': _('Угода волонтера-верифікатора'), 'data': _('Угода користувача даних')} %}
+
+{% block content %}
+<div class="container agr-page">
+    <h1>{{ kind_labels.get(sig.kind, sig.kind) }}</h1>
+    <dl class="agr-meta">
+        <dt>{{ _('Підписав(-ла)') }}</dt><dd>{{ sig.typed_name or sig.user.full_name }} ({{ sig.user.username }})</dd>
+        <dt>{{ _('Дата й час') }}</dt><dd>{{ sig.signed_at | docs_local_time }}</dd>
+        {% if sig.institution_names %}
+        <dt>{{ _('Установи') }}</dt><dd>{{ sig.institution_names | join(', ') }}</dd>
+        {% endif %}
+        <dt>{{ _('Редакція тексту') }}</dt>
+        <dd>{% for d in sig.documents %}{{ d.slug }} · {{ d.lang }} · #{{ d.revision_id or '?' }}{% if not loop.last %}; {% endif %}{% endfor %}</dd>
+    </dl>
+    {% for t in texts %}
+    <div class="agr-group">
+        <h2>{{ t.title }}</h2>
+        {% if t.html %}<div class="agr-text" style="max-height: none;">{{ t.html | safe }}</div>
+        {% else %}<p>{{ _('Текст цієї редакції недоступний.') }}</p>{% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

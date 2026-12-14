@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 16:04+0200\n"
+"POT-Creation-Date: 2026-12-14 11:04+0200\n"
 "PO-Revision-Date: 2025-08-05 22:27+0300\n"
 "Last-Translator: FULL NAME EMAIL@ADDRESS\n"
 "Language: en\n"
@@ -78,8 +78,8 @@ msgstr "Password must contain both letters and digits."
 
 #: app/admin/forms.py:31 app/admin/forms.py:50
 #: app/templates/admin/admin_institution_access.html:146
-#: app/templates/admin/admin_users_list.html:106
-#: app/templates/admin/admin_users_list.html:126
+#: app/templates/admin/admin_users_list.html:107
+#: app/templates/admin/admin_users_list.html:127
 msgid "Логін"
 msgstr "Login"
 
@@ -147,91 +147,154 @@ msgstr "System role name"
 msgid "Призначається"
 msgstr "Assignable"
 
-#: app/admin/routes.py:174 app/templates/admin/admin_users_list.html:30
+#: app/admin/routes.py:145
+#, python-format
+msgid "Користувач %(name)s уже підписав усі потрібні угоди."
+msgstr "User %(name)s has already signed all required agreements."
+
+#: app/admin/routes.py:155
+#, python-format
+msgid "Запит надіслано: %(name)s отримає лист і побачить угоду після входу."
+msgstr ""
+"Request sent: %(name)s will get an email and see the agreement after "
+"logging in."
+
+#: app/admin/routes.py:158
+#, python-format
+msgid ""
+"Запит створено, але лист не надіслано (немає email або пошта не "
+"налаштована). %(name)s побачить угоду після входу."
+msgstr ""
+"Request created, but no email was sent (no address or mail not "
+"configured). %(name)s will see the agreement after logging in."
+
+#: app/admin/routes.py:218 app/templates/admin/admin_users_list.html:31
 msgid "Додати користувача"
 msgstr "Add user"
 
-#: app/admin/routes.py:272
+#: app/admin/routes.py:316
 msgid "Редагувати користувача"
 msgstr "Edit user"
 
-#: app/admin/routes.py:365 app/admin/routes.py:368
+#: app/admin/routes.py:409 app/admin/routes.py:412
 msgid "Неправильний формат даних."
 msgstr "Invalid data format."
 
-#: app/admin/routes.py:383
+#: app/admin/routes.py:427
 msgid "Помилка при збереженні."
 msgstr "Error while saving."
 
-#: app/admin/routes.py:456
+#: app/admin/routes.py:500
 msgid "Помилка: права не змінено."
 msgstr "Error: rights were not changed."
 
-#: app/admin/routes.py:465
+#: app/admin/routes.py:509
 #, python-format
 msgid "Права змінено: %(n)s рядків."
 msgstr "Rights changed: %(n)s rows."
 
-#: app/admin/routes.py:489
+#: app/admin/routes.py:533
 msgid "Редагувати установу"
 msgstr "Edit institution"
 
-#: app/admin/routes.py:489 app/templates/admin/admin_institutions_list.html:15
+#: app/admin/routes.py:533 app/templates/admin/admin_institutions_list.html:15
 msgid "Додати установу"
 msgstr "Add institution"
 
-#: app/admin/routes.py:568
+#: app/admin/routes.py:612
 msgid "Редагувати роль"
 msgstr "Edit role"
 
-#: app/admin/routes.py:568 app/templates/admin/admin_roles_list.html:15
+#: app/admin/routes.py:612 app/templates/admin/admin_roles_list.html:15
 msgid "Додати роль"
 msgstr "Add role"
 
-#: app/admin/routes.py:662
+#: app/admin/routes.py:706
 msgid "Невідомий статус."
 msgstr "Unknown status."
 
-#: app/admin/routes.py:667
+#: app/admin/routes.py:711
 msgid "Статус оновлено."
 msgstr "Status updated."
 
-#: app/admin/routes.py:682
+#: app/admin/routes.py:726
 msgid "Звернення видалено."
 msgstr "Submission deleted."
 
-#: app/admin/routes.py:733
+#: app/admin/routes.py:777
 msgid "Невідома дія."
 msgstr "Unknown action."
 
-#: app/admin/routes.py:779
+#: app/admin/routes.py:823
 #, python-format
 msgid "Запит підтверджено для: %(names)s."
 msgstr "Request approved for: %(names)s."
 
-#: app/admin/routes.py:784
+#: app/admin/routes.py:828
 #, python-format
 msgid "Галочок не залишилося, тож запит відхилено для: %(names)s."
 msgstr ""
 "No institution was left ticked, so the request was declined for: "
 "%(names)s."
 
-#: app/admin/routes.py:787
+#: app/admin/routes.py:831
 msgid "Запит підтверджено."
 msgstr "Request approved."
 
-#: app/admin/routes.py:789
+#: app/admin/routes.py:833
 msgid "Запит відхилено."
 msgstr "Request declined."
 
-#: app/admin/routes.py:791
+#: app/admin/routes.py:835
 #, python-format
 msgid "Вилучено зі запиту: %(names)s."
 msgstr "Removed from the request: %(names)s."
 
-#: app/admin/routes.py:793
+#: app/admin/routes.py:837
 msgid "Запит залишається в черзі, бо очікує рішення інших установ."
 msgstr "The request stays in the queue: other institutions have yet to decide."
+
+#: app/agreements/routes.py:77
+msgid "Текст умов користування ще не опубліковано."
+msgstr "The terms of use have not been published yet."
+
+#: app/agreements/routes.py:83
+msgid "Щоб продовжити, позначте, що ви погоджуєтеся з умовами."
+msgstr "To continue, tick the box to accept the terms."
+
+#: app/agreements/routes.py:89
+msgid "Дякуємо! Умови прийнято."
+msgstr "Thank you! The terms are accepted."
+
+#: app/agreements/routes.py:131
+msgid "Усі потрібні угоди вже підписано."
+msgstr "All required agreements are already signed."
+
+#: app/agreements/routes.py:138
+msgid ""
+"Перелік установ змінився, поки сторінка була відкрита. Перегляньте його "
+"ще раз."
+msgstr ""
+"The list of institutions changed while the page was open. Please review "
+"it again."
+
+#: app/agreements/routes.py:141
+msgid "Впишіть своє ім'я та прізвище."
+msgstr "Type your first and last name."
+
+#: app/agreements/routes.py:144 app/templates/agreements/sign.html:35
+msgid "Текст угоди ще не опубліковано. Зверніться до адміністратора."
+msgstr ""
+"The agreement text has not been published yet. Please contact the "
+"administrator."
+
+#: app/agreements/routes.py:146
+msgid "Позначте згоду з кожною угодою на сторінці."
+msgstr "Tick the consent box for every agreement on the page."
+
+#: app/agreements/routes.py:158
+msgid "Угоду підписано. Відповідні права вже діють."
+msgstr "Agreement signed. The corresponding rights are now active."
 
 #: app/routes/main.py:95
 msgid "Сталася помилка при відправці. Спробуйте пізніше."
@@ -253,28 +316,28 @@ msgstr ""
 msgid "Цей акаунт деактивовано. Зверніться до адміністратора."
 msgstr "This account is deactivated. Please contact an administrator."
 
-#: app/routes/main.py:133 app/routes/main.py:151 app/templates/base.html:100
-#: app/templates/login.html:2 app/templates/register.html:183
+#: app/routes/main.py:133 app/routes/main.py:157 app/templates/base.html:100
+#: app/templates/login.html:2 app/templates/register.html:191
 msgid "Увійти"
 msgstr "Log in"
 
-#: app/routes/main.py:149
+#: app/routes/main.py:155
 msgid "Неправильний логін або пароль. Спробуйте ще раз."
 msgstr "Incorrect login or password. Please try again."
 
-#: app/routes/main.py:188
+#: app/routes/main.py:194
 msgid "Це імʼя користувача вже зайняте."
 msgstr "This username is already taken."
 
-#: app/routes/main.py:190
+#: app/routes/main.py:196
 msgid "Ця email-адреса вже зареєстрована."
 msgstr "This email address is already registered."
 
-#: app/routes/main.py:209
+#: app/routes/main.py:220
 msgid "Не вдалося створити акаунт. Спробуйте пізніше."
 msgstr "Could not create the account. Please try again later."
 
-#: app/routes/main.py:220
+#: app/routes/main.py:231
 msgid ""
 "Акаунт створено. Ми надіслали лист із посиланням для підтвердження — "
 "перейдіть за ним, щоб активувати вхід."
@@ -282,19 +345,19 @@ msgstr ""
 "Account created. We sent you a confirmation link — follow it to activate "
 "sign-in."
 
-#: app/routes/main.py:240 app/routes/main.py:247
+#: app/routes/main.py:251 app/routes/main.py:258
 msgid "Посилання недійсне або прострочене. Запросіть новий лист."
 msgstr "The link is invalid or has expired. Request a new message."
 
-#: app/routes/main.py:251
+#: app/routes/main.py:262
 msgid "Ця адреса вже підтверджена — можете входити."
 msgstr "This address is already confirmed — you can sign in."
 
-#: app/routes/main.py:259
+#: app/routes/main.py:270
 msgid "Сталася помилка. Спробуйте пізніше."
 msgstr "Something went wrong. Please try again later."
 
-#: app/routes/main.py:270
+#: app/routes/main.py:281
 msgid ""
 "Адресу підтверджено. Тепер можете увійти. Запит на права верифікації "
 "надіслано адміністратору."
@@ -302,31 +365,31 @@ msgstr ""
 "Address confirmed. You can sign in now. Your request for verification "
 "rights has been sent to an administrator."
 
-#: app/routes/main.py:297
+#: app/routes/main.py:308
 msgid "Якщо ця адреса очікує підтвердження, ми надіслали лист ще раз."
 msgstr "If that address is awaiting confirmation, we have sent the message again."
 
-#: app/routes/main.py:327
+#: app/routes/main.py:338
 msgid "Поточний пароль невірний."
 msgstr "Current password is incorrect."
 
-#: app/routes/main.py:333
+#: app/routes/main.py:344
 msgid "Пароль успішно змінено."
 msgstr "Password changed successfully."
 
-#: app/routes/main.py:340
+#: app/routes/main.py:351
 msgid "Це ваш поточний логін."
 msgstr "This is your current username."
 
-#: app/routes/main.py:343
+#: app/routes/main.py:354
 msgid "Цей логін уже зайнятий."
 msgstr "This username is already taken."
 
-#: app/routes/main.py:350
+#: app/routes/main.py:361
 msgid "Логін успішно змінено."
 msgstr "Username changed successfully."
 
-#: app/routes/main.py:363
+#: app/routes/main.py:374
 msgid "Налаштування сповіщень збережено."
 msgstr "Notification settings saved."
 
@@ -374,8 +437,8 @@ msgstr "HOME"
 
 #: app/templates/admin/admin_access_review.html:3
 #: app/templates/admin/admin_user_form.html:141
-#: app/templates/admin/admin_users_list.html:58
-#: app/templates/admin/admin_users_list.html:140 app/templates/base.html:82
+#: app/templates/admin/admin_users_list.html:59
+#: app/templates/admin/admin_users_list.html:141 app/templates/base.html:82
 msgid "ПАМ"
 msgstr "PAM"
 
@@ -408,7 +471,7 @@ msgstr "ADMIN"
 msgid "Мій профіль"
 msgstr "My profile"
 
-#: app/templates/base.html:97
+#: app/templates/agreements/terms.html:33 app/templates/base.html:97
 msgid "Вийти"
 msgstr "Log out"
 
@@ -417,19 +480,29 @@ msgstr "Log out"
 msgid "Реєстрація"
 msgstr "Sign up"
 
-#: app/templates/base.html:139
+#: app/templates/base.html:136
+msgid "Частина ваших прав чекає на підпис угоди про користування даними установ."
+msgstr ""
+"Some of your rights are on hold until you sign the agreement on using "
+"institutions' data."
+
+#: app/templates/base.html:137 app/templates/profile.html:208
+msgid "Переглянути й підписати"
+msgstr "Review and sign"
+
+#: app/templates/base.html:148
 msgid "Проект БіоМон, ©"
 msgstr "BioMon Project, ©"
 
-#: app/templates/base.html:158
+#: app/templates/base.html:167
 msgid "Невідома помилка"
 msgstr "Unknown error"
 
-#: app/templates/base.html:159
+#: app/templates/base.html:168
 msgid "Немає зв'язку з сервером (перевірте мережу)"
 msgstr "No connection to the server (check the network)"
 
-#: app/templates/base.html:160
+#: app/templates/base.html:169
 msgid ""
 "Сторінка застаріла або сесія завершилась. Оновіть сторінку й спробуйте ще"
 " раз."
@@ -437,11 +510,11 @@ msgstr ""
 "The page is out of date or the session has ended. Reload the page and try"
 " again."
 
-#: app/templates/base.html:161
+#: app/templates/base.html:170
 msgid "Оновити"
 msgstr "Reload"
 
-#: app/templates/base.html:162
+#: app/templates/base.html:171
 msgid "Код запиту"
 msgstr "Request id"
 
@@ -571,43 +644,66 @@ msgstr ""
 "Granted rights cover public locations. Access to other territories is "
 "granted by the institutions that own them."
 
-#: app/templates/profile.html:203
+#: app/templates/profile.html:204
+msgid "Угоди"
+msgstr "Agreements"
+
+#: app/templates/profile.html:207
+msgid "Частина ваших прав чекає на підпис угоди."
+msgstr "Some of your rights are on hold until you sign an agreement."
+
+#: app/templates/agreements/signed.html:6 app/templates/agreements/terms.html:8
+#: app/templates/profile.html:211
+msgid "Умови користування та Політика конфіденційності"
+msgstr "Terms of Use and Privacy Policy"
+
+#: app/templates/agreements/sign.html:6 app/templates/agreements/signed.html:6
+#: app/templates/profile.html:211
+msgid "Угода волонтера-верифікатора"
+msgstr "Volunteer Verifier Agreement"
+
+#: app/templates/agreements/sign.html:6 app/templates/agreements/signed.html:6
+#: app/templates/profile.html:211
+msgid "Угода користувача даних"
+msgstr "Data User Agreement"
+
+#: app/templates/profile.html:228
 msgid "Моя статистика — Фотопастки"
 msgstr "My statistics — Camera traps"
 
-#: app/templates/profile.html:206
+#: app/templates/profile.html:231
 msgid "Опрацьовано серій"
 msgstr "Series processed"
 
-#: app/templates/profile.html:210
+#: app/templates/profile.html:235
 msgid "Усього визначень"
 msgstr "Total identifications"
 
-#: app/templates/profile.html:214 app/templates/profile.html:242
+#: app/templates/profile.html:239 app/templates/profile.html:267
 msgid "Унікальних видів"
 msgstr "Unique species"
 
-#: app/templates/profile.html:218
+#: app/templates/profile.html:243
 msgid "Топ види (за серіями)"
 msgstr "Top species (by series)"
 
-#: app/templates/profile.html:226 app/templates/profile.html:254
+#: app/templates/profile.html:251 app/templates/profile.html:279
 msgid "Статистика тимчасово недоступна."
 msgstr "Statistics temporarily unavailable."
 
-#: app/templates/profile.html:231
+#: app/templates/profile.html:256
 msgid "Моя статистика — ПАМ"
 msgstr "My statistics — PAM"
 
-#: app/templates/profile.html:234
+#: app/templates/profile.html:259
 msgid "Верифікацій"
 msgstr "Verifications"
 
-#: app/templates/profile.html:238
+#: app/templates/profile.html:263
 msgid "Підтверджень"
 msgstr "Positive"
 
-#: app/templates/profile.html:246
+#: app/templates/profile.html:271
 msgid "Топ види (за підтвердженими сегментами)"
 msgstr "Top species (by confirmed segments)"
 
@@ -656,11 +752,11 @@ msgstr ""
 #: app/templates/admin/admin_home.html:61
 #: app/templates/admin/admin_institution_form.html:8
 #: app/templates/admin/admin_institutions_list.html:8
-#: app/templates/admin/admin_users_list.html:108
-#: app/templates/admin/admin_users_list.html:131
+#: app/templates/admin/admin_users_list.html:109
+#: app/templates/admin/admin_users_list.html:132
 #: app/templates/admin/admin_verification_requests.html:40
 #: app/templates/admin/admin_verification_requests.html:71
-#: app/templates/register.html:114
+#: app/templates/agreements/signed.html:15 app/templates/register.html:114
 msgid "Установи"
 msgstr "Institutions"
 
@@ -698,7 +794,23 @@ msgstr ""
 "(species, regions, years, camera traps or audio recordings, courses, "
 "publications). This is the main thing an institution manager looks at."
 
-#: app/templates/register.html:182
+#: app/templates/register.html:162
+msgid "Я прочитав(-ла) і приймаю"
+msgstr "I have read and accept the"
+
+#: app/templates/agreements/terms.html:2 app/templates/register.html:163
+msgid "Умови користування"
+msgstr "Terms of Use"
+
+#: app/templates/register.html:164
+msgid "та"
+msgstr "and the"
+
+#: app/templates/register.html:165
+msgid "Політику конфіденційності"
+msgstr "Privacy Policy"
+
+#: app/templates/register.html:190
 msgid "Уже маєте акаунт?"
 msgstr "Already have an account?"
 
@@ -724,7 +836,7 @@ msgstr "Back to sign-in"
 
 #: app/templates/admin/admin_access_review.html:3
 #: app/templates/admin/admin_user_form.html:140
-#: app/templates/admin/admin_users_list.html:57
+#: app/templates/admin/admin_users_list.html:58
 msgid "Фотопастки"
 msgstr "Camera traps"
 
@@ -807,7 +919,7 @@ msgstr "no verifier role for this module"
 #: app/templates/admin/admin_role_form.html:7
 #: app/templates/admin/admin_roles_list.html:7
 #: app/templates/admin/admin_user_form.html:7
-#: app/templates/admin/admin_users_list.html:13
+#: app/templates/admin/admin_users_list.html:14
 #: app/templates/admin/admin_verification_requests.html:11
 msgid "Адмін-панель"
 msgstr "Admin panel"
@@ -822,7 +934,7 @@ msgstr "Access by institution"
 #: app/templates/admin/admin_access_review.html:28
 #: app/templates/admin/admin_access_review.html:31
 #: app/templates/admin/admin_institution_access.html:43
-#: app/templates/admin/admin_users_list.html:24
+#: app/templates/admin/admin_users_list.html:25
 msgid "Перегляд прав"
 msgstr "Rights review"
 
@@ -845,7 +957,7 @@ msgid "Дія"
 msgstr "Action"
 
 #: app/templates/admin/admin_access_review.html:49
-#: app/templates/admin/admin_users_list.html:54
+#: app/templates/admin/admin_users_list.html:55
 msgid "Модуль"
 msgstr "Module"
 
@@ -919,7 +1031,7 @@ msgstr "All"
 #: app/templates/admin/admin_institution_access.html:83
 #: app/templates/admin/admin_institution_access.html:93
 #: app/templates/admin/admin_user_form.html:138
-#: app/templates/admin/admin_users_list.html:44
+#: app/templates/admin/admin_users_list.html:45
 msgid "Установа"
 msgstr "Institution"
 
@@ -1016,8 +1128,8 @@ msgstr "Status"
 #: app/templates/admin/admin_institutions_list.html:45
 #: app/templates/admin/admin_roles_list.html:25
 #: app/templates/admin/admin_roles_list.html:48
-#: app/templates/admin/admin_users_list.html:110
-#: app/templates/admin/admin_users_list.html:166
+#: app/templates/admin/admin_users_list.html:111
+#: app/templates/admin/admin_users_list.html:167
 #: app/templates/admin/admin_verification_requests.html:42
 #: app/templates/admin/admin_verification_requests.html:112
 msgid "Дії"
@@ -1032,7 +1144,7 @@ msgid "Видалити це звернення?"
 msgstr "Delete this submission?"
 
 #: app/templates/admin/admin_contact_submissions.html:70
-#: app/templates/admin/admin_users_list.html:174
+#: app/templates/admin/admin_users_list.html:195
 msgid "Ця дія є незворотною."
 msgstr "This action is irreversible."
 
@@ -1040,8 +1152,8 @@ msgstr "This action is irreversible."
 #: app/templates/admin/admin_institutions_list.html:57
 #: app/templates/admin/admin_roles_list.html:61
 #: app/templates/admin/admin_roles_list.html:66
-#: app/templates/admin/admin_users_list.html:177
-#: app/templates/admin/admin_users_list.html:182
+#: app/templates/admin/admin_users_list.html:198
+#: app/templates/admin/admin_users_list.html:203
 msgid "Видалити"
 msgstr "Delete"
 
@@ -1055,7 +1167,7 @@ msgstr "Administration panel"
 
 #: app/templates/admin/admin_home.html:17
 #: app/templates/admin/admin_user_form.html:8
-#: app/templates/admin/admin_users_list.html:14
+#: app/templates/admin/admin_users_list.html:15
 msgid "Користувачі"
 msgstr "Users"
 
@@ -1100,8 +1212,8 @@ msgstr "Add new organisations and edit their identification codes."
 #: app/templates/admin/admin_home.html:74
 #: app/templates/admin/admin_role_form.html:8
 #: app/templates/admin/admin_roles_list.html:8
-#: app/templates/admin/admin_users_list.html:109
-#: app/templates/admin/admin_users_list.html:161
+#: app/templates/admin/admin_users_list.html:110
+#: app/templates/admin/admin_users_list.html:162
 msgid "Ролі"
 msgstr "Roles"
 
@@ -1178,36 +1290,36 @@ msgid "Мають доступ, але жодної з ролей вище."
 msgstr "Have access but none of the roles above."
 
 #: app/templates/admin/admin_institution_access.html:23
-#: app/templates/admin/admin_users_list.html:4
+#: app/templates/admin/admin_users_list.html:5
 msgid "фотопастки і звукозаписи"
 msgstr "camera traps and sound recordings"
 
 #: app/templates/admin/admin_institution_access.html:24
 #: app/templates/admin/admin_institution_access.html:69
-#: app/templates/admin/admin_users_list.html:5
-#: app/templates/admin/admin_users_list.html:92
+#: app/templates/admin/admin_users_list.html:6
+#: app/templates/admin/admin_users_list.html:93
 msgid "лише фотопастки"
 msgstr "camera traps only"
 
 #: app/templates/admin/admin_institution_access.html:25
 #: app/templates/admin/admin_institution_access.html:70
-#: app/templates/admin/admin_users_list.html:6
-#: app/templates/admin/admin_users_list.html:93
+#: app/templates/admin/admin_users_list.html:7
+#: app/templates/admin/admin_users_list.html:94
 msgid "лише звукозаписи"
 msgstr "sound recordings only"
 
 #: app/templates/admin/admin_institution_access.html:39
-#: app/templates/admin/admin_users_list.html:20
+#: app/templates/admin/admin_users_list.html:21
 msgid "За користувачами"
 msgstr "By user"
 
 #: app/templates/admin/admin_institution_access.html:40
-#: app/templates/admin/admin_users_list.html:21
+#: app/templates/admin/admin_users_list.html:22
 msgid "За установами"
 msgstr "By institution"
 
 #: app/templates/admin/admin_institution_access.html:50
-#: app/templates/admin/admin_users_list.html:38
+#: app/templates/admin/admin_users_list.html:39
 msgid "Пошук"
 msgstr "Search"
 
@@ -1220,7 +1332,7 @@ msgid "Лише установи з прогалинами"
 msgstr "Only institutions with gaps"
 
 #: app/templates/admin/admin_institution_access.html:60
-#: app/templates/admin/admin_users_list.html:79
+#: app/templates/admin/admin_users_list.html:80
 msgid "Показано:"
 msgstr "Shown:"
 
@@ -1229,7 +1341,7 @@ msgid "Колір людини показує модулі, у яких вона
 msgstr "A person's colour shows the modules in which they can do it:"
 
 #: app/templates/admin/admin_institution_access.html:68
-#: app/templates/admin/admin_users_list.html:91
+#: app/templates/admin/admin_users_list.html:92
 msgid "обидва модулі"
 msgstr "both modules"
 
@@ -1415,7 +1527,7 @@ msgstr "not set"
 
 #: app/templates/admin/admin_institutions_list.html:47
 #: app/templates/admin/admin_roles_list.html:50
-#: app/templates/admin/admin_users_list.html:168
+#: app/templates/admin/admin_users_list.html:189
 msgid "Редагувати"
 msgstr "Edit"
 
@@ -1609,42 +1721,42 @@ msgstr "No available roles."
 msgid "Створити користувача"
 msgstr "Create a user"
 
-#: app/templates/admin/admin_users_list.html:17
+#: app/templates/admin/admin_users_list.html:18
 msgid "Керування користувачами"
 msgstr "Manage users"
 
-#: app/templates/admin/admin_users_list.html:39
+#: app/templates/admin/admin_users_list.html:40
 msgid "Логін або ПІБ..."
 msgstr "Login or full name..."
 
-#: app/templates/admin/admin_users_list.html:46
-#: app/templates/admin/admin_users_list.html:56
-#: app/templates/admin/admin_users_list.html:65
+#: app/templates/admin/admin_users_list.html:47
+#: app/templates/admin/admin_users_list.html:57
+#: app/templates/admin/admin_users_list.html:66
 msgid "всі"
 msgstr "all"
 
-#: app/templates/admin/admin_users_list.html:63
+#: app/templates/admin/admin_users_list.html:64
 msgid "Роль"
 msgstr "Role"
 
-#: app/templates/admin/admin_users_list.html:74
+#: app/templates/admin/admin_users_list.html:75
 msgid "Скинути"
 msgstr "Reset"
 
-#: app/templates/admin/admin_users_list.html:90
+#: app/templates/admin/admin_users_list.html:91
 msgid "Колір установи показує, що саме відкрито:"
 msgstr "An institution's colour shows what is open there:"
 
-#: app/templates/admin/admin_users_list.html:94
-#: app/templates/admin/admin_users_list.html:156
+#: app/templates/admin/admin_users_list.html:95
+#: app/templates/admin/admin_users_list.html:157
 msgid "без доступу"
 msgstr "no access"
 
-#: app/templates/admin/admin_users_list.html:97
+#: app/templates/admin/admin_users_list.html:98
 msgid "установа"
 msgstr "institution"
 
-#: app/templates/admin/admin_users_list.html:98
+#: app/templates/admin/admin_users_list.html:99
 msgid ""
 "означає ще й право завантажувати дані. Стрілка з назвою модуля означає "
 "експорт лише в тому модулі."
@@ -1652,44 +1764,84 @@ msgstr ""
 "also means the right to download the data. An arrow labelled with a "
 "module means export in that module only."
 
-#: app/templates/admin/admin_users_list.html:99
+#: app/templates/admin/admin_users_list.html:100
 msgid "Червона зірочка"
 msgstr "A red star"
 
-#: app/templates/admin/admin_users_list.html:99
+#: app/templates/admin/admin_users_list.html:100
 msgid "означає, що людина керує цією установою."
 msgstr "means the person manages this institution."
 
-#: app/templates/admin/admin_users_list.html:107
-#: app/templates/admin/admin_users_list.html:130
+#: app/templates/admin/admin_users_list.html:108
+#: app/templates/admin/admin_users_list.html:131
 msgid "Прізвище та ім'я"
 msgstr "Full name"
 
-#: app/templates/admin/admin_users_list.html:139
+#: app/templates/admin/admin_users_list.html:140
 msgid "ФП"
 msgstr "CT"
 
-#: app/templates/admin/admin_users_list.html:143
+#: app/templates/admin/admin_users_list.html:144
 msgid "експорт"
 msgstr "export"
 
-#: app/templates/admin/admin_users_list.html:146
+#: app/templates/admin/admin_users_list.html:147
 msgid "керує"
 msgstr "manages"
 
+#: app/templates/admin/admin_users_list.html:173
+msgid "Чекає підпису"
+msgstr "Waiting for signature"
+
+#: app/templates/admin/admin_users_list.html:173
+msgid "Діє без підпису (до запиту)"
+msgstr "Active without signature (until requested)"
+
+#: app/templates/admin/admin_users_list.html:173
+msgid "Запит надіслано"
+msgstr "Request sent"
+
 #: app/templates/admin/admin_users_list.html:174
+msgid "чекає"
+msgstr "waiting"
+
+#: app/templates/admin/admin_users_list.html:174
+msgid "без підпису"
+msgstr "unsigned"
+
+#: app/templates/admin/admin_users_list.html:178
+msgid ""
+"Права цього користувача, що діють без підпису, перестануть діяти до "
+"підпису угоди. Надіслати запит?"
+msgstr ""
+"This user's rights that are active without a signature will be on hold "
+"until they sign. Send the request?"
+
+#: app/templates/admin/admin_users_list.html:181
+msgid "Запросити підпис"
+msgstr "Request signature"
+
+#: app/templates/admin/admin_users_list.html:181
+msgid "Нагадати про підпис"
+msgstr "Remind to sign"
+
+#: app/templates/admin/admin_users_list.html:185
+msgid "Усі потрібні угоди підписано"
+msgstr "All required agreements signed"
+
+#: app/templates/admin/admin_users_list.html:195
 msgid "Ви впевнені, що хочете видалити користувача:"
 msgstr "Are you sure you want to delete the user:"
 
-#: app/templates/admin/admin_users_list.html:181
+#: app/templates/admin/admin_users_list.html:202
 msgid "Ви не можете видалити себе"
 msgstr "You cannot delete yourself"
 
-#: app/templates/admin/admin_users_list.html:190
+#: app/templates/admin/admin_users_list.html:211
 msgid "Користувачів не знайдено."
 msgstr "Users not found."
 
-#: app/templates/admin/admin_users_list.html:197
+#: app/templates/admin/admin_users_list.html:218
 msgid "Жодного користувача не відповідає фільтру."
 msgstr "No users match the filter."
 
@@ -1769,6 +1921,88 @@ msgstr "Decline"
 #: app/templates/admin/admin_verification_requests.html:145
 msgid "Запитів немає."
 msgstr "No requests."
+
+#: app/templates/agreements/_scroll_gate.html:5
+msgid "Текст прочитано до кінця."
+msgstr "You have read the text to the end."
+
+#: app/templates/agreements/sign.html:2 app/templates/agreements/sign.html:10
+msgid "Підписання угоди"
+msgstr "Signing the agreement"
+
+#: app/templates/agreements/sign.html:12
+msgid ""
+"Ваші права щодо даних установ, перелічених нижче, почнуть діяти після "
+"підпису. Прочитайте текст до кінця, позначте згоду й впишіть своє ім’я та"
+" прізвище."
+msgstr ""
+"Your rights to the data of the institutions listed below take effect once"
+" you sign. Read the text to the end, tick the consent box and type your "
+"first and last name."
+
+#: app/templates/agreements/sign.html:23
+msgid "Установи, щодо яких ви підписуєте угоду:"
+msgstr "Institutions you are signing the agreement for:"
+
+#: app/templates/agreements/sign.html:29
+msgid "Прогорніть текст до кінця, щоб поставити позначку."
+msgstr "Scroll the text to the end to enable the box."
+
+#: app/templates/agreements/sign.html:32
+msgid "Я прочитав(-ла) угоду і погоджуюся з нею щодо перелічених установ"
+msgstr "I have read the agreement and accept it for the institutions listed"
+
+#: app/templates/agreements/sign.html:41
+msgid "Ім’я та прізвище (підпис)"
+msgstr "First and last name (signature)"
+
+#: app/templates/agreements/sign.html:45
+msgid "Підписати"
+msgstr "Sign"
+
+#: app/templates/agreements/sign.html:46
+msgid "Пізніше"
+msgstr "Later"
+
+#: app/templates/agreements/signed.html:2
+msgid "Підписана угода"
+msgstr "Signed agreement"
+
+#: app/templates/agreements/signed.html:12
+msgid "Підписав(-ла)"
+msgstr "Signed by"
+
+#: app/templates/agreements/signed.html:13
+msgid "Дата й час"
+msgstr "Date and time"
+
+#: app/templates/agreements/signed.html:17
+msgid "Редакція тексту"
+msgstr "Text version"
+
+#: app/templates/agreements/signed.html:24
+msgid "Текст цієї редакції недоступний."
+msgstr "The text of this version is not available."
+
+#: app/templates/agreements/terms.html:10
+msgid "Ви вже прийняли ці умови."
+msgstr "You have already accepted these terms."
+
+#: app/templates/agreements/terms.html:12
+msgid "Щоб користуватися biomon, прочитайте й прийміть умови нижче."
+msgstr "To use biomon, read and accept the terms below."
+
+#: app/templates/agreements/terms.html:24
+msgid "Прогорніть кожен текст до кінця, щоб поставити позначку."
+msgstr "Scroll each text to the end to enable the box."
+
+#: app/templates/agreements/terms.html:27
+msgid "Я прочитав(-ла) і приймаю Умови користування та Політику конфіденційності"
+msgstr "I have read and accept the Terms of Use and the Privacy Policy"
+
+#: app/templates/agreements/terms.html:32
+msgid "Прийняти"
+msgstr "Accept"
 
 #: app/templates/errors/error.html:15
 msgid "Якщо звертаєтесь до адміністратора, вкажіть код запиту:"

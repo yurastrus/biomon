@@ -135,7 +135,13 @@ def login(lang_code):
             login_user(user, remember=bool(form.remember.data))
             next_page = request.args.get('next')
             if not is_safe_url(next_page):
-                return redirect(url_for('main.index', lang_code=g.lang_code))
+                next_page = url_for('main.index', lang_code=g.lang_code)
+            # Rights that wait for a signature: offer the agreement right away
+            # (the terms gate, when on, redirects by itself on the next request).
+            from app.agreements import core as agreements_core
+            if agreements_core.state(user)['pending']:
+                return redirect(url_for('agreements.sign', lang_code=g.lang_code,
+                                        next=next_page))
             return redirect(next_page)
         else:
             if user is None:
@@ -202,6 +208,11 @@ def register(lang_code):
                     applicant_note=form.motivation.data,
                     locale=lang_code,
                 )
+                # The consent box is the acceptance of the terms of use and the
+                # privacy policy (when their texts are on the site).
+                db.session.flush()
+                from app.agreements.routes import record_terms_acceptance
+                record_terms_acceptance(user, lang_code, typed_name=user.full_name)
                 db.session.commit()
             except Exception as e:
                 db.session.rollback()
@@ -388,7 +399,9 @@ def profile(lang_code):
                            ct_stats=ct_stats, pam_stats=pam_stats,
                            verification_requests=sorted(
                                current_user.verification_requests,
-                               key=lambda r: r.module))
+                               key=lambda r: r.module),
+                           agreement_signatures=list(reversed(
+                               current_user.agreement_signatures)))
 
 
 @bp.route('/csp-report', methods=['POST'])
