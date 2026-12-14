@@ -40,7 +40,8 @@
         <div class="agr-sign">
             <label for="typed_name">{{ _('Ім’я та прізвище (підпис)') }}</label>
             <input type="text" name="typed_name" id="typed_name" required minlength="3" maxlength="200"
-                   value="{{ request.form.get('typed_name', default_name) }}" autocomplete="name">
+                   value="{{ request.form.get('typed_name', '') }}" autocomplete="off">
+            {# Never prefilled: typing the name yourself is the act of signing. #}
             <div>
                 <button type="submit" class="btn">{{ _('Підписати') }}</button>
                 <a class="agr-later" href="{{ next or url_for('main.index', lang_code=g.lang_code) }}">{{ _('Пізніше') }}</a>

@@ -162,9 +162,7 @@ def sign():
         'agreements/sign.html',
         groups=[(kind, insts, [dict(d, html=_render_markdown(d['body'])) for d in docs]
                  if docs else None) for kind, insts, docs in groups],
-        snapshot=_snapshot(groups), next=request.values.get('next', ''),
-        default_name=current_user.full_name if current_user.full_name != current_user.username
-        else '')
+        snapshot=_snapshot(groups), next=request.values.get('next', ''))
 
 
 # ── A signed agreement, as it was shown ──────────────────────────────────────

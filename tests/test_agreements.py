@@ -257,6 +257,9 @@ def test_sign_page_lists_institutions_and_signs(app, db_session, make_user, inst
     assert 'Текст data-user-agreement uk' in html
     assert 'Текст volunteer-verifier-agreement uk' in html
     assert 'name="accept_data"' in html and 'name="accept_volunteer"' in html
+    # the signature is typed by the person, never prefilled from the profile
+    assert 'value="Дарія Тест"' not in html
+    assert 'id="typed_name" required minlength="3" maxlength="200"\n                   value=""' in html
 
     snapshot = f'data:{a.id};volunteer:{b.id}'
     g.pop('_login_user', None)
