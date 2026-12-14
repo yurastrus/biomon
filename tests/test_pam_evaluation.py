@@ -790,9 +790,17 @@ class TestAdminRecalculateRoute(_PamEvalRouteBase):
         resp = self._post()
         self.assertIn(resp.status_code, (302, 401, 403))
 
+    def test_manager_blocked(self):
+        """Admin only since 2026-12-14: recalculation spans every institution."""
+        self._login(self.manager.id)
+        with patch('app.pam.pam_evaluation_utils.recalculate_all_metrics') as fn:
+            resp = self._post()
+        self.assertIn(resp.status_code, (302, 401, 403))
+        fn.assert_not_called()
+
     # ── success modes ────────────────────────────────────────────────────────
     def test_successful_recalculation_flash_success(self):
-        self._login(self.manager.id)
+        self._login(self.admin.id)
         fake_result = {
             'success': True, 'mode': 'all',
             'calculated_count': 3, 'failed_count': 0,
@@ -810,7 +818,7 @@ class TestAdminRecalculateRoute(_PamEvalRouteBase):
                         f"Expected 'success' flash, got: {flashes}")
 
     def test_single_species_success_flash(self):
-        self._login(self.manager.id)
+        self._login(self.admin.id)
         fake_result = {
             'success': True, 'mode': 'single',
             'calculated_count': 1, 'failed_count': 0,
@@ -829,7 +837,7 @@ class TestAdminRecalculateRoute(_PamEvalRouteBase):
     # ── degraded success: 0 calculated ───────────────────────────────────────
     def test_zero_calculated_flashes_warning_not_success(self):
         """Regression: when calculated=0 — do not say 'success', a warning is needed."""
-        self._login(self.manager.id)
+        self._login(self.admin.id)
         fake_result = {
             'success': True, 'mode': 'single',
             'calculated_count': 0, 'failed_count': 1,
@@ -854,7 +862,7 @@ class TestAdminRecalculateRoute(_PamEvalRouteBase):
     def test_insufficient_data_uses_warning_not_danger(self):
         """REGRESSION: it used to show 'danger'+'Невідома помилка'.
         It must be 'warning' with a concrete description."""
-        self._login(self.manager.id)
+        self._login(self.admin.id)
         fake_result = {
             'success': False,
             'reason': 'insufficient_data',
@@ -872,7 +880,7 @@ class TestAdminRecalculateRoute(_PamEvalRouteBase):
                         f"Expected 'warning' with species name, got: {flashes}")
 
     def test_no_eligible_species_uses_warning(self):
-        self._login(self.manager.id)
+        self._login(self.admin.id)
         fake_result = {
             'success': False,
             'reason': 'no_eligible_species',
@@ -886,7 +894,7 @@ class TestAdminRecalculateRoute(_PamEvalRouteBase):
 
     # ── real exception ───────────────────────────────────────────────────────
     def test_exception_uses_danger(self):
-        self._login(self.manager.id)
+        self._login(self.admin.id)
         fake_result = {
             'success': False,
             'reason': 'exception',
@@ -901,7 +909,7 @@ class TestAdminRecalculateRoute(_PamEvalRouteBase):
 
     # ── per-species detail messages ──────────────────────────────────────────
     def test_failed_species_detail_messages_flashed_individually(self):
-        self._login(self.manager.id)
+        self._login(self.admin.id)
         fake_result = {
             'success': True, 'mode': 'all',
             'calculated_count': 1, 'failed_count': 2,
@@ -924,7 +932,7 @@ class TestAdminRecalculateRoute(_PamEvalRouteBase):
 
     def test_too_many_failed_species_truncated(self):
         """More than 5 details → do not print them all, but 'та ще N'."""
-        self._login(self.manager.id)
+        self._login(self.admin.id)
         details = [{'name': f'Sp{i}', 'message': f'Sp{i}: bad', 'diagnostic': {}}
                    for i in range(8)]
         fake_result = {
@@ -947,7 +955,7 @@ class TestAdminRecalculateRoute(_PamEvalRouteBase):
 
     # ── form validation ──────────────────────────────────────────────────────
     def test_invalid_min_verifications_warning(self):
-        self._login(self.manager.id)
+        self._login(self.admin.id)
         # min_verifications=15 is outside the allowed 1-10 range
         self._post(min_verifications='15')
         flashes = self._get_flash()
@@ -955,7 +963,7 @@ class TestAdminRecalculateRoute(_PamEvalRouteBase):
 
     def test_garbage_species_choice_treated_as_all(self):
         """If garbage came in species_choice — the parameter is None (i.e. 'all')."""
-        self._login(self.manager.id)
+        self._login(self.admin.id)
         fake_result = {
             'success': True, 'mode': 'all',
             'calculated_count': 1, 'failed_count': 0,
