@@ -41,8 +41,13 @@ after upload but not their photos; media timestamps follow the series (`media_of
 every event and photo lies inside its deployment. Page checked in the harness
 (`scripts/camtrap_dp_ui_harness.py`, port 5087).
 
-**Left.** Not deployed (shared-ct → biomon and myproject). Whole-archive download may hit
-the gunicorn timeout on prod; if so, move it to a background job like the DOCX report.
+**Deployed 2026-12-14** on biomon and myproject (git pull + HUP, no DB change) with an
+orange Beta badge on the button. On prod RSNR 2026 builds in 2.1 s; the whole archive in
+109 s, just under the 120 s gunicorn timeout. myproject's model contract test flagged
+`inst.get(` on a dict (false positive); the variable was renamed.
+
+**Left.** Whole-archive download is close to the gunicorn timeout; move it to a background
+job like the DOCX report if it starts failing.
 Not yet tried: publishing a package through the GBIF IPT.
 
 ## 2026-12-14: Terms of use, privacy policy and per-institution agreements
