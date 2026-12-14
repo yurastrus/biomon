@@ -16,11 +16,16 @@ The rule, in one place:
 * An uncovered institution is **withheld**: the ``User`` access helpers leave it
   out, so camera traps and PAM stop granting anything there. If an owner of a
   public location is withheld, the verifier role of that module is withheld too.
+* **Roles** (2026-12-14): ``manager`` and ``analyst`` are withheld too while
+  the person has institution rights needing the data agreement and not one of
+  them is covered. Until they sign, those roles open nothing (admin menu,
+  manager pages, analyst pages). Someone with no institution rights has nothing
+  to sign and keeps the role. See :func:`withheld_roles`.
 * **Deadlines** (2026-12-14): an uncovered need gets a signing window of
   ``GRANT_WINDOW_DAYS`` (14). Unsigned when it closes, the grant is withdrawn:
   the institution's flags are cleared, and the banner stops asking. The admin
   must grant again, which opens a new window. "Request signature" on
-  grandfathered rights opens ``INVITE_WINDOW_DAYS`` (30) during which they keep
+  grandfathered rights opens ``INVITE_WINDOW_DAYS`` (14) during which they keep
   working, then the same happens. See :func:`sync_windows`.
 
 Nothing is withheld for admins, nor when ``AGREEMENTS_ENFORCED`` is false (the
@@ -65,7 +70,7 @@ PUBLIC_OWNERS_TTL = 300  # seconds
 #: Days to sign a right granted without a signature.
 GRANT_WINDOW_DAYS = 14
 #: Days grandfathered rights keep working after the admin asks for a signature.
-INVITE_WINDOW_DAYS = 30
+INVITE_WINDOW_DAYS = 14  # was 30 until the owner's change on 2026-12-14
 
 
 def _window_days(key, default):
@@ -252,6 +257,10 @@ def evaluate(user, signatures, grandfathered, roles=None, public_owners=None,
             if rank < RANK[KIND_VOLUNTEER]:
                 withheld_modules.add(module)
                 break
+    data_needs = [i for i, k in need.items() if k == KIND_DATA]
+    withheld_roles = set()
+    if data_needs and all(i in pending for i in data_needs):
+        withheld_roles = {'manager', 'analyst'}
     open_rows = {d.institution_id: d for d in (deadlines or ()) if d.expired_at is None}
     expired = {d.institution_id for d in (deadlines or ()) if d.expired_at is not None}
     to_sign = {i: k for i, k in pending.items() if i not in expired}
@@ -260,14 +269,15 @@ def evaluate(user, signatures, grandfathered, roles=None, public_owners=None,
         if row is not None and row.keeps_rights:
             to_sign[inst_id] = need[inst_id]
     return {'needs': need, 'pending': pending, 'grandfathered': grand_only,
-            'withheld_modules': withheld_modules, 'to_sign': to_sign,
+            'withheld_modules': withheld_modules, 'withheld_roles': withheld_roles,
+            'to_sign': to_sign,
             'deadlines': {i: open_rows[i].deadline for i in to_sign if i in open_rows},
             'expired': expired & set(pending)}
 
 
 def _empty_state():
     return {'needs': {}, 'pending': {}, 'grandfathered': set(), 'withheld_modules': set(),
-            'to_sign': {}, 'deadlines': {}, 'expired': set()}
+            'withheld_roles': set(), 'to_sign': {}, 'deadlines': {}, 'expired': set()}
 
 
 def deadline_rows(user_ids):
@@ -348,6 +358,11 @@ def withheld_institution_ids(user):
 
 def withheld_verifier_roles(user):
     return {VERIFIER_ROLE[m] for m in state(user)['withheld_modules']}
+
+
+def withheld_roles(user):
+    """Base roles (``manager``, ``analyst``) that wait for the data agreement."""
+    return set(state(user).get('withheld_roles', ()))
 
 
 # ── Terms of use ─────────────────────────────────────────────────────────────

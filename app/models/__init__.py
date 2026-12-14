@@ -253,6 +253,11 @@ class User(db.Model, UserMixin):
         }
 
         user_base_roles = {role.name for role in self.roles}
+        # manager / analyst wait while none of the person's institutions is
+        # covered by a signed data agreement (app/agreements, 2026-12-14).
+        if user_base_roles & {'manager', 'analyst'}:
+            from app.agreements import core as agreements_core
+            user_base_roles -= agreements_core.withheld_roles(self)
         expanded_user_roles = set(user_base_roles)
         for role in user_base_roles:
             if role in ROLE_HIERARCHY:

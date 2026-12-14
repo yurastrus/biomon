@@ -40,7 +40,7 @@ def test_export_routes_refuse_without_institutions(app, db_session, analyst_with
 
 
 def test_withheld_rights_also_refuse(app, db_session, make_user, monkeypatch):
-    """Export flag present, but the agreement is unsigned: the same 403."""
+    """Export flag present, but the agreement is unsigned: refused."""
     from app.docs.models import DocTopic, DocPage, DocPageTranslation, DocRevision
     from app.models import Institution, UserInstitution
     monkeypatch.setitem(app.config, 'AGREEMENTS_ENFORCED', True)
@@ -64,12 +64,12 @@ def test_withheld_rights_also_refuse(app, db_session, make_user, monkeypatch):
     cl = _client(app, user)
     with patch('app.camera_traps.routes.get_ct_occurrence_data') as data:
         resp = cl.get('/uk/camera-traps/api/data-download?start_date=2020-01-01&end_date=2026-12-31')
-    assert resp.status_code == 403
+    # Since 2026-12-14 the analyst role itself waits for the data agreement, so
+    # role_required refuses (redirect) before the export check (403).
+    assert resp.status_code in (302, 403)
     data.assert_not_called()
     g.pop('_login_user', None)
-    page_html = cl.get('/uk/camera-traps/data-export').get_data(as_text=True)
-    assert 'id="no-export-institutions"' in page_html
-    assert '/uk/agreements/sign' in page_html
+    assert cl.get('/uk/camera-traps/data-export').status_code in (302, 403)
 
 
 def test_admin_still_exports(app, db_session, make_user):

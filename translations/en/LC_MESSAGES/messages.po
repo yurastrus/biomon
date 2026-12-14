@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 15:31+0200\n"
+"POT-Creation-Date: 2026-12-14 15:58+0200\n"
 "PO-Revision-Date: 2025-08-05 22:27+0300\n"
 "Last-Translator: FULL NAME EMAIL@ADDRESS\n"
 "Language: en\n"
@@ -1821,12 +1821,12 @@ msgstr "unsigned"
 
 #: app/templates/admin/admin_users_list.html:179
 msgid ""
-"Користувач отримає лист. Права, що діють без підпису, працюватимуть ще 30"
+"Користувач отримає лист. Права, що діють без підпису, працюватимуть ще 14"
 " днів; якщо угоду не підпишуть, їх буде знято. Надіслати запит?"
 msgstr ""
-"The user will get an email. Rights active without a signature keep working "
-"for 30 more days and are withdrawn if the agreement is not signed. Send the "
-"request?"
+"The user will get an email. Rights active without a signature keep "
+"working for 14 more days and are withdrawn if the agreement is not "
+"signed. Send the request?"
 
 #: app/templates/admin/admin_users_list.html:182
 #: app/templates/admin/admin_users_list.html:191

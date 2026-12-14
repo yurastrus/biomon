@@ -15,7 +15,7 @@ Three small tables, all keyed by the host ``user`` table:
   label and the "asked on" hint). Pure log.
 * ``agreement_deadlines`` (2026-12-14): the signing window of one need. A right
   granted without a signature gets 14 days; the admin's "request signature" on
-  grandfathered rights gives 30 days during which they keep working. When the
+  grandfathered rights gives 14 days during which they keep working. When the
   window closes unsigned, the institution's flags are cleared (the grant is
   gone) or, for a need that comes from a role only, the row is kept as expired
   so the banner stops asking. See ``core.sync_windows``.

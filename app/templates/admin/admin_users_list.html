@@ -176,7 +176,7 @@
                             </span>
                             <form action="{{ url_for('admin.request_agreement', lang_code=g.lang_code, user_id=user.id) }}"
                                   method="POST" style="display: inline-block; margin: 0; padding: 0;"
-                                  {% if agr.grandfathered %}onsubmit="return confirm({{ (_('Користувач отримає лист. Права, що діють без підпису, працюватимуть ще 30 днів; якщо угоду не підпишуть, їх буде знято. Надіслати запит?')) | tojson | forceescape }});"{% endif %}>
+                                  {% if agr.grandfathered %}onsubmit="return confirm({{ (_('Користувач отримає лист. Права, що діють без підпису, працюватимуть ще 14 днів; якщо угоду не підпишуть, їх буде знято. Надіслати запит?')) | tojson | forceescape }});"{% endif %}>
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="button-small button-agr" style="border: none; cursor: pointer; font-family: inherit;">
                                     {% if agr.grandfathered %}{{ _('Запросити підпис') }}{% else %}{{ _('Нагадати про підпис') }}{% endif %}

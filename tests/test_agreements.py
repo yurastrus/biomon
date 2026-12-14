@@ -390,10 +390,10 @@ def test_admin_list_shows_request_button(app, db_session, make_user, institution
     assert 'Запросити підпис' in html
 
 
-def test_admin_request_gives_grandfathered_rights_30_days(app, db_session, make_user,
+def test_admin_request_gives_grandfathered_rights_14_days(app, db_session, make_user,
                                                          institutions, enforce, docs_pages):
     """Since 2026-12-14 the request no longer withdraws grandfathered rights at once:
-    they keep working for 30 days, then go if still unsigned."""
+    they keep working for 14 days (30 until the owner's change), then go if unsigned."""
     from datetime import datetime, timedelta
     from app.agreements.models import (AgreementDeadline, AgreementGrandfathered,
                                        AgreementInvite)
@@ -410,7 +410,7 @@ def test_admin_request_gives_grandfathered_rights_30_days(app, db_session, make_
     assert AgreementGrandfathered.query.count() == 1
     row = AgreementDeadline.query.one()
     assert row.keeps_rights and row.institution_id == a.id
-    assert timedelta(days=29) < row.deadline - datetime.utcnow() <= timedelta(days=30)
+    assert timedelta(days=13) < row.deadline - datetime.utcnow() <= timedelta(days=14)
     invite = AgreementInvite.query.one()
     assert invite.institution_ids == [a.id] and invite.invited_by_id == admin.id
     assert sent.call_args[0][1] == ['daria@example.com']
@@ -608,7 +608,7 @@ def test_regrant_after_expiry_opens_new_window(db_session, make_user, institutio
     assert a.id in core.state(user)['to_sign']
 
 
-def test_grandfathered_rights_go_after_30_days_unsigned(db_session, make_user, institutions,
+def test_grandfathered_rights_go_after_14_days_unsigned(db_session, make_user, institutions,
                                                        enforce, docs_pages):
     from app.agreements import core
     from app.agreements.models import AgreementGrandfathered
@@ -622,9 +622,9 @@ def test_grandfathered_rights_go_after_30_days_unsigned(db_session, make_user, i
     _fresh(user)
     assert user.manage_institution_ids('ct') == [a.id]
     assert a.id in core.state(user)['to_sign']
-    _sync(user, days_later=25)
+    _sync(user, days_later=10)
     assert user.manage_institution_ids('ct') == [a.id]
-    _sync(user, days_later=31)
+    _sync(user, days_later=15)
     assert AgreementGrandfathered.query.count() == 0
     assert not user.institution_links[0].can_manage_ct
     assert core.state(user)['to_sign'] == {}
@@ -689,3 +689,40 @@ def test_pam_hub_hides_verification_while_role_waits(app, db_session, make_user,
     _sign(db_session, user, 'volunteer', [a.id])
     g.pop('_login_user', None)
     assert '/uk/pam/verification/verify' in cl.get('/uk/pam').get_data(as_text=True)
+
+
+def test_manager_and_analyst_roles_wait_for_data_agreement(app, db_session, make_user,
+                                                           institutions, enforce, docs_pages):
+    """Unsigned: no manager/analyst role, no admin menu, no admin pages (2026-12-14)."""
+    a, b = institutions
+    user = make_user('waitmgr', roles=('manager',))
+    _link(user, a, can_view_ct=True, can_manage_ct=True)
+    _link(user, b, can_view_pam=True)
+    _fresh(user)
+    assert not user.has_role('manager') and not user.has_role('analyst')
+    g.pop('_login_user', None)
+    cl = _login(app, user)
+    assert '/uk/admin/' not in cl.get('/uk/profile').get_data(as_text=True).split('<main')[0]
+    g.pop('_login_user', None)
+    assert cl.get('/uk/admin/users').status_code in (302, 403)
+    _sign(db_session, user, 'data', [b.id])            # one institution is enough
+    assert user.has_role('manager')
+    assert user.manage_institution_ids('ct') == []     # Park A is still unsigned
+
+
+def test_analyst_without_institutions_keeps_role(db_session, make_user, enforce, docs_pages):
+    user = make_user('freeanalyst', roles=('analyst',))
+    _fresh(user)
+    assert user.has_role('analyst')
+
+
+def test_pam_role_names_follow_withholding(db_session, make_user, institutions, enforce,
+                                           docs_pages):
+    from app.pam import access as pam_access
+    a, _b = institutions
+    enforce['pam'].add(a.id)
+    user = make_user('pamv', roles=('pam_verifier',))
+    _fresh(user)
+    assert pam_access.role_names(user) == []
+    _sign(db_session, user, 'volunteer', [a.id])
+    assert pam_access.role_names(user) == ['pam_verifier']
