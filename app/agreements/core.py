@@ -16,12 +16,19 @@ The rule, in one place:
 * An uncovered institution is **withheld**: the ``User`` access helpers leave it
   out, so camera traps and PAM stop granting anything there. If an owner of a
   public location is withheld, the verifier role of that module is withheld too.
+* **Deadlines** (2026-12-14): an uncovered need gets a signing window of
+  ``GRANT_WINDOW_DAYS`` (14). Unsigned when it closes, the grant is withdrawn:
+  the institution's flags are cleared, and the banner stops asking. The admin
+  must grant again, which opens a new window. "Request signature" on
+  grandfathered rights opens ``INVITE_WINDOW_DAYS`` (30) during which they keep
+  working, then the same happens. See :func:`sync_windows`.
 
 Nothing is withheld for admins, nor when ``AGREEMENTS_ENFORCED`` is false (the
 test configuration), nor for a kind whose text is not on the site yet: a right
 that nobody could ever sign for would simply be lost (see :func:`available_kinds`).
 """
 import time
+from datetime import datetime, timedelta
 
 from flask import current_app, has_app_context, has_request_context, request
 
@@ -54,6 +61,21 @@ ROLE_HIERARCHY = {
 }
 
 PUBLIC_OWNERS_TTL = 300  # seconds
+
+#: Days to sign a right granted without a signature.
+GRANT_WINDOW_DAYS = 14
+#: Days grandfathered rights keep working after the admin asks for a signature.
+INVITE_WINDOW_DAYS = 30
+
+
+def _window_days(key, default):
+    if has_app_context():
+        return int(current_app.config.get(key, default))
+    return default
+
+
+def _utcnow():
+    return datetime.utcnow()
 
 
 def enforced():
@@ -190,15 +212,19 @@ def covered_level(institution_id, signatures, grandfathered):
 
 
 def evaluate(user, signatures, grandfathered, roles=None, public_owners=None,
-             available=None):
+             available=None, deadlines=None):
     """Full state of one person. Pure: everything comes in as arguments.
 
     ``available`` is the set of kinds whose text exists (None = all). A need of
     an unavailable kind is never pending.
 
     Returns a dict with ``needs``, ``pending`` ({inst: kind} not covered),
-    ``grandfathered`` (inst ids covered only by a grandfathered row) and
-    ``withheld_modules`` (modules whose verifier role is withheld).
+    ``grandfathered`` (inst ids covered only by a grandfathered row),
+    ``withheld_modules`` (modules whose verifier role is withheld), and, from
+    ``deadlines`` (AgreementDeadline rows): ``to_sign`` ({inst: kind} the person
+    is asked to sign now: pending without an expired window, plus grandfathered
+    rights whose request window is open), ``deadlines`` ({inst: datetime}) and
+    ``expired`` (inst ids whose window closed: still withheld, no longer asked).
     """
     roles = raw_roles(user) if roles is None else roles
     need = needs(user, roles=roles, public_owners=public_owners)
@@ -226,8 +252,34 @@ def evaluate(user, signatures, grandfathered, roles=None, public_owners=None,
             if rank < RANK[KIND_VOLUNTEER]:
                 withheld_modules.add(module)
                 break
+    open_rows = {d.institution_id: d for d in (deadlines or ()) if d.expired_at is None}
+    expired = {d.institution_id for d in (deadlines or ()) if d.expired_at is not None}
+    to_sign = {i: k for i, k in pending.items() if i not in expired}
+    for inst_id in grand_only:
+        row = open_rows.get(inst_id)
+        if row is not None and row.keeps_rights:
+            to_sign[inst_id] = need[inst_id]
     return {'needs': need, 'pending': pending, 'grandfathered': grand_only,
-            'withheld_modules': withheld_modules}
+            'withheld_modules': withheld_modules, 'to_sign': to_sign,
+            'deadlines': {i: open_rows[i].deadline for i in to_sign if i in open_rows},
+            'expired': expired & set(pending)}
+
+
+def _empty_state():
+    return {'needs': {}, 'pending': {}, 'grandfathered': set(), 'withheld_modules': set(),
+            'to_sign': {}, 'deadlines': {}, 'expired': set()}
+
+
+def deadline_rows(user_ids):
+    """``{user_id: [AgreementDeadline]}`` for many users in one query."""
+    from .models import AgreementDeadline
+    ids = list(user_ids)
+    out = {}
+    if not ids:
+        return out
+    for d in AgreementDeadline.query.filter(AgreementDeadline.user_id.in_(ids)).all():
+        out.setdefault(d.user_id, []).append(d)
+    return out
 
 
 _CACHE_ATTR = '_agreements_state'
@@ -261,23 +313,22 @@ def state(user):
     request. Call :func:`forget` after changing signatures or rights mid-request.
     """
     if user is None or not getattr(user, 'id', None):
-        return {'needs': {}, 'pending': {}, 'grandfathered': set(), 'withheld_modules': set()}
+        return _empty_state()
     cached = _cached(user, _CACHE_ATTR)
     if cached is not None:
         return cached
     if not enforced() or is_admin(user):
-        result = {'needs': {}, 'pending': {}, 'grandfathered': set(),
-                  'withheld_modules': set()}
+        result = _empty_state()
     else:
         roles = raw_roles(user)
         has_links = any(link_has_rights(l) for l in (user.institution_links or []))
         if not has_links and not (roles & set(VERIFIER_ROLE.values())):
-            result = {'needs': {}, 'pending': {}, 'grandfathered': set(),
-                      'withheld_modules': set()}
+            result = _empty_state()
         else:
             sigs, grand = coverage_rows([user.id])
             result = evaluate(user, sigs.get(user.id, []), grand.get(user.id, []),
-                              roles=roles, available=available_kinds())
+                              roles=roles, available=available_kinds(),
+                              deadlines=deadline_rows([user.id]).get(user.id, []))
     _store(user, _CACHE_ATTR, result)
     return result
 
@@ -397,7 +448,10 @@ def admin_states(users):
     """Per-user agreement state for the admin list: a handful of queries in total.
 
     ``{user_id: {'pending': [ids], 'grandfathered': [ids], 'signed': [ids],
-    'last_invite': datetime|None}}``. Empty dict when enforcement is off.
+    'expired': [ids], 'deadlines': {id: datetime}, 'last_invite': datetime|None}}``.
+    ``pending`` lists what the person is asked to sign now (with a deadline),
+    ``grandfathered`` rights that still work without one. Empty dict when
+    enforcement is off.
     """
     from .models import AgreementInvite
     users = list(users)
@@ -406,6 +460,7 @@ def admin_states(users):
     owners = {m: public_owner_ids(m) for m in MODULES}
     available = available_kinds()
     sigs, grand = coverage_rows([u.id for u in users])
+    windows = deadline_rows([u.id for u in users])
     invites = {}
     for inv in (AgreementInvite.query
                 .filter(AgreementInvite.user_id.in_([u.id for u in users]))
@@ -416,13 +471,16 @@ def admin_states(users):
         if is_admin(user):
             continue
         st = evaluate(user, sigs.get(user.id, []), grand.get(user.id, []),
-                      public_owners=owners, available=available)
+                      public_owners=owners, available=available,
+                      deadlines=windows.get(user.id, []))
         if not st['needs']:
             continue
         out[user.id] = {
-            'pending': sorted(st['pending']),
-            'grandfathered': sorted(st['grandfathered']),
+            'pending': sorted(st['to_sign']),
+            'grandfathered': sorted(st['grandfathered'] - set(st['to_sign'])),
             'signed': sorted(set(st['needs']) - set(st['pending']) - st['grandfathered']),
+            'expired': sorted(st['expired']),
+            'deadlines': st['deadlines'],
             'last_invite': invites.get(user.id),
         }
     return out
@@ -446,18 +504,122 @@ def grandfather_snapshot(users, public_owners):
     return rows
 
 
-def request_signature(user, admin):
-    """Withdraw grandfathered coverage of ``user`` and log the request.
+def request_signature(user, admin, now=None):
+    """Ask ``user`` to sign and log the request.
 
-    Returns the institution ids the person now has to sign for (pending after
-    the change). Caller commits and sends the email.
+    Grandfathered rights keep working for ``INVITE_WINDOW_DAYS`` more (a window
+    with ``keeps_rights``). Needs whose window had expired get a fresh one:
+    pressing the button is the admin's conscious decision to ask again. Returns
+    ``(institution ids to sign, earliest deadline)``. Caller commits and mails.
     """
-    from .models import AgreementGrandfathered, AgreementInvite
-    AgreementGrandfathered.query.filter_by(user_id=user.id).delete(synchronize_session=False)
+    from .models import AgreementDeadline, AgreementInvite
+    now = now or _utcnow()
+    invite_until = now + timedelta(days=_window_days('AGREEMENTS_INVITE_WINDOW_DAYS',
+                                                     INVITE_WINDOW_DAYS))
+    AgreementDeadline.query.filter(AgreementDeadline.user_id == user.id,
+                                   AgreementDeadline.expired_at.isnot(None)) \
+        .delete(synchronize_session=False)
     forget(user)
     db.session.flush()
-    pending = sorted(state(user)['pending'])
+    st = state(user)
+    for inst_id in st['grandfathered']:
+        row = AgreementDeadline.query.get((user.id, inst_id))
+        if row is None:
+            db.session.add(AgreementDeadline(user_id=user.id, institution_id=inst_id,
+                                             kind=st['needs'][inst_id], opened_at=now,
+                                             deadline=invite_until, keeps_rights=True))
+    db.session.flush()
+    sync_windows([user], now=now)
+    forget(user)
+    st = state(user)
+    to_sign = sorted(st['to_sign'])
     db.session.add(AgreementInvite(user_id=user.id,
                                    invited_by_id=getattr(admin, 'id', None),
-                                   institution_ids=pending))
-    return pending
+                                   institution_ids=to_sign))
+    deadline = min(st['deadlines'].values()) if st['deadlines'] else None
+    return to_sign, deadline
+
+
+# ── Signing windows ──────────────────────────────────────────────────────────
+
+def _clear_flags(user, inst_id):
+    """Withdraw every right ``user`` holds in ``inst_id``. True if one was set."""
+    cleared = False
+    for link in getattr(user, 'institution_links', None) or []:
+        if link.institution_id == inst_id and link_has_rights(link):
+            for col in ('can_view_ct', 'can_view_pam', 'can_export_ct', 'can_export_pam',
+                        'can_manage_ct', 'can_manage_pam'):
+                setattr(link, col, False)
+            cleared = True
+    return cleared
+
+
+def sync_windows(users, now=None, public_owners=None):
+    """Open, close and tidy the signing windows of ``users``. Caller commits.
+
+    * A pending need without a window gets one of ``GRANT_WINDOW_DAYS``.
+    * A window past its deadline and still unsigned closes: grandfathered
+      coverage of that institution is deleted and its flags are cleared. If the
+      need remains (it comes from a verifier role, not from a flag) the row is
+      kept as expired: still withheld, no longer asked.
+    * Windows of needs that are signed or gone are deleted.
+
+    Returns ``[(user_id, inst_id)]`` whose rights were withdrawn (for the log).
+    """
+    from .models import AgreementDeadline, AgreementGrandfathered
+    users = [u for u in users if u is not None and getattr(u, 'id', None) and not is_admin(u)]
+    if not enforced() or not users:
+        return []
+    now = now or _utcnow()
+    grant_until = now + timedelta(days=_window_days('AGREEMENTS_GRANT_WINDOW_DAYS',
+                                                    GRANT_WINDOW_DAYS))
+    owners = public_owners if public_owners is not None else \
+        {m: public_owner_ids(m) for m in MODULES}
+    available = available_kinds()
+    withdrawn = []
+    for user in users:
+        sigs, grand = coverage_rows([user.id])
+        rows = deadline_rows([user.id]).get(user.id, [])
+        st = evaluate(user, sigs.get(user.id, []), grand.get(user.id, []),
+                      public_owners=owners, available=available, deadlines=rows)
+        # 1. Close windows past their deadline.
+        changed = False
+        for row in rows:
+            if row.expired_at is not None or row.deadline > now:
+                continue
+            inst_id = row.institution_id
+            unsigned = inst_id in st['pending'] or inst_id in st['grandfathered']
+            if not unsigned:
+                db.session.delete(row)
+                continue
+            AgreementGrandfathered.query.filter_by(
+                user_id=user.id, institution_id=inst_id).delete(synchronize_session=False)
+            if _clear_flags(user, inst_id):
+                withdrawn.append((user.id, inst_id))
+            if inst_id in needs(user, public_owners=owners):
+                row.expired_at = now
+            else:
+                db.session.delete(row)
+            changed = True
+        if changed:
+            db.session.flush()
+            forget(user)
+            sigs, grand = coverage_rows([user.id])
+            rows = deadline_rows([user.id]).get(user.id, [])
+            st = evaluate(user, sigs.get(user.id, []), grand.get(user.id, []),
+                          public_owners=owners, available=available, deadlines=rows)
+        # 2. Tidy windows of needs that are signed or gone; 3. open new ones.
+        by_inst = {r.institution_id: r for r in rows}
+        for inst_id, row in by_inst.items():
+            still = inst_id in st['pending'] or (row.keeps_rights
+                                                 and inst_id in st['grandfathered'])
+            if not still:
+                db.session.delete(row)
+        for inst_id, kind in st['pending'].items():
+            if inst_id not in by_inst:
+                db.session.add(AgreementDeadline(user_id=user.id, institution_id=inst_id,
+                                                 kind=kind, opened_at=now,
+                                                 deadline=grant_until))
+        forget(user)
+    db.session.flush()
+    return withdrawn

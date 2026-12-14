@@ -27,6 +27,31 @@ def register_commands(app):
         sent, skipped = send_identification_reminders()
         click.echo(f"Done: {sent} emails sent, {skipped} users skipped (no series).")
 
+    @app.cli.command('agreement-windows')
+    @click.option('--dry-run', is_flag=True, help='Report, change nothing.')
+    def agreement_windows(dry_run):
+        """Open and close signing windows of every user (app/agreements).
+
+        A right left unsigned past its deadline is withdrawn. The site also does
+        this when the person signs in or the admin opens the user list; the daily
+        run catches people who do neither.
+
+        Cron (daily at 04:10):
+            10 4 * * * cd /var/www/biomon && venv/bin/flask agreement-windows >> /home/yura/logs/agreement_windows.log 2>&1
+        """
+        from datetime import datetime
+        from app.agreements import core
+        from app.extensions import db
+        from app.models import User
+        users = User.query.all()
+        withdrawn = core.sync_windows(users)
+        if dry_run:
+            db.session.rollback()
+        else:
+            db.session.commit()
+        click.echo(f"{datetime.utcnow():%Y-%m-%d %H:%M} UTC: {len(users)} users, "
+                   f"rights withdrawn {withdrawn}{' (dry run)' if dry_run else ''}")
+
     @app.cli.command('purge-unconfirmed')
     @click.option('--days', default=None, type=int,
                   help='Age threshold in days (default: UNCONFIRMED_ACCOUNT_MAX_AGE_DAYS).')

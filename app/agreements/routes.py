@@ -101,7 +101,7 @@ KIND_ORDER = (core.KIND_DATA, core.KIND_VOLUNTEER)
 
 def _pending_groups(lang):
     """``[(kind, [Institution...], documents|None)]`` for the current user."""
-    pending = core.state(current_user)['pending']
+    pending = core.state(current_user)['to_sign']
     if not pending:
         return []
     insts = {i.id: i for i in Institution.query.filter(

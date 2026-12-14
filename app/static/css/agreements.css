@@ -28,3 +28,8 @@ main .container.agr-page { max-width: 860px; margin: 0 auto; padding: 30px 0 40p
 .agr-later { margin-left: 14px; }
 .admin-agr { display: inline-block; font-size: 0.8em; color: #8a6d3b; margin-right: 6px; cursor: help; }
 .admin-agr.is-ok { color: #3c763d; }
+/* "Request / remind to sign" in the admin user list: amber, so it does not look
+   like the neighbouring blue "Edit" button. */
+button.button-small.button-agr { background-color: #c77c0e; }
+button.button-small.button-agr:hover { background-color: #a5650a; }
+.admin-agr.is-expired { color: #999; }

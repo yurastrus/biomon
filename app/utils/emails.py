@@ -195,7 +195,7 @@ def send_rights_granted_email(user, modules):
     return send_email(subject, [user.email], body)
 
 
-def send_agreement_request_email(user, institution_names):
+def send_agreement_request_email(user, institution_names, deadline=None):
     """Ask a person to sign the agreement for the institutions listed.
 
     Sent when the admin presses «Запросити підпис» in the user list. Returns
@@ -205,6 +205,7 @@ def send_agreement_request_email(user, institution_names):
         return False
     lang = _lang(user)
     insts = '\n'.join(f"  - {name}" for name in institution_names)
+    until = deadline.strftime('%d.%m.%Y') if deadline else None
     link = f"{_site_url()}/{lang}/agreements/sign"
     if lang == 'en':
         subject = "Please sign the data agreement — biomon"
@@ -213,8 +214,11 @@ def send_agreement_request_email(user, institution_names):
             "The biomon administrator asks you to sign the agreement on using the "
             "data of these institutions:\n\n"
             f"{insts}\n\n"
-            "Until you sign it, your rights for these institutions are on hold. "
-            "Signing takes a few minutes: read the text, tick the box and type "
+            + (f"Please sign by {until}. If it is not signed by then, these rights "
+               "will be withdrawn and the administrator would have to grant them "
+               "again.\n\n" if until else
+               "Until you sign it, your rights for these institutions are on hold.\n\n")
+            + "Signing takes a few minutes: read the text, tick the box and type "
             "your name.\n\n"
             f"Sign here: {link}\n"
         )
@@ -225,8 +229,11 @@ def send_agreement_request_email(user, institution_names):
             "Адміністратор biomon просить вас підписати угоду про користування "
             "даними таких установ:\n\n"
             f"{insts}\n\n"
-            "Поки угоду не підписано, ваші права щодо цих установ не діють. "
-            "Підписання займе кілька хвилин: прочитайте текст, поставте позначку "
+            + (f"Просимо підписати до {until}. Якщо до цієї дати угоду не підписано, "
+               "ці права буде знято, і адміністратор має надати їх наново.\n\n"
+               if until else
+               "Поки угоду не підписано, ваші права щодо цих установ не діють.\n\n")
+            + "Підписання займе кілька хвилин: прочитайте текст, поставте позначку "
             "й впишіть своє ім'я.\n\n"
             f"Підписати: {link}\n"
         )

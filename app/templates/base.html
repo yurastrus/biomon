@@ -134,6 +134,8 @@
                 <div class="container">
                     <div class="alert alert-warning agreements-banner">
                         {{ _('Частина ваших прав чекає на підпис угоди про користування даними установ.') }}
+                        {% set agr_until = agreements_pending_deadline() %}
+                        {% if agr_until %}{{ _('Підпишіть до %(date)s, інакше ці права буде знято.', date=agr_until | docs_local_time('%d.%m.%Y')) }}{% endif %}
                         <a href="{{ url_for('agreements.sign', lang_code=g.lang_code or 'uk', next=request.full_path.rstrip('?')) }}"><strong>{{ _('Переглянути й підписати') }}</strong></a>
                     </div>
                 </div>

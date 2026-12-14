@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 11:04+0200\n"
+"POT-Creation-Date: 2026-12-14 15:31+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -144,104 +144,104 @@ msgstr ""
 msgid "Призначається"
 msgstr ""
 
-#: app/admin/routes.py:145
+#: app/admin/routes.py:152
 #, python-format
 msgid "Користувач %(name)s уже підписав усі потрібні угоди."
 msgstr ""
 
-#: app/admin/routes.py:155
+#: app/admin/routes.py:162
 #, python-format
 msgid "Запит надіслано: %(name)s отримає лист і побачить угоду після входу."
 msgstr ""
 
-#: app/admin/routes.py:158
+#: app/admin/routes.py:165
 #, python-format
 msgid ""
 "Запит створено, але лист не надіслано (немає email або пошта не "
 "налаштована). %(name)s побачить угоду після входу."
 msgstr ""
 
-#: app/admin/routes.py:218 app/templates/admin/admin_users_list.html:31
+#: app/admin/routes.py:229 app/templates/admin/admin_users_list.html:31
 msgid "Додати користувача"
 msgstr ""
 
-#: app/admin/routes.py:316
+#: app/admin/routes.py:332
 msgid "Редагувати користувача"
 msgstr ""
 
-#: app/admin/routes.py:409 app/admin/routes.py:412
+#: app/admin/routes.py:425 app/admin/routes.py:428
 msgid "Неправильний формат даних."
 msgstr ""
 
-#: app/admin/routes.py:427
+#: app/admin/routes.py:443
 msgid "Помилка при збереженні."
 msgstr ""
 
-#: app/admin/routes.py:500
+#: app/admin/routes.py:516
 msgid "Помилка: права не змінено."
 msgstr ""
 
-#: app/admin/routes.py:509
+#: app/admin/routes.py:525
 #, python-format
 msgid "Права змінено: %(n)s рядків."
 msgstr ""
 
-#: app/admin/routes.py:533
+#: app/admin/routes.py:549
 msgid "Редагувати установу"
 msgstr ""
 
-#: app/admin/routes.py:533 app/templates/admin/admin_institutions_list.html:15
+#: app/admin/routes.py:549 app/templates/admin/admin_institutions_list.html:15
 msgid "Додати установу"
 msgstr ""
 
-#: app/admin/routes.py:612
+#: app/admin/routes.py:628
 msgid "Редагувати роль"
 msgstr ""
 
-#: app/admin/routes.py:612 app/templates/admin/admin_roles_list.html:15
+#: app/admin/routes.py:628 app/templates/admin/admin_roles_list.html:15
 msgid "Додати роль"
 msgstr ""
 
-#: app/admin/routes.py:706
+#: app/admin/routes.py:722
 msgid "Невідомий статус."
 msgstr ""
 
-#: app/admin/routes.py:711
+#: app/admin/routes.py:727
 msgid "Статус оновлено."
 msgstr ""
 
-#: app/admin/routes.py:726
+#: app/admin/routes.py:742
 msgid "Звернення видалено."
 msgstr ""
 
-#: app/admin/routes.py:777
+#: app/admin/routes.py:793
 msgid "Невідома дія."
 msgstr ""
 
-#: app/admin/routes.py:823
+#: app/admin/routes.py:839
 #, python-format
 msgid "Запит підтверджено для: %(names)s."
 msgstr ""
 
-#: app/admin/routes.py:828
+#: app/admin/routes.py:844
 #, python-format
 msgid "Галочок не залишилося, тож запит відхилено для: %(names)s."
 msgstr ""
 
-#: app/admin/routes.py:831
+#: app/admin/routes.py:847
 msgid "Запит підтверджено."
 msgstr ""
 
-#: app/admin/routes.py:833
+#: app/admin/routes.py:849
 msgid "Запит відхилено."
 msgstr ""
 
-#: app/admin/routes.py:835
+#: app/admin/routes.py:851
 #, python-format
 msgid "Вилучено зі запиту: %(names)s."
 msgstr ""
 
-#: app/admin/routes.py:837
+#: app/admin/routes.py:853
 msgid "Запит залишається в черзі, бо очікує рішення інших установ."
 msgstr ""
 
@@ -460,33 +460,38 @@ msgstr ""
 msgid "Частина ваших прав чекає на підпис угоди про користування даними установ."
 msgstr ""
 
-#: app/templates/base.html:137 app/templates/profile.html:208
+#: app/templates/base.html:138 app/templates/profile.html:209
+#, python-format
+msgid "Підпишіть до %(date)s, інакше ці права буде знято."
+msgstr ""
+
+#: app/templates/base.html:139 app/templates/profile.html:210
 msgid "Переглянути й підписати"
 msgstr ""
 
-#: app/templates/base.html:148
+#: app/templates/base.html:150
 msgid "Проект БіоМон, ©"
 msgstr ""
 
-#: app/templates/base.html:167
+#: app/templates/base.html:169
 msgid "Невідома помилка"
 msgstr ""
 
-#: app/templates/base.html:168
+#: app/templates/base.html:170
 msgid "Немає зв'язку з сервером (перевірте мережу)"
 msgstr ""
 
-#: app/templates/base.html:169
+#: app/templates/base.html:171
 msgid ""
 "Сторінка застаріла або сесія завершилась. Оновіть сторінку й спробуйте ще"
 " раз."
 msgstr ""
 
-#: app/templates/base.html:170
+#: app/templates/base.html:172
 msgid "Оновити"
 msgstr ""
 
-#: app/templates/base.html:171
+#: app/templates/base.html:173
 msgid "Код запиту"
 msgstr ""
 
@@ -612,57 +617,57 @@ msgid "Частина ваших прав чекає на підпис угод�
 msgstr ""
 
 #: app/templates/agreements/signed.html:6 app/templates/agreements/terms.html:8
-#: app/templates/profile.html:211
+#: app/templates/profile.html:213
 msgid "Умови користування та Політика конфіденційності"
 msgstr ""
 
 #: app/templates/agreements/sign.html:6 app/templates/agreements/signed.html:6
-#: app/templates/profile.html:211
+#: app/templates/profile.html:213
 msgid "Угода волонтера-верифікатора"
 msgstr ""
 
 #: app/templates/agreements/sign.html:6 app/templates/agreements/signed.html:6
-#: app/templates/profile.html:211
+#: app/templates/profile.html:213
 msgid "Угода користувача даних"
 msgstr ""
 
-#: app/templates/profile.html:228
+#: app/templates/profile.html:230
 msgid "Моя статистика — Фотопастки"
 msgstr ""
 
-#: app/templates/profile.html:231
+#: app/templates/profile.html:233
 msgid "Опрацьовано серій"
 msgstr ""
 
-#: app/templates/profile.html:235
+#: app/templates/profile.html:237
 msgid "Усього визначень"
 msgstr ""
 
-#: app/templates/profile.html:239 app/templates/profile.html:267
+#: app/templates/profile.html:241 app/templates/profile.html:269
 msgid "Унікальних видів"
 msgstr ""
 
-#: app/templates/profile.html:243
+#: app/templates/profile.html:245
 msgid "Топ види (за серіями)"
 msgstr ""
 
-#: app/templates/profile.html:251 app/templates/profile.html:279
+#: app/templates/profile.html:253 app/templates/profile.html:281
 msgid "Статистика тимчасово недоступна."
 msgstr ""
 
-#: app/templates/profile.html:256
+#: app/templates/profile.html:258
 msgid "Моя статистика — ПАМ"
 msgstr ""
 
-#: app/templates/profile.html:259
+#: app/templates/profile.html:261
 msgid "Верифікацій"
 msgstr ""
 
-#: app/templates/profile.html:263
+#: app/templates/profile.html:265
 msgid "Підтверджень"
 msgstr ""
 
-#: app/templates/profile.html:271
+#: app/templates/profile.html:273
 msgid "Топ види (за підтвердженими сегментами)"
 msgstr ""
 
@@ -1076,7 +1081,7 @@ msgid "Видалити це звернення?"
 msgstr ""
 
 #: app/templates/admin/admin_contact_submissions.html:70
-#: app/templates/admin/admin_users_list.html:195
+#: app/templates/admin/admin_users_list.html:204
 msgid "Ця дія є незворотною."
 msgstr ""
 
@@ -1084,8 +1089,8 @@ msgstr ""
 #: app/templates/admin/admin_institutions_list.html:57
 #: app/templates/admin/admin_roles_list.html:61
 #: app/templates/admin/admin_roles_list.html:66
-#: app/templates/admin/admin_users_list.html:198
-#: app/templates/admin/admin_users_list.html:203
+#: app/templates/admin/admin_users_list.html:207
+#: app/templates/admin/admin_users_list.html:212
 msgid "Видалити"
 msgstr ""
 
@@ -1439,7 +1444,7 @@ msgstr ""
 
 #: app/templates/admin/admin_institutions_list.html:47
 #: app/templates/admin/admin_roles_list.html:50
-#: app/templates/admin/admin_users_list.html:189
+#: app/templates/admin/admin_users_list.html:198
 msgid "Редагувати"
 msgstr ""
 
@@ -1684,57 +1689,71 @@ msgstr ""
 msgid "керує"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:173
+#: app/templates/admin/admin_users_list.html:174
 msgid "Чекає підпису"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:173
+#: app/templates/admin/admin_users_list.html:174
+#: app/templates/admin/admin_users_list.html:175
+msgid "до"
+msgstr ""
+
+#: app/templates/admin/admin_users_list.html:174
 msgid "Діє без підпису (до запиту)"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:173
+#: app/templates/admin/admin_users_list.html:174
 msgid "Запит надіслано"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:174
+#: app/templates/admin/admin_users_list.html:175
 msgid "чекає"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:174
+#: app/templates/admin/admin_users_list.html:175
 msgid "без підпису"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:178
+#: app/templates/admin/admin_users_list.html:179
 msgid ""
-"Права цього користувача, що діють без підпису, перестануть діяти до "
-"підпису угоди. Надіслати запит?"
+"Користувач отримає лист. Права, що діють без підпису, працюватимуть ще 30"
+" днів; якщо угоду не підпишуть, їх буде знято. Надіслати запит?"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:181
+#: app/templates/admin/admin_users_list.html:182
+#: app/templates/admin/admin_users_list.html:191
 msgid "Запросити підпис"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:181
+#: app/templates/admin/admin_users_list.html:182
 msgid "Нагадати про підпис"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:185
+#: app/templates/admin/admin_users_list.html:187
+msgid "Строк підпису минув, права не діють"
+msgstr ""
+
+#: app/templates/admin/admin_users_list.html:187
+msgid "строк минув"
+msgstr ""
+
+#: app/templates/admin/admin_users_list.html:194
 msgid "Усі потрібні угоди підписано"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:195
+#: app/templates/admin/admin_users_list.html:204
 msgid "Ви впевнені, що хочете видалити користувача:"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:202
+#: app/templates/admin/admin_users_list.html:211
 msgid "Ви не можете видалити себе"
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:211
+#: app/templates/admin/admin_users_list.html:220
 msgid "Користувачів не знайдено."
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:218
+#: app/templates/admin/admin_users_list.html:227
 msgid "Жодного користувача не відповідає фільтру."
 msgstr ""
 
@@ -1841,11 +1860,11 @@ msgstr ""
 msgid "Ім’я та прізвище (підпис)"
 msgstr ""
 
-#: app/templates/agreements/sign.html:45
+#: app/templates/agreements/sign.html:46
 msgid "Підписати"
 msgstr ""
 
-#: app/templates/agreements/sign.html:46
+#: app/templates/agreements/sign.html:47
 msgid "Пізніше"
 msgstr ""
 

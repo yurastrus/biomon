@@ -113,9 +113,16 @@ def user_list():
     agreement_inst_names = {}
     if current_user.has_role('admin'):
         from app.agreements import core as agreements_core
+        # Close windows that ran out (and open missing ones) before showing them.
+        try:
+            agreements_core.sync_windows(users)
+            db.session.commit()
+        except Exception as e:  # never break the user list over it
+            db.session.rollback()
+            current_app.logger.warning('agreements: sync on user list failed: %s', e)
         agreement_states = agreements_core.admin_states(users)
         ids = {i for st in agreement_states.values()
-               for i in st['pending'] + st['grandfathered']}
+               for i in st['pending'] + st['grandfathered'] + st['expired']}
         if ids:
             agreement_inst_names = {inst.id: label(inst) for inst in
                                     Institution.query.filter(Institution.id.in_(ids)).all()}
@@ -139,7 +146,7 @@ def request_agreement(user_id):
     from app.agreements import core as agreements_core
     from app.utils.emails import send_agreement_request_email
     user = User.query.get_or_404(user_id)
-    pending = agreements_core.request_signature(user, current_user)
+    pending, deadline = agreements_core.request_signature(user, current_user)
     db.session.commit()
     if not pending:
         flash(_('Користувач %(name)s уже підписав усі потрібні угоди.',
@@ -148,7 +155,7 @@ def request_agreement(user_id):
     names = [inst.label(user.locale or 'uk') for inst in
              Institution.query.filter(Institution.id.in_(pending))
              .order_by(Institution.name_uk).all()]
-    sent = send_agreement_request_email(user, names)
+    sent = send_agreement_request_email(user, names, deadline=deadline)
     current_app.logger.info('agreements: admin user_id=%s asked user_id=%s to sign for %s',
                             current_user.id, user.id, pending)
     if sent:
@@ -180,7 +187,7 @@ def add_user():
 
     if form.validate_on_submit():
         try:
-            UserService.create_user(
+            new_user = UserService.create_user(
                 creator=current_user,
                 username=form.username.data,
                 password=form.password.data,
@@ -191,6 +198,10 @@ def add_user():
                 module_access=module_access,
                 selected_role_ids=list(selected_role_ids),
             )
+            # Rights given at creation wait for a signature from now on.
+            from app.agreements import core as agreements_core
+            db.session.flush()
+            agreements_core.sync_windows([new_user])
             db.session.commit()
             flash(f'Користувача {form.username.data} успішно створено!', 'success')
             return redirect(url_for('admin.user_list', lang_code=g.lang_code))
@@ -280,6 +291,11 @@ def edit_user(user_id):
                                if role in new_roles]
             VerificationRequestService.resolve_pending_for_roles(
                 user, current_user, new_roles)
+
+            # New rights without a signature: their signing window starts now.
+            from app.agreements import core as agreements_core
+            db.session.flush()
+            agreements_core.sync_windows([user])
 
             db.session.commit()
 

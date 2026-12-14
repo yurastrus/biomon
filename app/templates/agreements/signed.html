@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Підписана угода') }}{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/agreements.css', v=3) }}">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/agreements.css', v=4) }}">{% endblock %}
 
 {% set kind_labels = {'terms': _('Умови користування та Політика конфіденційності'), 'volunteer': _('Угода волонтера-верифікатора'), 'data': _('Угода користувача даних')} %}
 

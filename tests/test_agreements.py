@@ -390,25 +390,34 @@ def test_admin_list_shows_request_button(app, db_session, make_user, institution
     assert 'Запросити підпис' in html
 
 
-def test_admin_request_withdraws_grandfathered(app, db_session, make_user, institutions,
-                                               enforce, docs_pages):
-    from app.agreements.models import AgreementGrandfathered, AgreementInvite
+def test_admin_request_gives_grandfathered_rights_30_days(app, db_session, make_user,
+                                                         institutions, enforce, docs_pages):
+    """Since 2026-12-14 the request no longer withdraws grandfathered rights at once:
+    they keep working for 30 days, then go if still unsigned."""
+    from datetime import datetime, timedelta
+    from app.agreements.models import (AgreementDeadline, AgreementGrandfathered,
+                                       AgreementInvite)
     a, _b = institutions
     user = make_user('daria', roles=('manager',))
     user.email = 'daria@example.com'
     _link(user, a, can_view_ct=True, can_manage_ct=True)
     _grandfather(db_session, user, a, 'data')
     admin = make_user('adm', roles=('admin',))
+    g.pop('_login_user', None)
     with patch('app.utils.emails.send_email', return_value=True) as sent:
         resp = _login(app, admin).post(f'/uk/admin/users/{user.id}/request-agreement')
     assert resp.status_code == 302
-    assert AgreementGrandfathered.query.count() == 0
+    assert AgreementGrandfathered.query.count() == 1
+    row = AgreementDeadline.query.one()
+    assert row.keeps_rights and row.institution_id == a.id
+    assert timedelta(days=29) < row.deadline - datetime.utcnow() <= timedelta(days=30)
     invite = AgreementInvite.query.one()
     assert invite.institution_ids == [a.id] and invite.invited_by_id == admin.id
     assert sent.call_args[0][1] == ['daria@example.com']
-    assert 'Парк А' in sent.call_args[0][2]
+    body = sent.call_args[0][2]
+    assert 'Парк А' in body and row.deadline.strftime('%d.%m.%Y') in body
     _fresh(user)
-    assert user.manage_institution_ids('ct') == []
+    assert user.manage_institution_ids('ct') == [a.id]
 
 
 def test_manager_cannot_press_request(app, db_session, make_user, institutions, enforce,
@@ -531,3 +540,136 @@ def test_public_owner_query_reads_both_modules(app, monkeypatch):
     monkeypatch.setattr('app.pam.utils.get_pam_engine', lambda: engines['pam'])
     assert core._query_public_owners('ct') == {7}
     assert core._query_public_owners('pam') == {7}
+
+
+# ── Signing windows (2026-12-14) ─────────────────────────────────────────────
+
+def _sync(user, days_later=0):
+    from datetime import datetime, timedelta
+    from app.agreements import core
+    from app.extensions import db
+    out = core.sync_windows([user], now=datetime.utcnow() + timedelta(days=days_later))
+    db.session.commit()
+    _fresh(user)
+    return out
+
+
+def test_new_right_gets_14_days_then_is_withdrawn(db_session, make_user, institutions,
+                                                  enforce, docs_pages):
+    from datetime import datetime, timedelta
+    from app.agreements import core
+    from app.agreements.models import AgreementDeadline
+    a, _b = institutions
+    user = make_user('newman', roles=('manager',))
+    _link(user, a, can_view_ct=True, can_manage_ct=True)
+    _sync(user)
+    row = AgreementDeadline.query.one()
+    assert not row.keeps_rights
+    assert timedelta(days=13) < row.deadline - datetime.utcnow() <= timedelta(days=14)
+    st = core.state(user)
+    assert a.id in st['to_sign'] and a.id in st['deadlines']
+    assert user.manage_institution_ids('ct') == []
+    _sync(user, days_later=10)                       # still inside the window
+    assert AgreementDeadline.query.count() == 1
+    assert _sync(user, days_later=15) == [(user.id, a.id)]
+    link = user.institution_links[0]
+    assert not (link.can_view_ct or link.can_manage_ct)
+    assert AgreementDeadline.query.count() == 0
+    assert core.state(user)['to_sign'] == {}
+
+
+def test_signing_inside_window_keeps_rights(db_session, make_user, institutions, enforce,
+                                            docs_pages):
+    from app.agreements.models import AgreementDeadline
+    a, _b = institutions
+    user = make_user('quick', roles=('manager',))
+    _link(user, a, can_view_ct=True, can_manage_ct=True)
+    _sync(user)
+    _sign(db_session, user, 'data', [a.id])
+    assert _sync(user, days_later=20) == []
+    assert AgreementDeadline.query.count() == 0
+    assert user.manage_institution_ids('ct') == [a.id]
+
+
+def test_regrant_after_expiry_opens_new_window(db_session, make_user, institutions, enforce,
+                                               docs_pages):
+    from app.agreements import core
+    from app.agreements.models import AgreementDeadline
+    a, _b = institutions
+    user = make_user('late', roles=('analyst',))
+    _link(user, a, can_view_ct=True)
+    _sync(user)
+    _sync(user, days_later=15)
+    assert AgreementDeadline.query.count() == 0
+    user.institution_links[0].can_view_ct = True     # the admin grants again
+    db_session.commit()
+    _sync(user, days_later=15)
+    assert AgreementDeadline.query.count() == 1
+    assert a.id in core.state(user)['to_sign']
+
+
+def test_grandfathered_rights_go_after_30_days_unsigned(db_session, make_user, institutions,
+                                                       enforce, docs_pages):
+    from app.agreements import core
+    from app.agreements.models import AgreementGrandfathered
+    a, _b = institutions
+    user = make_user('old', roles=('manager',))
+    _link(user, a, can_view_ct=True, can_manage_ct=True)
+    _grandfather(db_session, user, a, 'data')
+    admin = make_user('adm', roles=('admin',))
+    core.request_signature(user, admin)
+    db_session.commit()
+    _fresh(user)
+    assert user.manage_institution_ids('ct') == [a.id]
+    assert a.id in core.state(user)['to_sign']
+    _sync(user, days_later=25)
+    assert user.manage_institution_ids('ct') == [a.id]
+    _sync(user, days_later=31)
+    assert AgreementGrandfathered.query.count() == 0
+    assert not user.institution_links[0].can_manage_ct
+    assert core.state(user)['to_sign'] == {}
+
+
+def test_role_only_need_expires_quietly_and_request_reopens(db_session, make_user, institutions,
+                                                            enforce, docs_pages):
+    """A verifier's need for a public-location owner has no flag to clear: the
+    window closes as "expired", the role stays withheld, the banner stops."""
+    from app.agreements import core
+    from app.agreements.models import AgreementDeadline
+    a, _b = institutions
+    enforce['ct'].add(a.id)
+    user = make_user('vera', roles=('ct_verifier',))
+    _sync(user)
+    assert a.id in core.state(user)['to_sign']
+    _sync(user, days_later=15)
+    row = AgreementDeadline.query.one()
+    assert row.expired_at is not None
+    st = core.state(user)
+    assert st['to_sign'] == {} and a.id in st['expired']
+    assert not user.has_role('ct_verifier')
+    admin = make_user('adm', roles=('admin',))
+    to_sign, deadline = core.request_signature(user, admin)
+    db_session.commit()
+    _fresh(user)
+    assert to_sign == [a.id] and deadline is not None
+    assert AgreementDeadline.query.one().expired_at is None
+
+
+def test_banner_shows_deadline(app, db_session, make_user, institutions, enforce, docs_pages):
+    a, _b = institutions
+    user = make_user('bann', roles=('analyst',))
+    _link(user, a, can_view_ct=True)
+    g.pop('_login_user', None)
+    html = _login(app, user).get('/uk/profile').get_data(as_text=True)
+    assert 'Підпишіть до' in html
+
+
+def test_cli_closes_windows(app, db_session, make_user, institutions, enforce, docs_pages):
+    from app.agreements.models import AgreementDeadline
+    a, _b = institutions
+    user = make_user('cli', roles=('analyst',))
+    _link(user, a, can_view_ct=True)
+    result = app.test_cli_runner().invoke(args=['agreement-windows'])
+    assert result.exit_code == 0, result.output
+    assert AgreementDeadline.query.filter_by(user_id=user.id).count() == 1
+
