@@ -50,6 +50,21 @@ orange Beta badge on the button. On prod RSNR 2026 builds in 2.1 s; the whole ar
 job like the DOCX report.
 Not yet tried: publishing a package through the GBIF IPT.
 
+## 2026-12-14: CT export leaked every institution to analysts without export rights (fixed, deployed)
+
+Found while testing agreements: test_license (analyst + manager, agreement unsigned) could
+preview and download camera-trap data. Cause predates agreements: `_get_export_institution_ids`
+returned `[]` for a non-admin without export institutions, and `data_export.py` /
+`camtrap_dp.py` read an empty list as "no filter", i.e. all institutions. PAM already had an
+explicit guard. Fix in shared-ct 4553060: 403 on preview / CSV / Camtrap DP for such users,
+`[]` → `AND FALSE` in the data layer (None stays "unrestricted" for admins), message on the
+export page with a signing link when the host has agreements. Also fixed a wrong English
+fuzzy string ("creating the location" shown for file errors). Tests:
+`tests/test_ct_export_no_institutions.py`; full suite 3512 passed, 1 flaky setup error in
+test_ct_species_proposals (passes alone). Deployed on biomon and myproject; verified on prod
+that test_license gets 403 on all three routes. Whether anyone used the hole before cannot be
+told: the app log does not record export calls and nginx logs were not readable.
+
 ## 2026-12-14: Terms of use, privacy policy and per-institution agreements
 
 **Why.** Notion task "Правовий режим даних biomon". Analysts, managers and verifiers saw and

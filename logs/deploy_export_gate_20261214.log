@@ -1,0 +1,18 @@
+== biomon
+6ea419e shared-ct: export gives nothing (not everything) without export institutions
+4553060 Export: no institution means no data (was: every institution)
+== myproject
+8a94c34 shared-ct: export gives nothing (not everything) without export institutions
+4553060 Export: no institution means no data (was: every institution)
+active
+active
+biomon 200
+biomon export(anon) 302
+302 /uk/camera-traps/api/data-preview
+302 /uk/camera-traps/api/data-download
+302 /uk/camera-traps/api/data-download-camtrap-dp
+302 page msg: False False
+export ids [] forbidden True
+api_ct_data_preview 403
+api_ct_data_download 403
+api_ct_data_download_camtrap_dp 403
