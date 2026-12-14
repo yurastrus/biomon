@@ -673,3 +673,19 @@ def test_cli_closes_windows(app, db_session, make_user, institutions, enforce, d
     assert result.exit_code == 0, result.output
     assert AgreementDeadline.query.filter_by(user_id=user.id).count() == 1
 
+
+
+def test_pam_hub_hides_verification_while_role_waits(app, db_session, make_user, institutions,
+                                                    enforce, docs_pages):
+    """A manager whose PAM verifier role waits for a signature does not see the
+    verification cards: 'manager' alone no longer opens them (2026-12-14)."""
+    a, _b = institutions
+    enforce['pam'].add(a.id)
+    user = make_user('mgrpam', roles=('manager',))
+    g.pop('_login_user', None)
+    cl = _login(app, user)
+    assert '/uk/pam/verification/verify' not in cl.get('/uk/pam').get_data(as_text=True)
+    assert cl.get('/uk/pam/verification/priorities').status_code in (302, 403)
+    _sign(db_session, user, 'volunteer', [a.id])
+    g.pop('_login_user', None)
+    assert '/uk/pam/verification/verify' in cl.get('/uk/pam').get_data(as_text=True)
