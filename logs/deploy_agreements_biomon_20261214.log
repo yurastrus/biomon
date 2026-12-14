@@ -1,0 +1,144 @@
+98ff67a Agreements: terms of use, privacy policy, per-institution data and volunteer agreements
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade c3d9e1f27a40 -> a1c4e7f20b13, Agreements: signatures, grandfathered coverage, invites
+page 'terms-of-use': create
+  text change: uk, en
+  languages marked as matching each other
+page 'privacy-policy': create
+  text change: uk, en
+  languages marked as matching each other
+page 'volunteer-verifier-agreement': create
+  text change: uk, en
+  languages marked as matching each other
+page 'data-user-agreement': create
+  text change: uk, en
+  languages marked as matching each other
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/var/www/biomon/scripts/init_agreements.py", line 92, in <module>
+    main()
+  File "/var/www/biomon/scripts/init_agreements.py", line 55, in main
+    owners[module] = core._query_public_owners(module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/biomon/app/agreements/core.py", line 103, in _query_public_owners
+    with conn.cursor() as cur:
+         ^^^^^^^^^^^
+AttributeError: 'Connection' object has no attribute 'cursor'
+Main database: postgresql://biomon_user:***@localhost/biomon_project_db
+Owners of public locations in ct: [1]
+697d186 Agreements: PAM public-owner query through the engine (was psycopg2-style cursor)
+Traceback (most recent call last):
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1963, in _exec_single_context
+    self.dialect.do_execute(
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 943, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedColumn: column l.id does not exist
+LINE 1: ...FROM location_institutions li JOIN locations l ON l.id = li....
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/var/www/biomon/scripts/init_agreements.py", line 92, in <module>
+    main()
+  File "/var/www/biomon/scripts/init_agreements.py", line 55, in main
+    owners[module] = core._query_public_owners(module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/biomon/app/agreements/core.py", line 103, in _query_public_owners
+    return {int(r[0]) for r in conn.execute(text(sql)) if r[0] is not None}
+                               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1415, in execute
+    return meth(
+           ^^^^^
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/sql/elements.py", line 523, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1637, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1842, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1982, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1963, in _exec_single_context
+    self.dialect.do_execute(
+  File "/var/www/biomon/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 943, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedColumn) column l.id does not exist
+LINE 1: ...FROM location_institutions li JOIN locations l ON l.id = li....
+                                                             ^
+
+[SQL: SELECT DISTINCT li.institution_id FROM location_institutions li JOIN locations l ON l.id = li.location_id WHERE l.visibility_level = 0]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Main database: postgresql://biomon_user:***@localhost/biomon_project_db
+Owners of public locations in ct: [1]
+9a228bd Agreements: pam_db locations key is location_id
+Main database: postgresql://biomon_user:***@localhost/biomon_project_db
+Owners of public locations in ct: [1]
+Owners of public locations in pam: [1, 3, 5, 30, 31, 32]
+
+Users: 96; grandfathered rows to add: 993 for 89 people ({'volunteer': 634, 'data': 359})
+  fzs                  inst=1    volunteer
+  fzs                  inst=3    volunteer
+  fzs                  inst=5    volunteer
+  fzs                  inst=30   volunteer
+  fzs                  inst=31   volunteer
+  fzs                  inst=32   volunteer
+  vasylyna             inst=1    data
+  vasylyna             inst=2    data
+  vasylyna             inst=3    data
+  vasylyna             inst=4    data
+  vasylyna             inst=5    data
+  vasylyna             inst=6    data
+  vasylyna             inst=7    data
+  vasylyna             inst=8    data
+  vasylyna             inst=9    data
+  vasylyna             inst=10   data
+  vasylyna             inst=11   data
+  vasylyna             inst=12   data
+  vasylyna             inst=13   data
+  vasylyna             inst=14   data
+  vasylyna             inst=15   data
+  vasylyna             inst=16   data
+  vasylyna             inst=17   data
+  vasylyna             inst=18   data
+  vasylyna             inst=19   data
+  vasylyna             inst=20   data
+  vasylyna             inst=21   data
+  vasylyna             inst=22   data
+  vasylyna             inst=23   data
+  vasylyna             inst=24   data
+  vasylyna             inst=25   data
+  vasylyna             inst=26   data
+  vasylyna             inst=27   data
+  vasylyna             inst=28   data
+  vasylyna             inst=29   data
+  vasylyna             inst=30   data
+  vasylyna             inst=31   data
+  vasylyna             inst=32   volunteer
+  i.dykyy              inst=1    volunteer
+  rzh                  inst=1    volunteer
+  ... and 953 more
+
+Agreement pages on the site: ['data-user-agreement', 'privacy-policy', 'terms-of-use', 'volunteer-verifier-agreement']; to lock: ['data-user-agreement', 'privacy-policy', 'terms-of-use', 'volunteer-verifier-agreement']
+
+DRY RUN. Run with --apply to write.
+Applied: 993 grandfathered rows, 4 pages locked.
+Users: 96; grandfathered rows to add: 0 for 0 people ({})
+Agreement pages on the site: ['data-user-agreement', 'privacy-policy', 'terms-of-use', 'volunteer-verifier-agreement']; to lock: none
+master 75675
+active
+home 200
+terms 200
+sign(anon) 302
+enforced: True kinds: ['data', 'terms', 'volunteer']
+users with needs: 89 pending>0: []
+daria grandfathered: 29 manage ct: 25
