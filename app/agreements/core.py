@@ -92,23 +92,15 @@ def _query_public_owners(module):
     """Institution ids owning at least one public location in ``module``."""
     sql = ('SELECT DISTINCT li.institution_id FROM location_institutions li '
            'JOIN locations l ON l.id = li.location_id WHERE l.visibility_level = 0')
+    from sqlalchemy import text
     if module == 'ct':
-        from sqlalchemy import text
         from app.camera_traps.database import get_ct_engine
-        with get_ct_engine().connect() as conn:
-            return {int(r[0]) for r in conn.execute(text(sql)) if r[0] is not None}
-    from app.pam.utils import get_pam_db_connection
-    conn = get_pam_db_connection()
-    try:
-        with conn.cursor() as cur:
-            cur.execute(sql)
-            return {int(r[0]) for r in cur.fetchall() if r[0] is not None}
-    finally:
-        try:
-            conn.rollback()
-            conn.close()
-        except Exception:
-            pass
+        engine = get_ct_engine()
+    else:
+        from app.pam.utils import get_pam_engine
+        engine = get_pam_engine()
+    with engine.connect() as conn:
+        return {int(r[0]) for r in conn.execute(text(sql)) if r[0] is not None}
 
 
 def public_owner_ids(module):

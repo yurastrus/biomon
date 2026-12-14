@@ -481,3 +481,20 @@ def test_registration_records_terms(app, client, db_session, docs_pages):
 def test_register_form_links_terms(app, client, db_session, docs_pages):
     html = client.get('/uk/register').get_data(as_text=True)
     assert '/uk/docs/terms-of-use' in html and '/uk/docs/privacy-policy' in html
+
+
+def test_public_owner_query_reads_both_modules(app, monkeypatch):
+    """The real query (no config hook) through each module's SQLAlchemy engine."""
+    from sqlalchemy import create_engine, text
+    from app.agreements import core
+    eng = create_engine('sqlite://')
+    with eng.begin() as conn:
+        conn.execute(text('CREATE TABLE locations (id INTEGER, visibility_level INTEGER)'))
+        conn.execute(text('CREATE TABLE location_institutions (location_id INTEGER, '
+                          'institution_id INTEGER)'))
+        conn.execute(text('INSERT INTO locations VALUES (1, 0), (2, 2)'))
+        conn.execute(text('INSERT INTO location_institutions VALUES (1, 7), (2, 8)'))
+    monkeypatch.setattr('app.camera_traps.database.get_ct_engine', lambda: eng)
+    monkeypatch.setattr('app.pam.utils.get_pam_engine', lambda: eng)
+    assert core._query_public_owners('ct') == {7}
+    assert core._query_public_owners('pam') == {7}
