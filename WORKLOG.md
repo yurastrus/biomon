@@ -8030,3 +8030,22 @@ locations were public. CT creates locations private (model default 1); 30 of
   is unchanged (direct URL still shows the "no export institutions" alert with the sign link).
 - shared-ct 647f130, biomon 42eb996, myproject c6e05ac; deployed on both (HUP).
   Prod: test_license no longer sees the card. Targeted tests only (74 passed).
+
+## 2026-12-14 — Agreement signing windows
+
+- User decision: a right granted without a signature gets 14 days to sign; unsigned → the
+  grant is withdrawn (flags cleared, banner gone), the admin must grant again (new window).
+  For grandfathered users the "request signature" button no longer withdraws rights at once:
+  they keep working 30 days (`keeps_rights`), then go the same way.
+- Implementation: table `agreement_deadlines` (migration b7e2d4a91c05), `core.sync_windows`
+  (open / close / tidy), `evaluate()` now returns `to_sign`, `deadlines`, `expired`.
+  Role-only needs (verifier → public owner) have no flag to clear: the row stays `expired`,
+  role stays withheld, banner silent; the request button reopens it.
+  Sync runs in a before_request hook (per user, every 5 min), on the admin user list, after
+  add/edit user, and via `flask agreement-windows` (cron line in its docstring, NOT installed).
+- UI: deadline in banner, profile, email, admin list chip; request button amber (`button-agr`).
+- Alternative rejected: keeping flags and only hiding the banner (user wants a re-grant).
+- Tests: tests/test_agreements.py 37 (7 new); agreements+admin+export 163 passed. Full suite
+  not run (user asked to keep test runs short).
+- Deployed on biomon (db upgrade, then HUP). Prod: nobody waiting (test_license signed the
+  data agreement 13:17 UTC), 89 grandfathered users untouched.

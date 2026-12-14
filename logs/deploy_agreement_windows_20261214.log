@@ -1,0 +1,6 @@
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade a1c4e7f20b13 -> b7e2d4a91c05, Agreements: signing deadlines
+  warnings.warn(
+2026-12-14 13:31 UTC: 97 users, rights withdrawn [] (dry run)
+HUP
+2026-12-14 13:32 UTC: 97 users, rights withdrawn []
