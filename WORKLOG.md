@@ -8085,3 +8085,14 @@ locations were public. CT creates locations private (model default 1); 30 of
 
 ### 2026-12-14 — test_license deleted
 On the owner's request, test user test_license (id 111) was deleted on prod: 8 agreement_deadlines rows, 4 roles, 3 institution links; no signatures, invites or CT/PAM data. Log: `logs/delete_test_license_20261214.log`.
+
+## 2026-12-15 — Atlas: species search covered by the list
+
+- Bug (/uk/sdm/atlas): when the species field sat low in the window, select2 opened the list
+  above it; while typing the list shrank, the search box jumped and the list covered the field.
+  Reproduced on prod with a 1000×420 viewport.
+- Fix in shared-sdm `static/atlas.js` (d64cf3a): `select2/dropdown/attachBody._positionDropdown`
+  is wrapped so the list always opens below; the page scrolls instead. The patch must run before
+  `.select2(...)`: select2 copies adapter methods when an instance starts.
+- Test `test_atlas_species_list_always_opens_below` in `tests/test_sdm_auth.py`.
+- Not deployed yet (shared-sdm pull + submodule pointer on the server, static file only).

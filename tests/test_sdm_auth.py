@@ -447,3 +447,16 @@ def test_gbif_radius_filters_exact_geodesic_distance_and_sends_only_coarse_regio
     assert from_wkt(params["geometry"]).covers(Point(*near))
     assert atlas_gbif._load(*args, country=None) == {"status": "no_sites", "cells": {}}
     assert len(calls) == 1
+
+
+def test_atlas_species_list_always_opens_below(client):
+    """The species list must not open above the field: it jumped and covered it."""
+    response = client.get("/sdm/static/atlas.js")
+    if response.status_code == 404:
+        response = client.get("/uk/sdm/static/atlas.js")
+    assert response.status_code == 200
+    script = response.get_data(as_text=True)
+    patch_at = script.index("select2/dropdown/attachBody")
+    assert "select2-dropdown--below" in script
+    # The adapter is copied when select2 starts, so the patch must come first.
+    assert patch_at < script.index("enhanced.select2(")
