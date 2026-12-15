@@ -3,6 +3,34 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-15: Planned points by typed coordinates on both gap-analysis pages
+
+**Why.** A user asked to place planned points (CT `/camera-traps/analysis/gap-analysis`,
+PAM `/pam/gap-analysis`) by typing coordinates, not only by clicking the map.
+
+**What.** Under «Заплановані точки»: two fields (latitude, longitude) and «Додати».
+Decimal degrees WGS 84, dot or comma as the decimal separator (`49.8501` = `49,8501`).
+A pair pasted into either field while the other is empty fills both: `49.85, 24.02`,
+`49,85, 24,02`, `49,85; 24,02`, `49,85 24,02`. Range-checked (lat ±90, lon ±180), errors
+shown under the form. The new point gets the next «Точка N» name, is stored like clicked
+points (localStorage) and the map pans to it (zoom ≥ 13), so a swapped lat/lon is visible
+at once. Parser `parseCoordinate` / `parseCoordinatePair` / `readCoordinates` exported on
+`GapMapTools`; both copies of `gap_map_tools.js` identical again (`?v=2`), PAM CSS `?v=65`.
+
+**Decisions.** Two fields rather than one: with a comma decimal separator a single field
+is ambiguous (`49,85,24,02`). The pair shortcut accepts exactly two numbers with only
+separators around them; anything else (DMS `49°51'`, `49.85N`) is rejected, not guessed.
+DMS not supported (not asked).
+
+**Checked.** No JS runtime in CI: static checks in `tests/test_gap_map_tools.py`
+(form ids on both pages, exported parser). Parser run in the browser on 18 cases (dot,
+comma, pasted pairs, `°`, out of range, garbage, DMS): all as intended; form submit,
+pasted pair and error message checked by hand on a scratch page. `pytest -k gap`: 184 passed.
+EN translations added in the CT and PAM domains. Not deployed.
+
+**Deploy.** No DB change: `shared-ct` → pointer in biomon and myproject, `shared-pam` →
+pointer in biomon; `git pull` + HUP.
+
 ## 2026-12-15: Profile CT stats count identifications per series
 
 **Why.** `/profile` showed «Усього визначень» as `COUNT(DISTINCT photo_id)`. /identify

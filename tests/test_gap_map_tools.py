@@ -33,6 +33,21 @@ def test_js_has_export_ruler_and_buffer(module):
     assert 'localStorage' in js and 'catch (e)' in js            # guarded storage
 
 
+@pytest.mark.parametrize('module', sorted(JS_COPIES))
+def test_js_parses_typed_coordinates(module):
+    """Typed points: decimal degrees with a dot or a comma, range-checked.
+
+    The parser itself runs in the browser (no JS runtime in CI); its cases were
+    checked there, see WORKLOG 2026-12-15.
+    """
+    js = JS_COPIES[module].read_text(encoding='utf-8')
+    assert 'parseCoordinate, parseCoordinatePair, readCoordinates}' in js
+    assert r"/^[+-]?\d+(?:[.,]\d+)?$/" in js                    # dot or comma
+    assert "replace(',', '.')" in js
+    assert 'lat < -90 || lat > 90' in js and 'lon < -180 || lon > 180' in js
+    assert "$('planned-coord-form')" in js
+
+
 @pytest.fixture
 def pam_page_db():
     conn = MagicMock()
@@ -45,7 +60,8 @@ def pam_page_db():
 def _tool_ids(html):
     return all(f'id="{i}"' in html for i in (
         'tool-add-point', 'tool-ruler', 'tool-ruler-clear', 'planned-list',
-        'planned-kml', 'planned-gpx', 'planned-clear', 'tool-hint', 'planned-count'))
+        'planned-kml', 'planned-gpx', 'planned-clear', 'tool-hint', 'planned-count',
+        'planned-coord-form', 'planned-lat', 'planned-lon', 'planned-coord-error'))
 
 
 def test_ct_page_has_tools_without_buffer(auth_client):
