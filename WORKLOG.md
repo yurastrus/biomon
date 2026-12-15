@@ -3,6 +3,20 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-15: Profile CT stats count identifications per series
+
+**Why.** `/profile` showed «Усього визначень» as `COUNT(DISTINCT photo_id)`. /identify
+copies one answer onto every photo of a series, so the number grew with series length
+(top verifier: 176 852 "identifications" for 62 582 series).
+
+**What.** `get_user_ct_stats` (shared-ct) now counts distinct (series, species) pairs:
+one per series, two when a person named two species. «Опрацьовано серій» was already
+per series and matches `/camera-traps/contributors` (`COUNT(DISTINCT observation_id)`).
+Species-name lookup moved from `= ANY(:ids)` to an expanding `IN` so the query also
+runs on SQLite; test `tests/test_profile_ct_stats.py` runs the real SQL.
+
+**Deploy.** No DB change: shared-ct → pointer in biomon and myproject, `git pull` + HUP.
+
 ## 2026-12-15: Weekly email reminder for PAM verifiers
 
 **Why.** User request: the same weekly letter camera-trap verifiers get, but for
