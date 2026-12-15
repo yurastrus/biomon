@@ -245,12 +245,26 @@ def _pam(engine):
         c.close()
 
 
-def test_page_admin_only(auth_client):
+def test_page_restricted_when_role_set(auth_client, monkeypatch):
+    from app.pam import soundscape_routes
+    monkeypatch.setattr(soundscape_routes, 'SOUNDSCAPE_MIN_ROLE', 'admin')
     c = auth_client(role='pam_verifier')
-    r = c.get('/uk/pam/soundscape')
-    assert r.status_code in (302, 403)
-    r = c.get('/uk/api/pam/soundscape/summary')
-    assert r.status_code == 403
+    assert c.get('/uk/pam/soundscape').status_code in (302, 403)
+    assert c.get('/uk/api/pam/soundscape/summary').status_code == 403
+
+
+@pytest.mark.integration
+def test_anonymous_sees_public_locations_only(app, db_session, engine):
+    c = app.test_client()
+    with _pam(engine):
+        assert c.get('/uk/pam/soundscape').status_code == 200
+        scope = c.get('/uk/api/pam/soundscape/scope').get_json()
+        assert [l['id'] for l in scope['locations']] == [1]          # location 2 is not public
+        loc = scope['locations'][0]
+        assert (loc['lat'], loc['lon']) == (49.901, 23.601)          # shifted point
+        s = c.get('/uk/api/pam/soundscape/summary?loc=1,2&start_date=2026-06-01&end_date=2026-06-02').get_json()
+        assert set(s['locations']) == {'1'}                          # 2 dropped from the request
+        assert c.get('/uk/api/pam/soundscape/strip?loc=1,2&strip_loc=2').status_code == 404
 
 
 def test_page_not_ready_without_tables(auth_client, mock_pam_conn):
