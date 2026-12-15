@@ -8235,3 +8235,5 @@ On the owner's request, test user test_license (id 111) was deleted on prod: 8 a
   (`aria-labelledby`), shared-sdm f724f13, biomon fb1a137, deployed with HUP. Test
   `test_atlas_species_select_is_not_inside_a_label`. Other select2 fields wrapped in labels may
   behave the same in Chrome.
+
+Follow-up (same day): a mail client showed "дляідентифікації". Header() split the Cyrillic subject mid-budget and left the space at the end of an encoded word, which the client trimmed. Both reminders now build the RFC 2047 subject themselves (`_encode_subject`, chunks split at words, the space leads each chunk). Deployed on biomon and myproject, test letters resent; tests adjusted to decode the subject but not run (user asked).
