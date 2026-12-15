@@ -124,3 +124,13 @@ def test_admin_rows_cover_every_institution(app, db_session, ct_session, world,
     assert bd['institutions'] == [('Заповідник А', 5), ('Чужа', 4), ('Парк Б', 2)]
     assert bd['other'] == 2
     assert '  Локації без установи: 2' in lines
+
+
+def test_subject_says_photo(app, make_user):
+    """The subject must say these are photo series (PAM sends a similar letter)."""
+    from app.camera_traps import notifications
+    user = make_user(username='subj', roles=('ct_verifier',))
+    user.email = 'subj@example.org'
+    with app.app_context(), patch.object(notifications.mail, 'send') as send:
+        _send_reminder_email(user, 29195)
+    assert send.call_args.args[0].subject == 'У вас 29195 серій фото для ідентифікації, biomon'
