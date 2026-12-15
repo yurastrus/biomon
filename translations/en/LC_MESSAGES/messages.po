@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 11:32+0200\n"
+"POT-Creation-Date: 2026-12-15 11:48+0200\n"
 "PO-Revision-Date: 2025-08-05 22:27+0300\n"
 "Last-Translator: FULL NAME EMAIL@ADDRESS\n"
 "Language: en\n"
@@ -686,9 +686,9 @@ msgid ""
 "коти теж. Без порожніх кадрів, людей, техніки, худоби, «Інший вид» і "
 "«Неможливо визначити»."
 msgstr ""
-"Series in which you named an animal: a species or a group (e.g. \"Bird\"), "
-"dogs and cats included. Empty frames, people, vehicles, livestock, "
-"\"Other species\" and \"Not identifiable\" are left out."
+"Series in which you named an animal: a species or a group (e.g. "
+"\"Bird\"), dogs and cats included. Empty frames, people, vehicles, "
+"livestock, \"Other species\" and \"Not identifiable\" are left out."
 
 #: app/templates/profile.html:239
 msgid "з них тварин"
@@ -715,8 +715,8 @@ msgid "Верифікацій"
 msgstr "Verifications"
 
 #: app/templates/profile.html:267
-msgid "Підтверджень"
-msgstr "Positive"
+msgid "з них підтверджень"
+msgstr "of them confirmed"
 
 #: app/templates/profile.html:275
 msgid "Топ види (за підтвердженими сегментами)"

@@ -57,6 +57,7 @@ count ("they roam on their own", owner), so this list is deliberately not
 `routes.DOMESTIC_SPECIES_IDS`. Groups ("Птах", "Оленячі", insects) count. Series, not
 (series, species) pairs, so "of them" can never exceed the total.
 Owner on prod: 26 294 series, 6 702 with animals.
+The PAM block got the same treatment: «Підтверджень» became the sub-line «з них підтверджень» (same query).
 Labels tried and rejected by the owner: «Корисних визначень» (every answer is useful),
 «з них диких тварин» (then dogs and cats would drop out). «Унікальних видів» unchanged
 (still includes domestic species). Only biomon shows this page; myproject unaffected.
