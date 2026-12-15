@@ -3,6 +3,40 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-15: Weekly email reminder for PAM verifiers
+
+**Why.** User request: the same weekly letter camera-trap verifiers get, but for
+people with PAM verification rights, telling them how many segments wait for them.
+
+**What.**
+- `app/pam/notifications.py` (shared-pam a252356): recipients = holders of the
+  `pam_verifier` role with an email, `has_role` true (agreements), not opted out.
+  Count = pending segments without the person's vote, location access as on the
+  verification page, species filtered by `required_role`. Letter from 10 segments,
+  split by institution / public locations, opt-out instructions in the footer.
+- `routes.segment_access_sql_for(user)`: the access rule of `_segment_access_sql` for
+  an explicit user (cron has no `current_user`); the old function now wraps it.
+- biomon: `User.notify_pam_pending` (migration c8e4f1a6b2d3, server default true),
+  profile checkbox via `NOTIFICATION_PREFS`, `flask send-pam-reminders [--dry-run]
+  [--only USERNAME]`; `send-id-reminders --dry-run` (shared-ct 5657b34).
+- Tests: `tests/test_pam_notifications.py` (SQL on pgserver); full suite 3565 passed.
+
+**Decisions.**
+- Recipients are explicit role holders, as in CT (not managers/admins via hierarchy).
+- `required_role` filter added although the page's "remaining" card lacks it: a letter
+  about bat segments a volunteer can never open would be wrong. The letter can
+  therefore show fewer segments than the card.
+- Cron on Tuesday 09:00 UTC (CT stays Monday) to stay within the daily mail limit.
+
+**Deploy (done 2026-12-15).** pull + submodules, `flask db upgrade`, HUP, smoke 200
+(`logs/deploy_pam_reminders_biomon_20261215_0837.log` on the server). Dry run: 37 letters,
+23-26k segments each, ~70 s. Test letter to yurastrus sent. Crontab of yura backed up
+to `/home/yura/logs/crontab_backup_*.txt`, new line logs to `/home/yura/logs/pam_reminders.log`.
+First scheduled run: Tuesday 2026-12-15 09:00 UTC (same day as the deploy).
+
+**Left.** myproject still points to the previous shared-ct commit (the change is only an
+optional `dry_run` argument it does not use); bump with the next CT change.
+
 ## 2026-12-14: Camtrap DP export next to Darwin Core
 
 **Why.** User request: besides the GBIF Darwin Core CSV, export camera-trap data as
