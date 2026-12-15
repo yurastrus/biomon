@@ -115,6 +115,10 @@ class Config:
     }
 
     PAM_MAX_UPLOAD_SIZE = 1000 * 1024 * 1024  # 500 MB for ZIP archives
+    # Deployment photos of service visits (CT and PAM), one folder per module
+    # under this root: <root>/camera_traps, <root>/pam. Unset: each module puts
+    # the root next to its own data folder (<volume>/deployment_photos).
+    DEPLOYMENT_PHOTOS_PATH = os.environ.get('DEPLOYMENT_PHOTOS_PATH')
     PAM_ALLOWED_AUDIO_EXTENSIONS = {'.wav'}
 
     MAIL_SERVER = os.environ.get('MAIL_SERVER')

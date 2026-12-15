@@ -582,11 +582,13 @@ class TestCtServiceHistoryAccess(CtManageLocationsBase):
         self.assertEqual(resp.status_code, 403)
 
     def test_admin_bypasses_institution_check(self):
-        """Admin skips the institution check — execute() is not called."""
+        """Admin skips the institution check: no location_institutions query
+        (the only execute() left is the deployment-photos table probe)."""
         session = _make_history_session()
         resp = self._get(self._url(), user_id=self.admin.id, session=session)
         self.assertEqual(resp.status_code, 200)
-        session.execute.assert_not_called()
+        sqls = [str(c.args[0]) for c in session.execute.call_args_list if c.args]
+        self.assertFalse([q for q in sqls if 'location_institutions' in q], sqls)
 
     def test_empty_history_returns_empty_list(self):
         session = _make_history_session(visits=[], has_access=True)

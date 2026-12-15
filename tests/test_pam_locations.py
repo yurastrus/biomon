@@ -602,6 +602,7 @@ class TestPamCreateServiceVisit(PamLocationTestBase):
     def test_admin_can_create_without_institution_check(self):
         """Admin skips the access check — straight to INSERT."""
         insert_mock = MagicMock()
+        insert_mock.fetchone.return_value = (42,)   # RETURNING id
         mock_conn = MagicMock()
         mock_conn.execute.return_value = insert_mock
         mock_conn.commit = MagicMock()
@@ -611,6 +612,8 @@ class TestPamCreateServiceVisit(PamLocationTestBase):
             resp = self.client.post(self.URL, json=self._valid_payload())
 
         self.assertEqual(resp.status_code, 201)
+        # The page uploads deployment photos to the new visit by this id.
+        self.assertEqual(resp.get_json()['visit_id'], 42)
         # INSERT only — a single execute call (no access check)
         self.assertEqual(mock_conn.execute.call_count, 1)
 

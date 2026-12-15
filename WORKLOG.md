@@ -3,6 +3,44 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-15: Deployment photos on service visits (CT and PAM)
+
+**Why.** One person installs a recorder or camera, another services it and cannot
+find it. Any service visit (any purpose) can now carry a few photos of the spot.
+
+**What.**
+- `deployment_photos.py` in shared-ct and shared-pam (independent copies): table
+  `service_visit_photos` (FK to `service_visits` ON DELETE CASCADE), files under
+  `<DEPLOYMENT_PHOTOS_PATH>/{camera_traps,pam}/<location>/<visit>/`, i.e. on prod
+  `/mnt/HC_Volume_104588395/deployment_photos/`, next to `camera_trap_data` and
+  `pam_data_import`. Without the config key the root is derived from each module's
+  own data path, so myproject needs no `.env` change.
+- Upload re-encodes: EXIF orientation applied, at most 2048 px, JPEG without EXIF
+  (phone GPS would undo the coordinate blur); 320 px thumbnail. Browser shrinks first.
+  Limit 10 photos per visit, 25 MB per file.
+- manage-locations (both modules): file picker in the visit form (new and edit),
+  existing photos with a delete cross, thumbnails in the history. Create routes return
+  `visit_id`; the page uploads files one by one after saving.
+- Service plans (`/pam/service-plan`, `/camera-traps/service-plan`, `/sdm/service-plan`):
+  a row of 34 px thumbnails (newest 8 of the location); a click opens a viewer
+  (arrows, swipe, Esc).
+- Rights: add/delete like editing the visit (author or admin); view for managers of
+  the location and admins only (PAM verifiers see the history but not the photos).
+- Graceful: without the table everything renders as before and uploads answer 503;
+  the table is noticed within a minute without a reload.
+
+**Decisions.** Server-side files, not DB blobs (backups of the DBs stay small).
+Photos are served by id through an access check, never by path. Raw SQL with a
+table probe instead of an ORM model, so code can ship before the DDL.
+
+**Checks.** `tests/test_deployment_photos.py` (22, incl. real PostgreSQL via pgserver
+with each module's own DDL and both upload routes), existing PAM/CT location tests
+adjusted. Harness `scripts/deployment_photos_ui_harness.py` (port 5088), screenshots
+in `logs/deployment_photos_ui_20261215/`.
+
+**Deploy.** `scripts.init_deployment_photos --apply` (both DBs + folders), shared-ct,
+shared-pam, shared-sdm, then pointers in biomon and myproject, `kill -HUP`.
+
 ## 2026-12-15: Planned points by typed coordinates on both gap-analysis pages
 
 **Why.** A user asked to place planned points (CT `/camera-traps/analysis/gap-analysis`,
