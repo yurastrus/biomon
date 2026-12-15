@@ -8095,4 +8095,4 @@ On the owner's request, test user test_license (id 111) was deleted on prod: 8 a
   is wrapped so the list always opens below; the page scrolls instead. The patch must run before
   `.select2(...)`: select2 copies adapter methods when an instance starts.
 - Test `test_atlas_species_list_always_opens_below` in `tests/test_sdm_auth.py`.
-- Not deployed yet (shared-sdm pull + submodule pointer on the server, static file only).
+- Deployed 2026-12-15 on biomon (git pull + submodule update, static file only, no HUP needed); checked on prod: list opens below, patch active. Log: `logs/deploy_atlas_select2_below_biomon_*.log`. myproject has no atlas.
