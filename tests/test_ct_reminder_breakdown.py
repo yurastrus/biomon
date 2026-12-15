@@ -106,7 +106,7 @@ def test_email_body_contains_breakdown(app, ct_session, world):
             _send_reminder_email(world, bd['total'], bd)
 
     msg = mail.send.call_args.args[0]
-    assert msg.subject.startswith('У вас 7 серій')
+    assert _subj(msg.subject).startswith('У вас 7 серій')
     assert 'Заповідник А: 4' in msg.body
     assert 'Публічні локації: 2' in msg.body
     assert 'Всього: 7' in msg.body
@@ -133,4 +133,10 @@ def test_subject_says_photo(app, make_user):
     user.email = 'subj@example.org'
     with app.app_context(), patch.object(notifications.mail, 'send') as send:
         _send_reminder_email(user, 29195)
-    assert send.call_args.args[0].subject == 'У вас 29195 серій фото для ідентифікації, biomon'
+    assert _subj(send.call_args.args[0].subject) == 'У вас 29195 серій фото для ідентифікації, biomon'
+
+
+def _subj(raw):
+    """Decode the RFC 2047 subject the reminder now builds itself."""
+    from email.header import decode_header, make_header
+    return str(make_header(decode_header(raw)))

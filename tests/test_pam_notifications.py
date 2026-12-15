@@ -220,7 +220,7 @@ def test_letter_text(app, make_user):
     with app.app_context(), patch.object(pn.mail, 'send') as send:
         pn._send_reminder_email(user, 22, breakdown)
     msg = send.call_args.args[0]
-    assert msg.subject.startswith('У вас 22 сегменти')
+    assert _subj(msg.subject).startswith('У вас 22 сегменти')
     assert msg.recipients == ['letter@example.org']
     assert '/uk/pam/verification/verify' in msg.body
     assert 'Заповідник А: 20' in msg.body and 'Публічні локації: 1' in msg.body
@@ -237,3 +237,9 @@ def test_pluralize(n, word):
 def test_pam_pref_registered():
     from app.utils.notification_prefs import NOTIFICATION_PREFS
     assert 'pam_pending' in {p.key for p in NOTIFICATION_PREFS}
+
+
+def _subj(raw):
+    """Decode the RFC 2047 subject the reminder now builds itself."""
+    from email.header import decode_header, make_header
+    return str(make_header(decode_header(raw)))
