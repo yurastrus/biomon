@@ -26,10 +26,12 @@ DMS not supported (not asked).
 (form ids on both pages, exported parser). Parser run in the browser on 18 cases (dot,
 comma, pasted pairs, `°`, out of range, garbage, DMS): all as intended; form submit,
 pasted pair and error message checked by hand on a scratch page. `pytest -k gap`: 184 passed.
-EN translations added in the CT and PAM domains. Not deployed.
+EN translations added in the CT and PAM domains.
 
-**Deploy.** No DB change: `shared-ct` → pointer in biomon and myproject, `shared-pam` →
-pointer in biomon; `git pull` + HUP.
+**Deploy (done 2026-12-15).** No DB change: biomon `git pull` + submodules + HUP; myproject
+shared-ct pointer 4d5efcf (its pytest 234 passed) + HUP. Smoke as admin via test_client:
+CT and PAM gap pages 200 with the form and `?v=2` on biomon, CT gap page and the /identify
+API 200 on myproject. Logs: `logs/deploy_gap_coord_input_{biomon,myproject}_*.log`.
 
 ## 2026-12-15: Profile CT stats count identifications per series
 

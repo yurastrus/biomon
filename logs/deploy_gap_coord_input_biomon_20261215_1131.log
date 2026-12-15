@@ -1,0 +1,9 @@
+channel_setup_fwd_listener_tcpip: cannot listen to port: 5433
+Submodule path 'app/camera_traps': checked out 'b559e56be415a13d7dd3568a882a4155bc6689df'
+Submodule path 'app/pam': checked out 'fe876526c8f6e1e9b03b74ee90da881a984f9444'
+1eeb282 Gap analysis: planned points by typed coordinates (shared-ct, shared-pam)
+b559e56 Gap analysis: add planned points by typed coordinates
+fe87652 Gap analysis: add planned points by typed coordinates
+app/camera_traps/static/js/gap_map_tools.js:3
+app/pam/static/js/gap_map_tools.js:3
+200 200 3
