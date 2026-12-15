@@ -460,3 +460,11 @@ def test_atlas_species_list_always_opens_below(client):
     assert "select2-dropdown--below" in script
     # The adapter is copied when select2 starts, so the patch must come first.
     assert patch_at < script.index("enhanced.select2(")
+
+
+def test_atlas_species_select_is_not_inside_a_label(client):
+    """A label around select2 makes Chrome open the hidden native list over it."""
+    body = client.get("/uk/sdm/atlas").get_data(as_text=True)
+    assert '<div class="atlas-species-field">' in body
+    assert 'for="atlas-species"' not in body
+    assert 'aria-labelledby="atlas-species-label"' in body
