@@ -8096,3 +8096,9 @@ On the owner's request, test user test_license (id 111) was deleted on prod: 8 a
   `.select2(...)`: select2 copies adapter methods when an instance starts.
 - Test `test_atlas_species_list_always_opens_below` in `tests/test_sdm_auth.py`.
 - Deployed 2026-12-15 on biomon (git pull + submodule update, static file only, no HUP needed); checked on prod: list opens below, patch active. Log: `logs/deploy_atlas_select2_below_biomon_*.log`. myproject has no atlas.
+- Follow-up the same day: the owner still saw a wrong list on the first click in Chrome. It was the
+  hidden native `<select>` list: select2 sat inside `<label for="atlas-species">`, and Chrome opens
+  the labelled native select on a label click. The field is now a `div` with a span label
+  (`aria-labelledby`), shared-sdm f724f13, biomon fb1a137, deployed with HUP. Test
+  `test_atlas_species_select_is_not_inside_a_label`. Other select2 fields wrapped in labels may
+  behave the same in Chrome.
