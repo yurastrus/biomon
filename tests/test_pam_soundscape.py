@@ -300,3 +300,14 @@ def test_routes_end_to_end(auth_client, engine):
         s2 = c.get('/uk/api/pam/soundscape/summary?' + q.replace('f_lo=0', 'f_lo=2000')
                    .replace('f_hi=24000', 'f_hi=3000')).get_json()
         assert len(s2['diel'][0]) == 11
+
+
+@pytest.mark.integration
+def test_default_upper_frequency_is_12_khz(auth_client, engine):
+    c = auth_client(role='admin')
+    with _pam(engine):
+        page = c.get('/uk/pam/soundscape').get_data(as_text=True)
+        assert 'defaultFHi: 12000' in page
+        s = c.get('/uk/api/pam/soundscape/summary?start_date=2026-06-01&end_date=2026-06-02&loc=1,2').get_json()
+        assert s['f_top'] == 24000                       # the 48 kHz recorder still reaches 24 kHz
+        assert len(s['diel'][0]) == 128                  # default view stops at 12 kHz
