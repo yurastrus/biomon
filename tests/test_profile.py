@@ -9,7 +9,7 @@ import pytest
 
 from app.extensions import bcrypt
 
-CT_STATS = {'series': 5, 'identifications': 12, 'species_count': 3,
+CT_STATS = {'series': 5, 'identifications': 12, 'animal_series': 4, 'species_count': 3,
             'top_species': [{'name': 'Лисиця', 'count': 4}]}
 PAM_STATS = {'verifications': 7, 'positive': 5, 'positive_rate': 71.4, 'species_count': 2,
              'top_species': [{'name': 'Зозуля', 'count': 3}, {'name': 'Вивільга', 'count': 2}]}

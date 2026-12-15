@@ -40,6 +40,8 @@
     .profile-page .stat-line .stat-label { color: #555; }
     .profile-page .stat-line .stat-num { font-size: 24px; font-weight: 600; color: #0779e4; line-height: 1; }
     .profile-page .stat-line .stat-num .stat-suffix { font-size: 14px; font-weight: 500; color: #888; }
+    .profile-page .stat-line .stat-sublabel { padding-left: 1.2em; }
+    .profile-page .stat-line .stat-subnum { font-size: 18px; }
 
     .profile-page .top-species-title {
         font-size: 14px; font-weight: 600; color: #555; text-transform: uppercase;
@@ -234,8 +236,8 @@
                 <span class="stat-num">{{ ct_stats.series }}</span>
             </div>
             <div class="stat-line">
-                <span class="stat-label">{{ _('Усього визначень') }}</span>
-                <span class="stat-num">{{ ct_stats.identifications }}</span>
+                <span class="stat-label stat-sublabel" title="{{ _('Серії, де названо тварину: вид або групу (наприклад, «Птах»), собаки й коти теж. Без порожніх кадрів, людей, техніки, худоби, «Інший вид» і «Неможливо визначити».') }}">{{ _('з них тварин') }}</span>
+                <span class="stat-num stat-subnum">{{ ct_stats.animal_series }}</span>
             </div>
             <div class="stat-line">
                 <span class="stat-label">{{ _('Унікальних видів') }}</span>

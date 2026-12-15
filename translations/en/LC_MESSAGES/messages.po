@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 10:23+0200\n"
+"POT-Creation-Date: 2026-12-15 11:32+0200\n"
 "PO-Revision-Date: 2025-08-05 22:27+0300\n"
 "Last-Translator: FULL NAME EMAIL@ADDRESS\n"
 "Language: en\n"
@@ -467,7 +467,7 @@ msgid "АДМІН"
 msgstr "ADMIN"
 
 #: app/templates/base.html:96 app/templates/profile.html:2
-#: app/templates/profile.html:78
+#: app/templates/profile.html:80
 msgid "Мій профіль"
 msgstr "My profile"
 
@@ -486,12 +486,12 @@ msgstr ""
 "Some of your rights are on hold until you sign the agreement on using "
 "institutions' data."
 
-#: app/templates/base.html:138 app/templates/profile.html:209
+#: app/templates/base.html:138 app/templates/profile.html:211
 #, python-format
 msgid "Підпишіть до %(date)s, інакше ці права буде знято."
 msgstr "Sign by %(date)s, otherwise these rights will be withdrawn."
 
-#: app/templates/base.html:139 app/templates/profile.html:210
+#: app/templates/base.html:139 app/templates/profile.html:212
 msgid "Переглянути й підписати"
 msgstr "Review and sign"
 
@@ -573,28 +573,28 @@ msgstr "— and help identify animals in photos and sound recordings."
 msgid "Не надійшов лист із підтвердженням?"
 msgstr "Confirmation email did not arrive?"
 
-#: app/templates/profile.html:85
+#: app/templates/profile.html:87
 msgid "Обліковий запис"
 msgstr "Account"
 
-#: app/templates/profile.html:86
+#: app/templates/profile.html:88
 msgid "Поточний логін"
 msgstr "Current username"
 
-#: app/templates/profile.html:101
+#: app/templates/profile.html:103
 msgid "Зміна пароля"
 msgstr "Change password"
 
-#: app/templates/profile.html:126
+#: app/templates/profile.html:128
 #, python-format
 msgid "Мінімум %(n)d символів; потрібні і літери, і цифри."
 msgstr "At least %(n)d characters; both letters and digits required."
 
-#: app/templates/admin/admin_user_form.html:102 app/templates/profile.html:136
+#: app/templates/admin/admin_user_form.html:102 app/templates/profile.html:138
 msgid "Сповіщення"
 msgstr "Notifications"
 
-#: app/templates/profile.html:138
+#: app/templates/profile.html:140
 msgid ""
 "Листи надходять на вашу email-адресу. Зніміть галочку, щоб більше їх не "
 "отримувати — на доступ до системи це не впливає."
@@ -602,7 +602,7 @@ msgstr ""
 "Emails go to your address. Clear a checkbox to stop receiving them — this"
 " does not affect your access to the system."
 
-#: app/templates/profile.html:155
+#: app/templates/profile.html:157
 msgid ""
 "У вашому профілі не вказано email, тож листи й так не надходять. Адресу "
 "додає адміністратор."
@@ -610,38 +610,38 @@ msgstr ""
 "No email address is set on your account, so nothing is sent anyway. An "
 "administrator can add one."
 
-#: app/templates/profile.html:166
+#: app/templates/profile.html:168
 msgid "Права верифікації"
 msgstr "Verification rights"
 
 #: app/templates/admin/admin_verification_requests.html:3
-#: app/templates/profile.html:167
+#: app/templates/profile.html:169
 msgid "Фото з фотопасток"
 msgstr "Camera-trap photos"
 
 #: app/templates/admin/admin_verification_requests.html:3
-#: app/templates/profile.html:167
+#: app/templates/profile.html:169
 msgid "Звукозаписи"
 msgstr "Sound recordings"
 
-#: app/templates/profile.html:168
+#: app/templates/profile.html:170
 msgid "Очікує розгляду"
 msgstr "Awaiting review"
 
-#: app/templates/profile.html:168
+#: app/templates/profile.html:170
 msgid "Надано"
 msgstr "Granted"
 
 #: app/templates/admin/admin_verification_requests.html:4
-#: app/templates/profile.html:168
+#: app/templates/profile.html:170
 msgid "Відхилено"
 msgstr "Declined"
 
-#: app/templates/profile.html:186
+#: app/templates/profile.html:188
 msgid "Ваш опис досвіду:"
 msgstr "What you wrote about your experience:"
 
-#: app/templates/profile.html:194
+#: app/templates/profile.html:196
 msgid ""
 "Надані права діють на публічні локації. Доступ до інших територій надають"
 " їхні установи."
@@ -649,66 +649,76 @@ msgstr ""
 "Granted rights cover public locations. Access to other territories is "
 "granted by the institutions that own them."
 
-#: app/templates/admin/admin_users_list.html:75 app/templates/profile.html:204
+#: app/templates/admin/admin_users_list.html:75 app/templates/profile.html:206
 msgid "Угоди"
 msgstr "Agreements"
 
-#: app/templates/profile.html:207
+#: app/templates/profile.html:209
 msgid "Частина ваших прав чекає на підпис угоди."
 msgstr "Some of your rights are on hold until you sign an agreement."
 
 #: app/templates/agreements/signed.html:6 app/templates/agreements/terms.html:8
-#: app/templates/profile.html:213
+#: app/templates/profile.html:215
 msgid "Умови користування та Політика конфіденційності"
 msgstr "Terms of Use and Privacy Policy"
 
 #: app/templates/agreements/sign.html:6 app/templates/agreements/signed.html:6
-#: app/templates/profile.html:213
+#: app/templates/profile.html:215
 msgid "Угода волонтера-верифікатора"
 msgstr "Volunteer Verifier Agreement"
 
 #: app/templates/agreements/sign.html:6 app/templates/agreements/signed.html:6
-#: app/templates/profile.html:213
+#: app/templates/profile.html:215
 msgid "Угода користувача даних"
 msgstr "Data User Agreement"
 
-#: app/templates/profile.html:230
+#: app/templates/profile.html:232
 msgid "Моя статистика — Фотопастки"
 msgstr "My statistics — Camera traps"
 
-#: app/templates/profile.html:233
+#: app/templates/profile.html:235
 msgid "Опрацьовано серій"
 msgstr "Series processed"
 
-#: app/templates/profile.html:237
-msgid "Усього визначень"
-msgstr "Total identifications"
+#: app/templates/profile.html:239
+msgid ""
+"Серії, де названо тварину: вид або групу (наприклад, «Птах»), собаки й "
+"коти теж. Без порожніх кадрів, людей, техніки, худоби, «Інший вид» і "
+"«Неможливо визначити»."
+msgstr ""
+"Series in which you named an animal: a species or a group (e.g. \"Bird\"), "
+"dogs and cats included. Empty frames, people, vehicles, livestock, "
+"\"Other species\" and \"Not identifiable\" are left out."
 
-#: app/templates/profile.html:241 app/templates/profile.html:269
+#: app/templates/profile.html:239
+msgid "з них тварин"
+msgstr "of them animals"
+
+#: app/templates/profile.html:243 app/templates/profile.html:271
 msgid "Унікальних видів"
 msgstr "Unique species"
 
-#: app/templates/profile.html:245
+#: app/templates/profile.html:247
 msgid "Топ види (за серіями)"
 msgstr "Top species (by series)"
 
-#: app/templates/profile.html:253 app/templates/profile.html:281
+#: app/templates/profile.html:255 app/templates/profile.html:283
 msgid "Статистика тимчасово недоступна."
 msgstr "Statistics temporarily unavailable."
 
-#: app/templates/profile.html:258
+#: app/templates/profile.html:260
 msgid "Моя статистика — ПАМ"
 msgstr "My statistics — PAM"
 
-#: app/templates/profile.html:261
+#: app/templates/profile.html:263
 msgid "Верифікацій"
 msgstr "Verifications"
 
-#: app/templates/profile.html:265
+#: app/templates/profile.html:267
 msgid "Підтверджень"
 msgstr "Positive"
 
-#: app/templates/profile.html:273
+#: app/templates/profile.html:275
 msgid "Топ види (за підтвердженими сегментами)"
 msgstr "Top species (by confirmed segments)"
 
@@ -2854,4 +2864,7 @@ msgstr ""
 
 #~ msgid "SDM"
 #~ msgstr "SDM"
+
+#~ msgid "Усього визначень"
+#~ msgstr "Total identifications"
 

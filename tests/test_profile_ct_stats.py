@@ -45,16 +45,36 @@ def test_identifications_counted_per_series(app, ct_session, make_ct_species,
     _identify(ct_session, [make_ct_photo(observation=empty) for _ in range(5)],
               user_id=7, species_id=-1)
 
+    # A person, then a bird group with a person: only the second is an animal series.
+    people = make_ct_observation()
+    _identify(ct_session, [make_ct_photo(observation=people)], user_id=7, species_id=-5)
+    group = make_ct_observation()
+    group_photos = [make_ct_photo(observation=group) for _ in range(2)]
+    _identify(ct_session, group_photos, user_id=7, species_id=-18)
+    _identify(ct_session, group_photos, user_id=7, species_id=-5)
+
+    # "Неможливо визначити" and "Інший вид" are not animal answers.
+    for sid in (-6, -2):
+        obs = make_ct_observation()
+        _identify(ct_session, [make_ct_photo(observation=obs)], user_id=7, species_id=sid)
+
+    # A dog roams on its own and counts; a cow is livestock and does not.
+    for sid in (8, -10):
+        obs = make_ct_observation()
+        _identify(ct_session, [make_ct_photo(observation=obs)], user_id=7, species_id=sid)
+
     # Someone else's votes do not leak in.
     _identify(ct_session, long_photos, user_id=8, species_id=deer.id)
 
     s = _stats(app, ct_session, 7)
-    assert s['series'] == 3
-    assert s['identifications'] == 4
-    assert s['species_count'] == 2
+    assert s['series'] == 9
+    assert s['identifications'] == 11
+    assert s['animal_series'] == 4      # fox, fox+deer, bird group, dog
+    assert s['species_count'] == 3      # fox, deer, dog (domestic still a species)
     assert s['top_species'][0] == {'name': 'Лисиця', 'count': 2}
 
 
 def test_no_identifications(app, ct_session):
     s = _stats(app, ct_session, 99)
-    assert s == {'series': 0, 'identifications': 0, 'species_count': 0, 'top_species': []}
+    assert s == {'series': 0, 'identifications': 0, 'animal_series': 0,
+                 'species_count': 0, 'top_species': []}

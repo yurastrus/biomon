@@ -47,6 +47,20 @@ runs on SQLite; test `tests/test_profile_ct_stats.py` runs the real SQL.
 
 **Deploy.** No DB change: shared-ct → pointer in biomon and myproject, `git pull` + HUP.
 
+**Follow-up (same day): «з них тварин» replaces «Усього визначень».** Per-series
+identifications differed from series only by multi-species series (7 of 26 294 for
+the owner), so the line said nothing. The owner asked for series processed and, under
+it, how many had an animal. `animal_series` = series where the user named at least one
+answer outside `PROFILE_NOT_ANIMAL_IDS`: empty, other species, car, motorbike, person,
+not identifiable, quad bike, and livestock (horse, cow, sheep, goat). Dogs and cats
+count ("they roam on their own", owner), so this list is deliberately not
+`routes.DOMESTIC_SPECIES_IDS`. Groups ("Птах", "Оленячі", insects) count. Series, not
+(series, species) pairs, so "of them" can never exceed the total.
+Owner on prod: 26 294 series, 6 702 with animals.
+Labels tried and rejected by the owner: «Корисних визначень» (every answer is useful),
+«з них диких тварин» (then dogs and cats would drop out). «Унікальних видів» unchanged
+(still includes domestic species). Only biomon shows this page; myproject unaffected.
+
 ## 2026-12-15: Weekly email reminder for PAM verifiers
 
 **Why.** User request: the same weekly letter camera-trap verifiers get, but for

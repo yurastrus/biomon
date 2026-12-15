@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 10:23+0200\n"
+"POT-Creation-Date: 2026-12-15 11:32+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -443,7 +443,7 @@ msgid "АДМІН"
 msgstr ""
 
 #: app/templates/base.html:96 app/templates/profile.html:2
-#: app/templates/profile.html:78
+#: app/templates/profile.html:80
 msgid "Мій профіль"
 msgstr ""
 
@@ -460,12 +460,12 @@ msgstr ""
 msgid "Частина ваших прав чекає на підпис угоди про користування даними установ."
 msgstr ""
 
-#: app/templates/base.html:138 app/templates/profile.html:209
+#: app/templates/base.html:138 app/templates/profile.html:211
 #, python-format
 msgid "Підпишіть до %(date)s, інакше ці права буде знято."
 msgstr ""
 
-#: app/templates/base.html:139 app/templates/profile.html:210
+#: app/templates/base.html:139 app/templates/profile.html:212
 msgid "Переглянути й підписати"
 msgstr ""
 
@@ -538,136 +538,143 @@ msgstr ""
 msgid "Не надійшов лист із підтвердженням?"
 msgstr ""
 
-#: app/templates/profile.html:85
+#: app/templates/profile.html:87
 msgid "Обліковий запис"
 msgstr ""
 
-#: app/templates/profile.html:86
+#: app/templates/profile.html:88
 msgid "Поточний логін"
 msgstr ""
 
-#: app/templates/profile.html:101
+#: app/templates/profile.html:103
 msgid "Зміна пароля"
 msgstr ""
 
-#: app/templates/profile.html:126
+#: app/templates/profile.html:128
 #, python-format
 msgid "Мінімум %(n)d символів; потрібні і літери, і цифри."
 msgstr ""
 
-#: app/templates/admin/admin_user_form.html:102 app/templates/profile.html:136
+#: app/templates/admin/admin_user_form.html:102 app/templates/profile.html:138
 msgid "Сповіщення"
 msgstr ""
 
-#: app/templates/profile.html:138
+#: app/templates/profile.html:140
 msgid ""
 "Листи надходять на вашу email-адресу. Зніміть галочку, щоб більше їх не "
 "отримувати — на доступ до системи це не впливає."
 msgstr ""
 
-#: app/templates/profile.html:155
+#: app/templates/profile.html:157
 msgid ""
 "У вашому профілі не вказано email, тож листи й так не надходять. Адресу "
 "додає адміністратор."
 msgstr ""
 
-#: app/templates/profile.html:166
+#: app/templates/profile.html:168
 msgid "Права верифікації"
 msgstr ""
 
 #: app/templates/admin/admin_verification_requests.html:3
-#: app/templates/profile.html:167
+#: app/templates/profile.html:169
 msgid "Фото з фотопасток"
 msgstr ""
 
 #: app/templates/admin/admin_verification_requests.html:3
-#: app/templates/profile.html:167
+#: app/templates/profile.html:169
 msgid "Звукозаписи"
 msgstr ""
 
-#: app/templates/profile.html:168
+#: app/templates/profile.html:170
 msgid "Очікує розгляду"
 msgstr ""
 
-#: app/templates/profile.html:168
+#: app/templates/profile.html:170
 msgid "Надано"
 msgstr ""
 
 #: app/templates/admin/admin_verification_requests.html:4
-#: app/templates/profile.html:168
+#: app/templates/profile.html:170
 msgid "Відхилено"
 msgstr ""
 
-#: app/templates/profile.html:186
+#: app/templates/profile.html:188
 msgid "Ваш опис досвіду:"
 msgstr ""
 
-#: app/templates/profile.html:194
+#: app/templates/profile.html:196
 msgid ""
 "Надані права діють на публічні локації. Доступ до інших територій надають"
 " їхні установи."
 msgstr ""
 
-#: app/templates/admin/admin_users_list.html:75 app/templates/profile.html:204
+#: app/templates/admin/admin_users_list.html:75 app/templates/profile.html:206
 msgid "Угоди"
 msgstr ""
 
-#: app/templates/profile.html:207
+#: app/templates/profile.html:209
 msgid "Частина ваших прав чекає на підпис угоди."
 msgstr ""
 
 #: app/templates/agreements/signed.html:6 app/templates/agreements/terms.html:8
-#: app/templates/profile.html:213
+#: app/templates/profile.html:215
 msgid "Умови користування та Політика конфіденційності"
 msgstr ""
 
 #: app/templates/agreements/sign.html:6 app/templates/agreements/signed.html:6
-#: app/templates/profile.html:213
+#: app/templates/profile.html:215
 msgid "Угода волонтера-верифікатора"
 msgstr ""
 
 #: app/templates/agreements/sign.html:6 app/templates/agreements/signed.html:6
-#: app/templates/profile.html:213
+#: app/templates/profile.html:215
 msgid "Угода користувача даних"
 msgstr ""
 
-#: app/templates/profile.html:230
+#: app/templates/profile.html:232
 msgid "Моя статистика — Фотопастки"
 msgstr ""
 
-#: app/templates/profile.html:233
+#: app/templates/profile.html:235
 msgid "Опрацьовано серій"
 msgstr ""
 
-#: app/templates/profile.html:237
-msgid "Усього визначень"
+#: app/templates/profile.html:239
+msgid ""
+"Серії, де названо тварину: вид або групу (наприклад, «Птах»), собаки й "
+"коти теж. Без порожніх кадрів, людей, техніки, худоби, «Інший вид» і "
+"«Неможливо визначити»."
 msgstr ""
 
-#: app/templates/profile.html:241 app/templates/profile.html:269
+#: app/templates/profile.html:239
+msgid "з них тварин"
+msgstr ""
+
+#: app/templates/profile.html:243 app/templates/profile.html:271
 msgid "Унікальних видів"
 msgstr ""
 
-#: app/templates/profile.html:245
+#: app/templates/profile.html:247
 msgid "Топ види (за серіями)"
 msgstr ""
 
-#: app/templates/profile.html:253 app/templates/profile.html:281
+#: app/templates/profile.html:255 app/templates/profile.html:283
 msgid "Статистика тимчасово недоступна."
 msgstr ""
 
-#: app/templates/profile.html:258
+#: app/templates/profile.html:260
 msgid "Моя статистика — ПАМ"
 msgstr ""
 
-#: app/templates/profile.html:261
+#: app/templates/profile.html:263
 msgid "Верифікацій"
 msgstr ""
 
-#: app/templates/profile.html:265
+#: app/templates/profile.html:267
 msgid "Підтверджень"
 msgstr ""
 
-#: app/templates/profile.html:273
+#: app/templates/profile.html:275
 msgid "Топ види (за підтвердженими сегментами)"
 msgstr ""
 
