@@ -34,8 +34,10 @@ people with PAM verification rights, telling them how many segments wait for the
 to `/home/yura/logs/crontab_backup_*.txt`, new line logs to `/home/yura/logs/pam_reminders.log`.
 First scheduled run: Tuesday 2026-12-15 09:00 UTC (same day as the deploy).
 
-**Left.** myproject still points to the previous shared-ct commit (the change is only an
-optional `dry_run` argument it does not use); bump with the next CT change.
+**Follow-up (same day).** The user saw both letters side by side: the CT subject
+"серій для ідентифікації" did not say what it was about. Now "серій фото для
+ідентифікації, biomon" (shared-ct c695e29, test in test_ct_reminder_breakdown.py),
+deployed on biomon; myproject bumped to c695e29 (pytest 234 passed) and reloaded.
 
 ## 2026-12-14: Camtrap DP export next to Darwin Core
 
