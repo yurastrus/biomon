@@ -30,3 +30,15 @@ def test_role_without_email_users_returns_zero(app, db_session, make_role):
     with app.app_context():
         sent, skipped = send_identification_reminders()
     assert (sent, skipped) == (0, 0)
+
+
+def test_dry_run_sends_nothing(app, db_session, make_user):
+    u = make_user(username='ctdry', roles=('ct_verifier',))
+    u.email = 'ctdry@example.org'
+    db_session.commit()
+    breakdown = {'total': 50, 'institutions': [], 'other': 50, 'is_admin': False}
+    with patch.object(notifications, '_pending_breakdown', return_value=breakdown), \
+            patch.object(notifications, '_send_reminder_email') as send:
+        sent, skipped = send_identification_reminders(dry_run=True)
+    assert (sent, skipped) == (1, 0)
+    assert not send.called

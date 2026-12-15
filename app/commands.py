@@ -13,19 +13,45 @@ import click
 def register_commands(app):
 
     @app.cli.command('send-id-reminders')
-    def send_id_reminders():
+    @click.option('--dry-run', is_flag=True, help='Count and report, send nothing.')
+    def send_id_reminders(dry_run):
         """Send weekly email reminders about unidentified observation series.
 
         Usage:
-            flask send-id-reminders
+            flask send-id-reminders [--dry-run]
 
         Cron schedule (every Monday at 09:00):
             0 9 * * 1 cd /var/www/biomon && venv/bin/flask send-id-reminders >> /var/log/biomon_reminders.log 2>&1
         """
         from app.camera_traps.notifications import send_identification_reminders
         click.echo("Checking unidentified series and sending reminders...")
-        sent, skipped = send_identification_reminders()
-        click.echo(f"Done: {sent} emails sent, {skipped} users skipped (no series).")
+        sent, skipped = send_identification_reminders(dry_run=dry_run)
+        verb = 'would be sent' if dry_run else 'sent'
+        click.echo(f"Done: {sent} emails {verb}, {skipped} users skipped (no series).")
+
+    @app.cli.command('send-pam-reminders')
+    @click.option('--dry-run', is_flag=True, help='Count and report, send nothing.')
+    @click.option('--only', 'only', multiple=True, metavar='USERNAME',
+                  help='Send only to this user (repeatable); role and threshold '
+                       'are not checked. For a test letter.')
+    def send_pam_reminders(dry_run, only):
+        """Send weekly email reminders about PAM segments waiting for verification.
+
+        Usage:
+            flask send-pam-reminders [--dry-run] [--only USERNAME]
+
+        Cron schedule (every Tuesday at 09:00; Monday is the camera-trap
+        reminder, split to stay within the daily mail limit):
+            0 9 * * 2 cd /var/www/biomon && venv/bin/flask send-pam-reminders >> /home/yura/logs/pam_reminders.log 2>&1
+        """
+        from datetime import datetime
+        from app.pam.notifications import send_pam_verification_reminders
+        click.echo(f"{datetime.utcnow():%Y-%m-%d %H:%M} UTC: PAM reminders"
+                   f"{' (dry run)' if dry_run else ''}")
+        sent, skipped = send_pam_verification_reminders(
+            dry_run=dry_run, only=list(only) or None, echo=click.echo)
+        verb = 'would be sent' if dry_run else 'sent'
+        click.echo(f"Done: {sent} emails {verb}, {skipped} users skipped.")
 
     @app.cli.command('agreement-windows')
     @click.option('--dry-run', is_flag=True, help='Report, change nothing.')

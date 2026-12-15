@@ -15,8 +15,9 @@ Adding a notification type
 3. In the sender, skip users for which ``is_enabled(user, '<key>')`` is False,
    and put the opt-out instructions in the message body.
 
-The PAM entry is intentionally absent: there is no PAM digest yet, and a
-checkbox that switches off something nobody sends is worse than no checkbox.
+The PAM entry was added together with its digest (app/pam/notifications.py,
+2026-12-15): a checkbox that switches off something nobody sends is worse than
+no checkbox.
 """
 from collections import namedtuple
 
@@ -36,8 +37,13 @@ NOTIFICATION_PREFS = (
         hint=_l('Лист раз на тиждень, і лише якщо на вас чекає щонайменше '
                 '10 серій. Знята галочка вимикає його повністю.'),
     ),
-    # NotificationPref(key='pam_pending', column='notify_pam_pending', ...)
-    #   — add together with the PAM digest, see the module docstring.
+    NotificationPref(
+        key='pam_pending',
+        column='notify_pam_pending',
+        label=_l('Акустичний моніторинг (PAM): нагадування про сегменти, що чекають на верифікацію'),
+        hint=_l('Лист раз на тиждень, і лише якщо на вас чекає щонайменше '
+                '10 сегментів. Знята галочка вимикає його повністю.'),
+    ),
 )
 
 #: Field name prefix for the checkboxes in both forms.

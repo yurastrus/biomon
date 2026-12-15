@@ -121,9 +121,11 @@ class User(db.Model, UserMixin):
     # Default True: an account is subscribed until the person says otherwise, so
     # adding a notification type never silently misses existing users. The set of
     # these columns is described by app/utils/notifications.NOTIFICATION_PREFS —
-    # add the PAM one there together with its column.
+    # add a new one there together with its column.
     notify_ct_pending = db.Column(db.Boolean, default=True, nullable=False,
                                   server_default=db.true())
+    notify_pam_pending = db.Column(db.Boolean, default=True, nullable=False,
+                                   server_default=db.true())
 
     # viewonly=True: read-only join; mutations go through institution_links
     institutions = db.relationship('Institution', secondary=lambda: UserInstitution.__table__, viewonly=True)

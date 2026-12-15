@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 17:30+0200\n"
+"POT-Creation-Date: 2026-12-15 10:23+0200\n"
 "PO-Revision-Date: 2025-08-05 22:27+0300\n"
 "Last-Translator: FULL NAME EMAIL@ADDRESS\n"
 "Language: en\n"
@@ -2153,16 +2153,30 @@ msgstr "Form validation error."
 msgid "Виберіть хоча б один вид роботи."
 msgstr "Choose at least one kind of work."
 
-#: app/utils/notification_prefs.py:35
+#: app/utils/notification_prefs.py:36
 msgid "Фотопастки: нагадування про серії, що чекають на визначення"
 msgstr "Camera traps: reminder about series awaiting identification"
 
-#: app/utils/notification_prefs.py:36
+#: app/utils/notification_prefs.py:37
 msgid ""
 "Лист раз на тиждень, і лише якщо на вас чекає щонайменше 10 серій. Знята "
 "галочка вимикає його повністю."
 msgstr ""
 "One email a week, and only if at least 10 series are waiting for you. "
+"Clearing the checkbox switches it off entirely."
+
+#: app/utils/notification_prefs.py:43
+msgid ""
+"Акустичний моніторинг (PAM): нагадування про сегменти, що чекають на "
+"верифікацію"
+msgstr "Acoustic monitoring (PAM): reminder about segments awaiting verification"
+
+#: app/utils/notification_prefs.py:44
+msgid ""
+"Лист раз на тиждень, і лише якщо на вас чекає щонайменше 10 сегментів. "
+"Знята галочка вимикає його повністю."
+msgstr ""
+"One email a week, and only if at least 10 segments are waiting for you. "
 "Clearing the checkbox switches it off entirely."
 
 #~ msgid ""

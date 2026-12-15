@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 17:30+0200\n"
+"POT-Creation-Date: 2026-12-15 10:23+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2037,13 +2037,25 @@ msgstr ""
 msgid "Виберіть хоча б один вид роботи."
 msgstr ""
 
-#: app/utils/notification_prefs.py:35
+#: app/utils/notification_prefs.py:36
 msgid "Фотопастки: нагадування про серії, що чекають на визначення"
 msgstr ""
 
-#: app/utils/notification_prefs.py:36
+#: app/utils/notification_prefs.py:37
 msgid ""
 "Лист раз на тиждень, і лише якщо на вас чекає щонайменше 10 серій. Знята "
 "галочка вимикає його повністю."
+msgstr ""
+
+#: app/utils/notification_prefs.py:43
+msgid ""
+"Акустичний моніторинг (PAM): нагадування про сегменти, що чекають на "
+"верифікацію"
+msgstr ""
+
+#: app/utils/notification_prefs.py:44
+msgid ""
+"Лист раз на тиждень, і лише якщо на вас чекає щонайменше 10 сегментів. "
+"Знята галочка вимикає його повністю."
 msgstr ""
 
