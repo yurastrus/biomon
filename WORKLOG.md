@@ -55,8 +55,11 @@ male_polissia 2, no conflicts (`logs/init_pam_location_ecoregions_20261216.log`)
 Пляшівка-1 is still Roztochia by inheritance; the user changes it on the page
 once the code is deployed.
 
-**Left.** Deploy the code (`shared-pam` → pointer in biomon → `kill -HUP`; DB
-part already done). CT: same change as its own step. Other locations of
+**Deployed 2026-12-16** on biomon (git pull, shared-pam 7af23db, `kill -HUP`;
+log `logs/deploy_pam_ecoregions_biomon_20261216.log`). Smoke: /uk/pam 200,
+soundscape scope API lists regions from locations.
+
+**Left.** CT: same change as its own step. Other locations of
 project 32 may also stand outside Roztochia: check them on the page.
 
 ## 2026-12-15: Deployment photos on service visits (CT and PAM)
