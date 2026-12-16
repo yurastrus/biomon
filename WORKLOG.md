@@ -3,6 +3,62 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-16: PAM ecoregion moved from the institution to the location
+
+**Why.** Пляшівка-1 (pam_db location 512) stands in Male Polissia but showed up
+in Roztochia: a PAM location had no region of its own and inherited the home
+region of its institution (host `institutions.ecoregion_uk`) through
+`location_institutions`. Project azazellj (id 32) has 23 recorders, most in
+Roztochia, so all of them were Roztochia. A region describes where a recorder
+stands; the institution describes who owns it and decides access. The two are
+now separate.
+
+**Decision.** Region is a column of the location (`locations.ecoregion_code` →
+new table `ecoregions`), PAM first; CT later as its own step (120+ uses in
+`routes.py`, analytics precomputed per region scope, so a recalculation is
+needed there). Rejected: adding institution 28 to the location (puts it in two
+regions and gives that institution's managers access), changing project 32's
+region (wrong for its other locations), assigning regions from polygons (no
+agreed boundary layer; Roztochia / Male Polissia limits differ between schemes).
+`institutions.ecoregion_uk` stays as the institution's home region: it seeds
+the region of a new location.
+
+**What.**
+- `app/pam/migrations/0014_location_ecoregions.sql`: `ecoregions (code,
+  name_uk, name_en, sort_order)` seeded with roztochia, male_polissia, polissia,
+  carpathians, steppe; `locations.ecoregion_code` FK + index.
+- `scripts.init_pam_location_ecoregions` (dry run / `--apply`): schema plus a
+  one-time backfill of NULL regions from the institutions; conflicts (two
+  institutions, two regions) stay empty and are listed; reruns never overwrite.
+- `app/pam/ecoregions.py`: `ScopeSelection` (institutions + regions as a union),
+  `selection_condition`, region lists, `plan_backfill`.
+  `get_institution_filter` accepts a `ScopeSelection`, always inside the access
+  condition, so a region never widens access. Old links with
+  `ecoregion=Розточчя` still work (name or code accepted).
+- Switched to location regions: overview and species dashboards (all their API
+  endpoints and the XLSX export), soundscape, co-occurrence (page, filters,
+  run/sweep/export), sample-upload region buttons (now a location filter).
+- `/pam/manage-locations`: "Екорегіон" select in the location form; a new
+  location takes the home region its institutions agree on until the person
+  picks one; `update-location` changes the region only when the payload has it.
+- Tests: new `tests/test_pam_location_ecoregions.py` (filter on pgserver,
+  migration idempotent, form save/clear/reject/default); rewrote
+  `tests/test_pam_dashboard_ecoregions.py` and the region tests in
+  `test_pam_cooccurrence.py`, `test_pam_sample_window_filters.py`;
+  `test_pam_locations.py` mocks know the two new queries.
+  Harness `pam_locations_ui_harness.py` has regions (checked: save, reload,
+  default for a new location, manual pick kept).
+
+**Applied on prod pam_db (2026-12-16, through the tunnel):** migration +
+backfill, 237 locations: carpathians 92, roztochia 113, polissia 30,
+male_polissia 2, no conflicts (`logs/init_pam_location_ecoregions_20261216.log`).
+Пляшівка-1 is still Roztochia by inheritance; the user changes it on the page
+once the code is deployed.
+
+**Left.** Deploy the code (`shared-pam` → pointer in biomon → `kill -HUP`; DB
+part already done). CT: same change as its own step. Other locations of
+project 32 may also stand outside Roztochia: check them on the page.
+
 ## 2026-12-15: Deployment photos on service visits (CT and PAM)
 
 **Why.** One person installs a recorder or camera, another services it and cannot

@@ -383,7 +383,10 @@ def test_cooccurrence_filters_restrict_choices_to_managed_scope(
     response = client.get('/uk/api/pam/cooccurrence/filters?institution_id=-1')
 
     assert response.status_code == 200
-    institutions, biotopes, locations = conn.execute.call_args_list
+    institutions, biotopes, locations, regions = conn.execute.call_args_list
+    # Regions are those of the managed locations (2026-12-16).
+    assert 'l.ecoregion_code = e.code' in str(regions.args[0])
+    assert regions.args[1]['selected_inst_id'] == [managed.id]
     assert 'i.id = ANY(:managed_filter_ids)' in str(institutions.args[0])
     assert institutions.args[1]['managed_filter_ids'] == [managed.id]
     assert institutions.args[1]['selected_inst_id'] == [managed.id]
@@ -586,39 +589,27 @@ def test_page_offers_a_sortable_verified_column(auth_client, mock_pam_conn, monk
         assert f'data-sort="{key}"' in body
 
 
-def test_page_renders_the_ecoregion_picker_with_its_institutions(
-        auth_client, mock_pam_conn, monkeypatch, db_session):
-    """Ecoregions come from the host `institutions` table, and each option
-    carries the ids it expands to so the biotope/location cascade can narrow."""
-    from app.models import Institution
-
-    inst = Institution(name_uk='Тестова установа', code='TST-ECO',
-                       ecoregion_uk='Розточчя', ecoregion_en='Roztochia')
-    db_session.add(inst)
-    db_session.commit()
-
+def test_page_renders_the_ecoregion_picker_from_location_regions(
+        auth_client, mock_pam_conn, monkeypatch):
+    """Since 2026-12-16 the options are the regions of the managed locations
+    (locations.ecoregion_code), not the institutions' home regions."""
+    monkeypatch.setattr('app.pam.routes.ecoregions_of_locations',
+                        lambda *a, **k: [{'id': 'male_polissia', 'text': 'Мале Полісся'}])
     body = _admin_page(auth_client, mock_pam_conn, monkeypatch)
     assert 'id="ecoregion-select"' in body
-    assert 'Розточчя' in body
-    assert f'data-institutions="{inst.id}"' in body
+    assert 'value="male_polissia"' in body and 'Мале Полісся' in body
+    assert 'data-institutions=' not in body
 
 
-def test_ecoregion_expands_to_institution_ids(app, db_session):
-    """The union is what the two pickers read as: an ecoregion plus an
-    institution outside it means both."""
-    from app.models import Institution
+def test_ecoregion_pick_becomes_a_location_scope(app):
+    """The union is what the two pickers read as: a region plus an institution
+    outside it means both; the region is resolved on the locations."""
+    from app.pam.ecoregions import ScopeSelection
     from app.pam.routes import _cooc_institution_ids
 
-    a = Institution(name_uk='A', code='ECO-A', ecoregion_uk='Полісся')
-    b = Institution(name_uk='B', code='ECO-B', ecoregion_uk='Полісся')
-    c = Institution(name_uk='C', code='ECO-C', ecoregion_uk='Степ')
-    db_session.add_all([a, b, c])
-    db_session.commit()
-
     with app.test_request_context('/uk/pam/cooccurrence'):
-        ids = _cooc_institution_ids({'institution_ids': [c.id],
-                                     'ecoregions': ['Полісся']})
-    assert set(ids) == {a.id, b.id, c.id}
+        sel = _cooc_institution_ids({'institution_ids': [9], 'ecoregions': ['polissia']})
+    assert sel == ScopeSelection((9,), ('polissia',))
 
 
 def test_no_ecoregion_selected_leaves_the_institution_picks_alone(app, db_session):

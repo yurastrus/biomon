@@ -42,6 +42,7 @@ def _make_location_row(location_id=1, name='Тестова локація', lat=
     row.lon_public = lon
     row.institution_id = institution_id
     row.state_province = state_province
+    row.ecoregion_code = None
     return row
 
 
@@ -80,6 +81,8 @@ def _make_pam_manage_conn(location_rows=(), biotope_rows=()):
         empty,            # 5. sd_card_status
         empty,            # 6. visit_purposes
         empty,            # 7. device_types
+        empty,            # 8. ecoregions (list for the form)
+        empty,            # 9. ecoregions (name -> code, institution home regions)
     ]
     return mock_conn
 
@@ -722,8 +725,8 @@ class TestPamCreateLocationAccess(PamLocationTestBase):
                 json=self._valid_payload(institution_ids=[self.inst_a.id])
             )
         self.assertEqual(resp.status_code, 200)
-        insert_sql = str(mock_conn.execute.call_args_list[0].args[0])
-        self.assertIn('INSERT INTO locations', insert_sql)
+        insert_sql = next(str(c.args[0]) for c in mock_conn.execute.call_args_list
+                          if 'INSERT INTO locations' in str(c.args[0]))
         values = insert_sql.split('VALUES', 1)[1]
         self.assertRegex(values, r"4326\),\s*1,\s*:state_province")
 
@@ -863,15 +866,20 @@ class TestPamCreateLocationInsert(PamLocationTestBase):
         mock_conn = self._create(institution_ids=[self.inst_a.id])
         self.assertTrue(mock_conn.execute.called)
 
+    @staticmethod
+    def _inserts(mock_conn):
+        # The region lookup (2026-12-16) adds a SELECT before the transaction.
+        return sum('INSERT' in str(c.args[0]) for c in mock_conn.execute.call_args_list)
+
     def test_two_inserts_without_biotopes(self):
-        """With one institution — two executes: INSERT locations + INSERT location_institutions."""
+        """With one institution — two INSERTs: locations + location_institutions."""
         mock_conn = self._create(institution_ids=[self.inst_a.id], biotope_ids=[])
-        self.assertEqual(mock_conn.execute.call_count, 2)
+        self.assertEqual(self._inserts(mock_conn), 2)
 
     def test_three_inserts_when_institution_and_biotope(self):
-        """Both institution and biotope — three executes."""
+        """Both institution and biotope — three INSERTs."""
         mock_conn = self._create(institution_ids=[self.inst_a.id], biotope_ids=[1])
-        self.assertEqual(mock_conn.execute.call_count, 3)
+        self.assertEqual(self._inserts(mock_conn), 3)
 
     def test_begin_transaction_called(self):
         """The operation runs in a transaction (conn.begin() is called)."""

@@ -280,9 +280,10 @@ def test_manager_sample_page_lists_only_managed_institutions(auth_client, db_ses
     conn.execute.side_effect = [
         _mapping_result([SimpleNamespace(
             location_id=10, location_name='Managed location',
-            location_name_en=None, institution_id=managed.id,
+            location_name_en=None, institution_id=managed.id, ecoregion_code=None,
         )]),
         MagicMock(**{'scalar.return_value': datetime(2020, 1, 1)}),
+        MagicMock(**{'fetchall.return_value': []}),   # ecoregions (2026-12-16)
     ]
     with patch('app.pam.routes.get_pam_db_connection', return_value=conn), \
          patch('app.pam.routes.get_models_list', return_value=[]), \

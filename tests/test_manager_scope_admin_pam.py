@@ -254,6 +254,7 @@ def _pam_rows(a, b):
         r = MagicMock()
         r.location_id, r.location_name, r.location_name_en = lid, name, name
         r.lat, r.lon, r.institution_id, r.state_province = 49.0, 24.0, inst, ''
+        r.ecoregion_code = None
         return r
     return [row(1, 'ПАМ локація А', a.id), row(2, 'ПАМ локація Б', b.id)]
 
@@ -264,7 +265,8 @@ def _pam_manage_conn(rows):
     first.fetchall.return_value = rows
     empty = MagicMock()
     empty.fetchall.return_value = []
-    conn.execute.side_effect = [first, empty, empty, empty, empty, empty, empty]
+    # + two ecoregion queries (list for the form, name -> code), 2026-12-16
+    conn.execute.side_effect = [first, empty, empty, empty, empty, empty, empty, empty, empty]
     return conn
 
 

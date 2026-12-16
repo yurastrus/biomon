@@ -20,8 +20,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 patch('app.camera_traps.database.create_engine', return_value=MagicMock()).start()
 
-LocRow = namedtuple('LocRow', 'location_id location_name location_name_en lat lon institution_id')
-Detail = namedtuple('Detail', 'location_id location_name location_name_en lat lon state_province')
+LocRow = namedtuple('LocRow', 'location_id location_name location_name_en lat lon lat_public lon_public '
+                               'ecoregion_code institution_id')
+Detail = namedtuple('Detail', 'location_id location_name location_name_en lat lon state_province '
+                              'ecoregion_code')
+Eco = namedtuple('Eco', 'code name_uk name_en')
+ECOREGIONS = [Eco('roztochia', 'Розточчя', 'Roztochia'), Eco('male_polissia', 'Мале Полісся', 'Male Polissia'),
+              Eco('polissia', 'Полісся', 'Polissia'), Eco('carpathians', 'Карпати', 'Carpathians'),
+              Eco('steppe', 'Степ', 'Steppe')]
+# Region per location, changed by update-location (2026-12-16).
+REGIONS = {i: 'roztochia' for i in range(1, 25)}
 class Ref(namedtuple('Ref', 'id name_ua name_en')):
     @property
     def _mapping(self):
@@ -77,12 +85,20 @@ def fake_execute(stmt, params=None, *a, **k):
         return _result(rows + [removed])
     if 'FROM device_types' in sql:
         return _result([Ref(i + 1, d or 'Інший', d or 'Other') for i, d in enumerate(DEVICES)])
+    if 'FROM ecoregions WHERE code' in sql:
+        return _result(one=(1,) if any(e.code == params['c'] for e in ECOREGIONS) else None)
+    if 'FROM ecoregions' in sql:
+        return _result(ECOREGIONS)
+    if 'UPDATE locations SET ecoregion_code' in sql:
+        REGIONS[params['id']] = params['c']
+        return _result()
     if 'LEFT JOIN location_institutions li ON l.location_id' in sql:
-        return _result([LocRow(i, f'Локація {i}', f'Location {i}', 49.8 + i / 100, 24.0 + i / 100, 1)
+        return _result([LocRow(i, f'Локація {i}', f'Location {i}', 49.8 + i / 100, 24.0 + i / 100,
+                               49.8 + i / 100, 24.0 + i / 100, REGIONS.get(i), 1)
                         for i in range(1, 25)])
     if 'FROM locations WHERE location_id = :id' in sql and 'state_province' in sql:
         i = params['id']
-        return _result(one=Detail(i, f'Локація {i}', f'Location {i}', 49.8, 24.0, ''))
+        return _result(one=Detail(i, f'Локація {i}', f'Location {i}', 49.8, 24.0, '', REGIONS.get(i)))
     if 'FROM biotopes' in sql or 'FROM battery_types' in sql or 'FROM visit_purposes' in sql:
         return _result([Ref(1, 'Ліс', 'Forest')])
     if 'FROM location_institutions' in sql:
@@ -136,7 +152,8 @@ app.config['GEOSERVER_URL'] = 'http://harness-geoserver.invalid'
 with app.app_context():
     from app.models import Institution, Role, User
     db.create_all()
-    db.session.add(Institution(id=1, name_uk='Проект azazellj', code='AZ'))
+    db.session.add(Institution(id=1, name_uk='Проект azazellj', code='AZ', ecoregion_uk='Розточчя'))
+    db.session.add(Institution(id=2, name_uk='Північні торфовища', code='NP', ecoregion_uk='Мале Полісся'))
     u = User(username='harness_admin', password_hash='x')
     u.roles.append(Role(name='admin'))
     db.session.add(u)

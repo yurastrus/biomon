@@ -396,10 +396,13 @@ def test_sample_page_lists_only_institutions_with_detections(auth_client, db_ses
     db_session.flush()
     conn = MagicMock()
     conn.execute.return_value.fetchall.return_value = [
-        SimpleNamespace(location_id=7, location_name='Точка', location_name_en='Site', institution_id=active.id),
+        SimpleNamespace(location_id=7, location_name='Точка', location_name_en='Site',
+                        ecoregion_code='carpathians', institution_id=active.id),
     ]
     with patch('app.pam.routes.get_pam_db_connection', return_value=conn), \
-         patch('app.pam.routes.get_earliest_recording_year', return_value=2019):
+         patch('app.pam.routes.get_earliest_recording_year', return_value=2019), \
+         patch('app.pam.routes.all_ecoregions', return_value=[
+             {'id': 'carpathians', 'text': 'Carpathians'}, {'id': 'polissia', 'text': 'Polissia'}]):
         response = client.get('/en/pam/verification/sample-upload')
 
     assert response.status_code == 200
@@ -408,8 +411,9 @@ def test_sample_page_lists_only_institutions_with_detections(auth_client, db_ses
     assert 'multiple' in options
     assert 'Institution with detections' in options
     assert 'Institution without detections' not in options
-    assert f'data-members="{active.id}"' in html and 'Carpathians' in html
-    assert f'data-members="{empty.id}"' not in html and 'Polissia' not in html
+    # Region buttons come from the listed locations' own regions (2026-12-16).
+    assert 'data-region="carpathians"' in html and 'Carpathians' in html
+    assert 'data-region="polissia"' not in html and 'Polissia' not in html
 
 
 # ── exact period from the species dashboard (pam_detailed) ───────────────────

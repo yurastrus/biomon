@@ -16,6 +16,8 @@ import pytest
 from app.pam import soundscape as ss
 
 MIGRATION = os.path.join(os.path.dirname(__file__), '..', 'app', 'pam', 'migrations', '0013_soundscape.sql')
+ECO_MIGRATION = os.path.join(os.path.dirname(__file__), '..', 'app', 'pam', 'migrations',
+                             '0014_location_ecoregions.sql')
 BAND = 93.75
 FS = 3
 DEFS = [  # mirrors soundscape.pamdb (feature set 3)
@@ -153,6 +155,7 @@ def engine():
     with eng.begin() as c:
         c.exec_driver_sql(SCHEMA)
         c.exec_driver_sql(open(MIGRATION, encoding='utf-8').read())
+        c.exec_driver_sql(open(ECO_MIGRATION, encoding='utf-8').read())   # region lists (2026-12-16)
         c.execute(text("INSERT INTO soundscape_feature_sets VALUES (3, 'towsey_93.75hz_v3', 93.75, '{}', NULL)"))
         for ix, code, st, scale, off, comb in DEFS:
             c.execute(text("""INSERT INTO soundscape_indices (index_id, feature_set_id, code, kind, storage,
