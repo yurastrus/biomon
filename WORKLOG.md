@@ -59,6 +59,13 @@ once the code is deployed.
 log `logs/deploy_pam_ecoregions_biomon_20261216.log`). Smoke: /uk/pam 200,
 soundscape scope API lists regions from locations.
 
+**Follow-up bug (same day, pre-existing since 2026-03-04).** A user reported that a
+biotope set on /pam/manage-locations vanished after a reload. The edit route
+never wrote `biotope_ids` (only create did); the page updated its own copy, so
+the marker turned green until a reload. Fixed in shared-pam 3e04a5f: biotopes are
+replaced when the form sends the key, unknown ids give 400. Tests
+`tests/test_pam_location_biotopes_update.py`.
+
 **Left.** CT: same change as its own step. Other locations of
 project 32 may also stand outside Roztochia: check them on the page.
 
