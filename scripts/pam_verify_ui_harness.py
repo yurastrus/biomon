@@ -7,7 +7,7 @@ PAM endpoints: touches no real database. Serves on http://127.0.0.1:5085
 One real segment is served for every request: set HARNESS_PAM_SAMPLE to a
 folder with ``seg.png`` (spectrogram) and ``seg.flac`` (audio). Custom
 spectrogram views (2026-12-17) are rendered from that ``seg.flac``; band
-presets live in memory.
+presets (global and personal) and the saved per-user view live in memory.
 
     venv/Scripts/python scripts/pam_verify_ui_harness.py
 """
@@ -55,7 +55,8 @@ def fake_page(lang_code):
         available_species=[{'id': i + 1, 'name': n} for i, n in enumerate(SPECIES[lang_code])],
         institutions=[{'id': 1, 'name': 'ПЗ "Розточчя"' if lang_code == 'uk' else 'Roztochya Nature Reserve'}],
         max_queue_skips=50, classes=['Aves', 'Amphibia'], orders=['Passeriformes'],
-        families=['Muscicapidae', 'Fringillidae', 'Paridae', 'Turdidae'])
+        families=['Muscicapidae', 'Fringillidae', 'Paridae', 'Turdidae'],
+        spectro_settings=SETTINGS.get('saved'))
 
 
 def fake_segment(lang_code):
@@ -94,7 +95,9 @@ PRESETS = [
      'bands': [[500, 4000], [2400, 3300], [1100, 1800]]},
     {'id': 2, 'name_uk': 'Співочі птахи: 2–8 кГц', 'name_en': 'Songbirds: 2-8 kHz',
      'bands': [[500, 11000], [2000, 8000]]},
+    {'id': 3, 'name_uk': 'Мій: жаби', 'name_en': None, 'bands': [[200, 3000]], 'scope': 'mine'},
 ]
+SETTINGS = {}     # 'saved': the last PUT of /api/pam/spectrogram-settings (survives a page reload)
 
 
 def fake_view(lang_code, segment_id):
@@ -109,11 +112,15 @@ def fake_view(lang_code, segment_id):
 
 
 def _preset_out(p, lang_code):
-    return {**p, 'name': (p['name_en'] or p['name_uk']) if lang_code == 'en' else p['name_uk']}
+    scope = p.get('scope', 'global')
+    return {**p, 'scope': scope, 'can_delete': True,
+            'name': (p['name_en'] or p['name_uk']) if lang_code == 'en' else p['name_uk']}
 
 
 def fake_presets(lang_code):
-    return jsonify({'available': True, 'can_edit': True, 'presets': [_preset_out(p, lang_code) for p in PRESETS]})
+    ordered = sorted(PRESETS, key=lambda p: p.get('scope') == 'mine')
+    return jsonify({'available': True, 'can_edit': True, 'can_save_personal': True,
+                    'presets': [_preset_out(p, lang_code) for p in ordered]})
 
 
 def fake_preset_create(lang_code):
@@ -124,7 +131,9 @@ def fake_preset_create(lang_code):
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
     p = {'id': max([x['id'] for x in PRESETS] or [0]) + 1, 'name_uk': data.get('name_uk'),
-         'name_en': data.get('name_en') or None, 'bands': sv.preset_bands_json(bands)}
+         'name_en': data.get('name_en') or None, 'bands': sv.preset_bands_json(bands),
+         'scope': data.get('scope') or 'global'}
+    print('PRESET', p, flush=True)
     PRESETS.append(p)
     return jsonify({'preset': _preset_out(p, lang_code)}), 201
 
@@ -134,7 +143,23 @@ def fake_preset_delete(lang_code, preset_id):
     return jsonify({'deleted': preset_id})
 
 
+def fake_settings(lang_code):
+    return jsonify({'available': True, 'settings': SETTINGS.get('saved')})
+
+
+def fake_settings_save(lang_code):
+    from app.pam.spectro_routes import clean_settings
+    try:
+        SETTINGS['saved'] = clean_settings(request.get_json(silent=True))
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+    print('SETTINGS', SETTINGS['saved'], flush=True)
+    return jsonify({'settings': SETTINGS['saved']})
+
+
 app.view_functions['pam.verification_interface'] = fake_page
+app.view_functions['pam.api_spectrogram_settings'] = fake_settings
+app.view_functions['pam.api_spectrogram_settings_save'] = fake_settings_save
 app.view_functions['pam.serve_spectrogram_view'] = fake_view
 app.view_functions['pam.api_spectrogram_presets'] = fake_presets
 app.view_functions['pam.api_spectrogram_preset_create'] = fake_preset_create

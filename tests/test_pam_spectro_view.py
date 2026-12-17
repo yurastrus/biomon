@@ -31,6 +31,7 @@ from app.pam import spectro_view as sv
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / 'app/pam/templates/pam_verification_interface.html'
 MIGRATION = ROOT / 'app/pam/migrations/0015_spectrogram_presets.sql'
+MIGRATION_PERSONAL = ROOT / 'app/pam/migrations/0016_spectrogram_user_presets.sql'
 
 
 # --- Parsing -----------------------------------------------------------------------
@@ -260,10 +261,11 @@ def pg_engine():
     shutil.rmtree(root, ignore_errors=True)
 
 
-def _apply_migration(eng):
-    sql = MIGRATION.read_text(encoding='utf-8').replace('BEGIN;', '').replace('COMMIT;', '')
+def _apply_migration(eng, personal=False):
+    files = [MIGRATION] + ([MIGRATION_PERSONAL] if personal else [])
     with eng.begin() as c:
-        c.exec_driver_sql(sql)
+        for f in files:
+            c.exec_driver_sql(f.read_text(encoding='utf-8').replace('BEGIN;', '').replace('COMMIT;', ''))
 
 
 class _Fresh:
@@ -291,7 +293,7 @@ def test_presets_lifecycle(pg_engine, auth_client):
     admin = _Fresh(auth_client(role='admin', username='pa'))
     with patch('app.pam.spectro_routes.get_pam_db_connection', side_effect=lambda: pg_engine.connect()):
         data = verifier.get('/uk/api/pam/spectrogram-presets').get_json()
-        assert data == {'available': False, 'presets': [], 'can_edit': False}
+        assert data == {'available': False, 'presets': [], 'can_edit': False, 'can_save_personal': False}
         assert admin.post('/uk/api/pam/spectrogram-presets',
                           json={'name_uk': 'X', 'bands': [[0, 1000]]}).status_code == 503
 
@@ -304,9 +306,11 @@ def test_presets_lifecycle(pg_engine, auth_client):
         en = admin.get('/en/api/pam/spectrogram-presets').get_json()
         assert any(p['name'] == 'Eurasian Pygmy Owl: song' for p in en['presets']) and en['can_edit']
 
-        # Only an admin saves or deletes.
+        # Before 0016 there are no personal presets: a verifier cannot save, an admin saves global ones.
         assert verifier.post('/uk/api/pam/spectrogram-presets',
-                             json={'name_uk': 'Тест', 'bands': [[0, 1000]]}).status_code == 403
+                             json={'name_uk': 'Тест', 'bands': [[0, 1000]]}).status_code == 503
+        assert verifier.post('/uk/api/pam/spectrogram-presets',
+                             json={'name_uk': 'Тест', 'bands': [[0, 1000]], 'scope': 'global'}).status_code == 403
         assert verifier.delete(f"/uk/api/pam/spectrogram-presets/{owl['id']}").status_code == 403
 
         resp = admin.post('/uk/api/pam/spectrogram-presets',
@@ -333,6 +337,81 @@ def test_presets_lifecycle(pg_engine, auth_client):
         assert 'Сичик горобиний: пісня' not in names and len(names) == 5
 
 
+def test_personal_presets_and_settings(pg_engine, auth_client):
+    """Runs after test_presets_lifecycle on the same database (0015 applied, 5 global presets)."""
+    _apply_migration(pg_engine, personal=True)
+    _apply_migration(pg_engine, personal=True)           # idempotent
+    anna = _Fresh(auth_client(role='pam_verifier', username='anna'))
+    boris = _Fresh(auth_client(role='pam_verifier', username='boris'))
+    admin = _Fresh(auth_client(role='admin', username='pa2'))
+    url = '/uk/api/pam/spectrogram-presets'
+    with patch('app.pam.spectro_routes.get_pam_db_connection', side_effect=lambda: pg_engine.connect()):
+        data = anna.get(url).get_json()
+        assert data['can_save_personal'] and not data['can_edit']
+        assert {p['scope'] for p in data['presets']} == {'global'}
+        assert not any(p['can_delete'] for p in data['presets'])
+        n_global = len(data['presets'])
+
+        # A verifier saves a personal preset; the same name may exist globally and for others.
+        resp = anna.post(url, json={'name_uk': 'Огляд птахів: 0,2–10 кГц і два наближення',
+                                    'bands': [[300, 6000]]})
+        assert resp.status_code == 201
+        mine = resp.get_json()['preset']
+        assert mine['scope'] == 'mine' and mine['can_delete']
+        assert anna.post(url, json={'name_uk': mine['name_uk'], 'bands': [[0, 1000]]}).status_code == 409
+        assert boris.post(url, json={'name_uk': mine['name_uk'], 'bands': [[0, 2000]]}).status_code == 201
+        assert anna.post(url, json={'name_uk': 'X', 'bands': [[0, 1000]], 'scope': 'global'}).status_code == 403
+        assert anna.post(url, json={'name_uk': 'X', 'bands': [[0, 1000]], 'scope': 'nope'}).status_code == 400
+
+        # Everyone sees the global presets and only their own; own presets come last.
+        listed = anna.get(url).get_json()['presets']
+        assert len(listed) == n_global + 1 and listed[-1]['id'] == mine['id']
+        assert len(boris.get(url).get_json()['presets']) == n_global + 1
+        assert all(p['scope'] == 'global' for p in admin.get(url).get_json()['presets'])
+
+        # Others cannot delete it (404, not even its existence); a verifier cannot delete a global one.
+        assert boris.delete(f"{url}/{mine['id']}").status_code == 404
+        assert admin.delete(f"{url}/{mine['id']}").status_code == 404
+        assert anna.delete(f"{url}/{listed[0]['id']}").status_code == 403
+
+        # The admin saves for themself or for everyone; old pages (no scope) save global.
+        own = admin.post(url, json={'name_uk': 'Адмінове', 'bands': [[0, 3000]], 'scope': 'mine'})
+        assert own.status_code == 201 and own.get_json()['preset']['scope'] == 'mine'
+        glob = admin.post(url, json={'name_uk': 'Кажани', 'name_en': 'Bats', 'bands': [[0, 3000]],
+                                     'scope': 'global'})
+        assert glob.status_code == 201 and glob.get_json()['preset']['scope'] == 'global'
+        legacy = admin.post(url, json={'name_uk': 'Старий клієнт', 'bands': [[0, 3000]]})
+        assert legacy.get_json()['preset']['scope'] == 'global'
+        assert len(anna.get(url).get_json()['presets']) == n_global + 3     # 2 new global + own
+        assert anna.delete(f"{url}/{mine['id']}").status_code == 200
+        for p in (own, glob, legacy):
+            assert admin.delete(f"{url}/{p.get_json()['preset']['id']}").status_code == 200
+
+        # Settings follow the login.
+        surl = '/uk/api/pam/spectrogram-settings'
+        assert anna.get(surl).get_json() == {'available': True, 'settings': None}
+        view = {'bands': [[1100, 1800], [500, 4000]], 'presetId': 3, 'cmap': 'gray', 'denoise': True,
+                'contrast': 2, 'cleanAudio': True, 'theme': 'dark', 'junk': 'dropped'}
+        saved = anna.put(surl, json=view).get_json()['settings']
+        assert saved['bands'] == [[500, 4000], [1100, 1800]] and 'junk' not in saved
+        assert anna.get(surl).get_json()['settings'] == saved
+        assert boris.get(surl).get_json()['settings'] is None
+        assert anna.put(surl, json=dict(view, cmap='rainbow')).status_code == 400
+        assert anna.put(surl, json=dict(view, contrast=9)).status_code == 400
+        assert anna.put(surl, json=dict(view, theme='sepia')).status_code == 400
+        assert anna.put(surl, json=dict(view, bands=[[3000, 100]])).status_code == 400
+        assert anna.put(surl, json=dict(view, cmap='magma', bands=None)).get_json()['settings']['bands'] is None
+
+
+def test_settings_without_the_table(auth_client):
+    conn = MagicMock()
+    conn.execute.return_value.fetchone.return_value = (True, False, False)
+    cl = auth_client(role='pam_verifier')
+    with patch('app.pam.spectro_routes.get_pam_db_connection', return_value=conn):
+        assert cl.get('/uk/api/pam/spectrogram-settings').get_json() == {'available': False, 'settings': None}
+        assert cl.put('/uk/api/pam/spectrogram-settings', json={'cmap': 'gray'}).status_code == 503
+
+
 # --- The page ----------------------------------------------------------------------
 
 def _page_conn():
@@ -347,7 +426,7 @@ def _page_conn():
 
 
 @pytest.mark.parametrize('role, can_edit', [('pam_verifier', False), ('admin', True)])
-def test_page_has_settings_and_admin_only_preset_editing(auth_client, role, can_edit):
+def test_page_has_settings_and_preset_saving(auth_client, role, can_edit):
     cl = auth_client(role=role)
     with patch('app.pam.routes.get_pam_db_connection', return_value=_page_conn()):
         html = cl.get('/uk/pam/verification/verify').get_data(as_text=True)
@@ -355,8 +434,11 @@ def test_page_has_settings_and_admin_only_preset_editing(auth_client, role, can_
     assert 'id="verify-theme-toggle"' in html
     assert 'js/spectro_view.js' in html
     assert 'spectro-clean-audio' in html
-    assert ('class="btn btn-sm btn-outline-secondary spectro-preset-save"' in html) is can_edit
-    assert ('class="btn btn-sm btn-outline-danger spectro-preset-delete"' in html) is can_edit
+    # Everyone saves (personal) presets; only an admin gets the "for everyone" choice.
+    assert 'class="btn btn-sm btn-outline-secondary spectro-preset-save"' in html
+    assert 'class="btn btn-sm btn-outline-danger spectro-preset-delete"' in html
+    assert ('spectro-preset-scope' in html) is can_edit
+    assert 'savedSettings: null' in html
     # The default view keeps the cached route; custom views go to /view.
     assert re.search(r"defaultUrl: id => \"/uk/audio/spectrograms/0\"", html)
     assert '/uk/audio/spectrograms/0/view' in html
