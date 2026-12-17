@@ -113,9 +113,26 @@ def test_render_view_returns_png_and_writes_nothing(wav_dir):
                                               'denoise': '1'}))
     img = Image.open(io.BytesIO(png))
     assert img.format == 'PNG'
-    # Width as the default image (6 in at 100 dpi for 3 s); 3 strips add 2 x 1.4 in.
-    assert img.size == (600, 300 + 280)
+    # Width as the default image (6 in at 100 dpi for 3 s); height = margins + strips + gaps.
+    strips = sv.strip_heights(((500, 4000), (2400, 3300), (1100, 1800)))
+    assert img.size[0] == 600
+    assert abs(img.size[1] - 100 * (0.75 + sum(strips) + 2 * sv.STRIP_GAP_IN)) <= 1
     assert os.listdir(wav_dir) == ['seg.wav']
+
+
+def test_strips_share_one_vertical_scale_with_a_cap():
+    # Pygmy Owl song: 3.5 kHz overview, two narrow zooms, at 500 Hz per cm.
+    h = sv.strip_heights(((500, 4000), (2400, 3300), (1100, 1800)))
+    cm = [x * 2.54 for x in h]
+    assert abs(cm[0] - 7.0) < 0.01 and abs(cm[1] - 1.8) < 0.01
+    assert h[2] == sv.MIN_STRIP_IN                       # 1.4 cm would be thinner than the floor
+    # Wide sets shrink the common scale to fit, keeping the proportions.
+    wide = sv.strip_heights(((200, 10000), (2500, 8000)))
+    assert abs(sum(wide) - sv.MAX_PLOT_IN) < 1e-9
+    assert abs(wide[0] / wide[1] - 9800 / 5500) < 1e-9
+    # Narrow sets are never stretched beyond 500 Hz per cm.
+    assert abs(sum(sv.strip_heights(((1000, 1500), (2000, 2500)))) - 2 * sv.MIN_STRIP_IN) < 1e-9
+    assert sv.strip_heights(((0, 12000),)) == [sv.SINGLE_STRIP_IN]
 
 
 def test_one_band_keeps_the_default_image_size(wav_dir):
