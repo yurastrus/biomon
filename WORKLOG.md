@@ -8516,3 +8516,5 @@ and a skipped segment shown again must bring the comment back.
 - Label "4,95 с · 4 040 Гц" (Hz rounded to 10), flips left near the right edge, hidden in margins.
 - Tests: rendered PNG strip edges vs vertical_layout (3 band sets), JS constants parity. Harness:
   JS layout identical to Python for the owl preset; read-out values checked at known points.
+- Deployed 2026-12-17: pull (biomon 15e7c77, shared-pam 04c2dab), `kill -HUP`; no DB change. Service
+  active, served spectro_view.js contains the read-out, CT 200.
