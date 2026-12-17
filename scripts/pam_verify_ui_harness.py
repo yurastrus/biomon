@@ -56,7 +56,8 @@ def fake_page(lang_code):
         institutions=[{'id': 1, 'name': 'ПЗ "Розточчя"' if lang_code == 'uk' else 'Roztochya Nature Reserve'}],
         max_queue_skips=50, classes=['Aves', 'Amphibia'], orders=['Passeriformes'],
         families=['Muscicapidae', 'Fringillidae', 'Paridae', 'Turdidae'],
-        spectro_settings=SETTINGS.get('saved'))
+        spectro_settings=SETTINGS.get('saved'),
+        comments_enabled=True, max_comment_chars=500)
 
 
 def fake_segment(lang_code):
@@ -65,6 +66,7 @@ def fake_segment(lang_code):
         'species_display_name': SPECIES[lang_code][0],
         'location_name': 'PAM-05', 'recorded_date': '17.08.2026', 'recorded_time': '05:14:05',
         'rights_holder': None, 'audio_url': '/__audio', 'sample_rate': _sample_rate(),
+        'my_comment': COMMENTS.get(7),
     })
 
 
@@ -74,8 +76,21 @@ def fake_stats(lang_code):
                                    'remaining_verifications': 412}})
 
 
+COMMENTS = {}     # segment id -> the harness user's comment (pam_segment_comments in memory)
+
+
+def fake_comment(lang_code):
+    data = request.get_json(silent=True) or {}
+    COMMENTS[data['segment_id']] = (data.get('comment') or '').strip() or None
+    print('COMMENT', data, flush=True)
+    return jsonify({'saved': True, 'comment': COMMENTS[data['segment_id']]})
+
+
 def fake_submit(lang_code):
-    print('SUBMIT', request.get_json(silent=True), flush=True)
+    data = request.get_json(silent=True) or {}
+    if 'comment' in data:
+        COMMENTS[data['segment_id']] = (data.get('comment') or '').strip() or None
+    print('SUBMIT', data, flush=True)
     return jsonify({'success': True, 'token': 'x'})
 
 
@@ -168,6 +183,7 @@ app.view_functions['pam.api_next_verification_segment'] = fake_segment
 app.view_functions['pam.api_verification_stats'] = fake_stats
 app.view_functions['pam.api_verification_filter_options'] = lambda lang_code: jsonify({})
 app.view_functions['pam.api_submit_verification'] = fake_submit
+app.view_functions['pam.api_segment_comment'] = fake_comment
 app.view_functions['pam.serve_spectrogram_image'] = fake_spectrogram
 
 

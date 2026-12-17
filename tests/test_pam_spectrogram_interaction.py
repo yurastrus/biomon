@@ -48,11 +48,12 @@ def test_verify_page_renders_with_interaction_js(auth_client):
     assert "addEventListener('touchmove'" in html
     # a11y
     assert 'role="slider"' in html
-    filters = html.split('class="filters-panel"', 1)[1].split('class="stats-panel"', 1)[0]
+    filters = html.split('class="filters-panel"', 1)[1].split('id="user-stats"', 1)[0]
     assert filters.index('id="verification-sort"') < filters.index('id="class-filter"')
     assert 'verificationSort.select2({' in html
     assert 'id="verification-interface" style="display: none;"' not in html
-    assert html.index('class="segment-info"') < html.index('class="stats-panel"')
+    # Stats sit in the left column under the filters, above the segment info (2026-12-17).
+    assert html.index('class="filters-panel"') < html.index('id="user-stats"') < html.index('class="segment-info"')
 
 
 def test_previous_answer_can_be_reopened_even_when_queue_is_empty(auth_client):

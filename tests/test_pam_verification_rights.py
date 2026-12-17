@@ -39,7 +39,7 @@ def _conn(row, captured=None):
     res.mappings.return_value.fetchall.return_value = []
 
     def _execute(sql, params=None):
-        if captured is not None:
+        if captured is not None and 'pam_segment_comments' not in str(sql):
             captured['sql'] = str(sql)
             captured['params'] = params or {}
         return res

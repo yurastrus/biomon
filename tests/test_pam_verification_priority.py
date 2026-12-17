@@ -37,12 +37,21 @@ FAKE_ROW = (
 )
 
 
+def _queue_call(conn):
+    """(query, params) of the last queue query; the verifier's comment lookup that follows is skipped."""
+    for call in reversed(conn.execute.call_args_list):
+        if 'pam_segment_comments' not in str(call.args[0]):
+            return call.args
+    raise AssertionError('no queue query')
+
+
 def _mock_conn(captured):
     """conn.execute(...) collects the SQL text and returns FAKE_ROW."""
     conn = MagicMock()
 
     def _execute(query, params=None):
-        captured.append(str(query))
+        if 'pam_segment_comments' not in str(query):    # the verifier's comment lookup comes after the queue query
+            captured.append(str(query))
         res = MagicMock()
         res.fetchone.return_value = FAKE_ROW
         return res
@@ -101,7 +110,7 @@ def test_preferred_segment_only_changes_order_within_authorized_queue(auth_clien
         response = cl.get('/uk/api/verification/next-segment?species_id=5&preferred_segment_id=7')
 
     assert response.status_code == 200
-    query, params = conn.execute.call_args.args
+    query, params = _queue_call(conn)
     sql = str(query)
     assert 'ORDER BY CASE WHEN seg.id = :preferred_segment THEN 0 ELSE 1 END' in sql
     assert "seg.status = 'pending'" in sql
@@ -125,7 +134,7 @@ def test_benefit_queue_ranks_scoped_candidates_against_visible_history(auth_clie
         response = cl.post(url, json={'segment_ids': [7, 8]})
 
     assert response.status_code == 200
-    query, params = conn.execute.call_args.args
+    query, params = _queue_call(conn)
     sql = str(query)
     candidates, history = sql.split('), eligible_species AS')
     assert "seg.status = 'pending'" in candidates
@@ -165,7 +174,7 @@ def test_prefetch_excludes_playing_segment_without_changing_history(auth_client)
         response = cl.get('/en/api/verification/next-segment?sort_by=benefit&prefetch_exclude_id=6')
 
     assert response.status_code == 200
-    query, params = conn.execute.call_args.args
+    query, params = _queue_call(conn)
     eligible, history = str(query).split('), eligible_species AS')
     assert 'seg.id <> :prefetch_exclude_id' in eligible
     assert 'prefetch_exclude_id' not in history
@@ -180,7 +189,7 @@ def test_prepared_segment_rechecks_eligibility_without_ranking(auth_client):
         response = cl.post(url, json={'segment_ids': [7, 8]})
 
     assert response.status_code == 200
-    query, params = conn.execute.call_args.args
+    query, params = _queue_call(conn)
     sql = str(query)
     assert 'WITH eligible_segments' not in sql
     assert 'seg.id = :prepared_id' in sql

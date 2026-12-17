@@ -8470,3 +8470,24 @@ Owner's request: only the Pygmy Owl presets stay global, renamed "Сичик-г�
 personal presets (user id 1, yurastrus). Done by two UPDATEs in pam_db (log
 `logs/spectro_presets_regroup_*.log` on the server). Migration 0015 seed changed to match for fresh
 databases; tests and harness renamed.
+
+### 2026-12-17 — PAM verifier comments; stats moved to the left column
+Owner's request: a "Comment" field under the verdict buttons (as wide as the buttons, like the comment
+on the CT /identify page), tooltip "you can leave any comment here, e.g. which other species are heard,
+or which species this was confused with"; saved to the database on Yes / No / Don't know and on Skip,
+and a skipped segment shown again must bring the comment back.
+- New table pam_db `pam_segment_comments` (migration 0018, `scripts.init_pam_segment_comments`),
+  one row per (segment, user), ≤ 500 chars, FK to segments ON DELETE CASCADE, empty = delete.
+  Separate from `segment_verifications` on purpose: skips leave no vote row and the consensus trigger
+  stays untouched.
+- `app/pam/segment_comments.py`: helpers + `POST /api/pam/segment-comment` (skip; access via
+  `segment_file_for_current_user`). Submit route saves `comment` in the vote's transaction only when the
+  key is present (old cached pages unchanged); a too-long comment is refused before any write.
+  Next-segment JSON has `my_comment`. Without the table the field is hidden.
+- Not done: nobody else sees the comments yet (no admin/report view).
+- Second request in the same round: the answer statistics bar moved from under the buttons to the left
+  column under the filters: only the colour bar and "remaining"; numbers ("my answers", yes, no, don't
+  know, % processed) in a popup on hover / focus. Same element ids, JS unchanged apart from the % line.
+- Tests: new `tests/test_pam_segment_comments.py` (pgserver lifecycle, skip endpoint, submit, page);
+  queue tests now skip the comment lookup when they read "the last SQL". Harness checked at 1280 px:
+  textarea width matches the buttons, comment saved on skip and comes back, sent with Yes.
