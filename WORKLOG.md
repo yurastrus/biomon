@@ -8341,3 +8341,10 @@ Noticed, not changed: `/audio/spectrograms/<id>` and `/audio/segments/<id>` chec
 not per-segment location access (the new view route does). Candidate follow-up.
 
 Deploy: `venv/bin/python -m scripts.init_pam_spectrogram_presets --apply`, shared-pam → biomon → HUP.
+
+### 2026-12-17 — deployed (spectrogram settings)
+On the owner's request ("graceful deploy"): server `git pull` + submodule update, then
+`scripts.init_pam_spectrogram_presets --apply` (table created, 6 presets), then `kill -HUP` of biomon
+(no restart). Admin smoke via test_client, read only: page 200 with the panel, presets 6, next segment
+`sample_rate` 24000, default image 200, two custom views 200 in 0.16-0.2 s, bad bands 400. Journal: only
+the normal HUP SIGTERM lines. Log: `logs/deploy_spectro_view_biomon_*.log` on the server. myproject has no PAM.
