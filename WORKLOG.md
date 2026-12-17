@@ -3,7 +3,7 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-12-17: Coordinate quality of CT and PAM locations (not deployed)
+## 2026-12-17: Coordinate quality of CT and PAM locations (deployed 2026-12-17)
 
 **Why.** Several national parks have camera-trap photo sets without camera
 positions. Hung on the centre of the territory they can still feed trends,
@@ -56,6 +56,13 @@ of every analysis placed by the point.
 run). PAM readers not filtered yet (co-occurrence, biotopes, map endpoints,
 SDM PAM atlas): no PAM centroid can exist until PAM gets the form. Deployment
 import does not warn about overlapping deployments on a centroid location.
+
+**Deployed 2026-12-17.** `init_coord_quality --apply` on prod (ct 813 and pam 237 locations, all 20 m / exact),
+then biomon HUP; myproject bumped to shared-ct 7032912 (its PAM pointer left as is) and HUP; then
+`build_territory_centroids --apply`: 23 institutions, 35 rows. Before each HUP the new code was checked with
+`scripts/smoke_module_routes.py` (every GET page/API of CT, PAM, SDM, docs, admin as admin, read only):
+biomon 172 routes, myproject 119, 0 failures. Logs on the server: `logs/deploy_coord_quality_*_20261217.log`,
+`logs/deploy_territory_centroids_20261217.log`, `logs/smoke_coord_quality_biomon_20261217.log`.
 
 **Deploy order.** `scripts.init_coord_quality --apply` before the code →
 `scripts.build_territory_centroids --apply` → shared-ct, shared-pam,
