@@ -1334,3 +1334,15 @@ class TestCtSetLocationValidity(CtManageLocationsBase):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+
+
+def test_header_buttons_share_one_flex_row():
+    """Bootstrap is not loaded on CT pages, so d-flex does nothing: the header
+    buttons need the module's own flex row, or they sit on the text baseline
+    at different heights (2026-12-17)."""
+    import os
+    root = os.path.join(os.path.dirname(__file__), '..', 'app', 'camera_traps')
+    html = open(os.path.join(root, 'templates', 'manage_locations.html'), encoding='utf-8').read()
+    css = open(os.path.join(root, 'static', 'css', 'camera_traps.css'), encoding='utf-8').read()
+    assert '<div class="ct-header-actions">' in html
+    assert '.ct-manage-locs .ct-header-actions { display: flex;' in css
