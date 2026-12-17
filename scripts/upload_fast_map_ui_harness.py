@@ -80,5 +80,34 @@ def _login():
     return redirect('/uk/camera-traps/upload-fast')
 
 
+# Coordinate quality block (coord_quality.py, 2026-12-17): fake centroid list and
+# a create-location that echoes what the browser sent.
+CENTROIDS = [
+    {'id': 11, 'institution_id': 1, 'name': 'Розточчя', 'latitude': 49.94751,
+     'longitude': 23.70378, 'uncertainty_m': 6700, 'area_km2': 20.9},
+    {'id': 12, 'institution_id': 1, 'name': 'Розточчя, масив 2 (пн, 3 км²)', 'latitude': 50.01,
+     'longitude': 23.72, 'uncertainty_m': 1700, 'area_km2': 2.5},
+]
+CREATED = []
+
+
+def fake_centroids(lang_code):
+    from flask import jsonify, request
+    ids = {int(i) for i in request.args.getlist('institution_id') if i.isdigit()}
+    return jsonify({'centroids': [c for c in CENTROIDS if c['institution_id'] in ids]})
+
+
+def fake_create_location(lang_code):
+    from flask import jsonify, request
+    body = request.get_json()
+    CREATED.append(body)
+    return jsonify({'success': True, 'message': 'harness: ' + str(body),
+                    'location': {'id': 100 + len(CREATED), 'name': body.get('name')}}), 201
+
+
+app.view_functions['camera_traps.api_territory_centroids'] = fake_centroids
+app.view_functions['camera_traps.create_location'] = fake_create_location
+
+
 if __name__ == '__main__':
     app.run(port=5081, debug=False, use_reloader=False)

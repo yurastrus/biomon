@@ -30,7 +30,7 @@ of every analysis placed by the point.
 
 **What.**
 - `coord_quality.py` in shared-ct and shared-pam (independent copies), DDL via
-  `scripts/init_coord_quality.py` (dry run / `--apply`), PAM migration 0015.
+  `scripts/init_coord_quality.py` (dry run / `--apply`), PAM migration 0017 (0015 and 0016 are the spectrogram presets).
 - `TerritoryCentroid` model; `scripts/build_territory_centroids.py` from the
   geodata boundaries (`report_kit.suggest_boundary` + OVERRIDES for Roztochia).
   Dry run on prod geodata: 23 institutions, 35 points (Carpathian BR 6 massifs,

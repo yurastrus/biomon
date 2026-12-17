@@ -387,6 +387,16 @@ class TestManageLocationsContent(CtManageLocationsBase):
                          session=_make_manage_session())
         self.assertIn(b'new-location-btn', resp.data)
 
+    def test_form_has_coordinate_quality_block(self):
+        """Coordinate quality (coord_quality.py): presets, manual metres, centroid."""
+        resp = self._get(self.URL, user_id=self.admin.id,
+                         session=_make_manage_session())
+        html = resp.get_data(as_text=True)
+        self.assertIn('js/coord_quality.js', html)
+        self.assertIn('id="location-cq-preset"', html)
+        self.assertIn('value="centroid"', html)
+        self.assertIn('coordQuality.setFrom(data)', html)
+
     def test_new_location_button_hidden_for_manager_without_institution(self):
         """Manager without institutions - can_edit=False -> button is hidden."""
         resp = self._get(self.URL, user_id=self.manager_no_inst.id,

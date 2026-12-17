@@ -1,0 +1,2 @@
+FAILED tests/test_uk_catalogs_no_fuzzy_guesses.py::test_no_fuzzy_guess_in_uk_catalog[app\\camera_traps\\translations\\uk\\LC_MESSAGES\\camera_traps.po]
+==== 1 failed, 3710 passed, 44 skipped, 278 warnings in 541.93s (0:09:01) =====

@@ -1,0 +1,127 @@
+[2026-12-17 11:28:11,696] INFO in routes: [ct-upload] create-location OK user=2 id=101 name='Cam 0' lat=48.5 lon=24.0 institution_id=1 uncertainty=15000 category=territory_centroid
+[2026-12-17 11:28:11,702] INFO in routes: [ct-upload] create-location OK user=2 id=102 name='Cam 1' lat=48.5 lon=24.0 institution_id=1 uncertainty=15000 category=territory_centroid
+[2026-12-17 11:28:11,709] INFO in routes: [ct-upload] create-location OK user=2 id=103 name='GPS 2' lat=49.3 lon=24.3 institution_id=1 uncertainty=15 category=exact
+[2026-12-17 11:28:11,764] INFO in routes: Camtrap DP export by user 1: {'deployments': 2, 'inferred_deployments': 2, 'media': 2, 'observations': 2, 'skipped_observations': 0, 'taxa': 1}
+[2026-12-17 11:28:11,877] ERROR in utils: Weather Util Critical Error: (psycopg2.errors.UndefinedTable) relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+[SQL: 
+            SELECT date FROM weather.daily_archive 
+            WHERE latitude = %(lat)s AND longitude = %(lon)s 
+            AND date BETWEEN %(start_date)s AND %(end_date)s
+            AND (
+                date <= %(cutoff_date)s
+                OR
+                updated_at >= %(refresh_time)s
+            )
+        ]
+[parameters: {'lat': 49.94, 'lon': 23.7, 'start_date': '2026-01-01', 'end_date': '2026-12-31', 'cutoff_date': datetime.date(2026, 12, 10), 'refresh_time': datetime.datetime(2026, 12, 16, 11, 28, 11, 876908)}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Traceback (most recent call last):
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1963, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 943, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\IuriiStrus\repositories\biomon\app\pam\utils.py", line 2042, in get_weather_data
+    result = conn.execute(existing_valid_query, {
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1415, in execute
+    return meth(
+           ^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 523, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1637, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1842, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1982, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1963, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 943, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "weather.daily_archive" does not exist
+LINE 2:             SELECT date FROM weather.daily_archive 
+                                     ^
+
+[SQL: 
+            SELECT date FROM weather.daily_archive 
+            WHERE latitude = %(lat)s AND longitude = %(lon)s 
+            AND date BETWEEN %(start_date)s AND %(end_date)s
+            AND (
+                date <= %(cutoff_date)s
+                OR
+                updated_at >= %(refresh_time)s
+            )
+        ]
+[parameters: {'lat': 49.94, 'lon': 23.7, 'start_date': '2026-01-01', 'end_date': '2026-12-31', 'cutoff_date': datetime.date(2026, 12, 10), 'refresh_time': datetime.datetime(2026, 12, 16, 11, 28, 11, 876908)}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+dumping schemas (read only)...
+[ct]
+  schema loaded, 14 statement(s) skipped (PostGIS)
+[pam]
+  schema loaded, 73 statement(s) skipped (PostGIS)
+[ct] locations 1; columns present; trigger blur distance 100 m; without shifted point 0; distance in code 100 m
+[ct] applied: trigger at 100 m, 0 location(s) given a new point
+[ct] now: trigger blur distance 100 m; without shifted point 0; shift 99.9..99.9 m over 1 location(s)
+[ct] locations 1; columns MISSING; territory_centroids MISSING
+[ct] applied
+[ct] locations 1; columns present; territory_centroids present
+[ct]   exact                     20 m  1 location(s)
+[ct] locations 1; columns present; territory_centroids present
+[ct]   exact                     20 m  1 location(s)
+[ct] applied
+[ct] locations 1; columns present; territory_centroids present
+[ct]   exact                     20 m  1 location(s)
+[pam] locations 1; columns present; trigger blur distance 100 m; without shifted point 0; distance in code 100 m
+[pam] applied: trigger at 100 m, 0 location(s) given a new point
+[pam] now: trigger blur distance 100 m; without shifted point 0; shift 100.1..100.1 m over 1 location(s)
+[pam] locations 1; columns MISSING
+[pam] applied
+[pam] locations 1; columns present
+[pam]   exact                     20 m  1 location(s)
+[pam] locations 1; columns present
+[pam]   exact                     20 m  1 location(s)
+[pam] applied
+[pam] locations 1; columns present
+[pam]   exact                     20 m  1 location(s)
+ok   200 admin  GET /uk/camera-traps/api/stats/locations
+ok   dashboard map keeps only the GPS camera: [1]
+ok   200 admin  GET /uk/camera-traps/api/stats/distribution-map
+ok   species map keeps only the GPS camera: [1]
+ok   200 admin  GET /uk/camera-traps/api/gap-analysis/grid
+ok   200 admin  GET /uk/camera-traps/api/location/2
+ok   location detail carries the category
+ok   200 boss   GET /uk/camera-traps/api/territory-centroids
+ok   centroid list
+ok   201 boss   POST /uk/camera-traps/api/create-location
+ok   centroid location 0 created: {'location': {'id': 101, 'name': 'Cam 0'}, 'message': 'Нове місце успішно створено!', 'success': True}
+ok   201 boss   POST /uk/camera-traps/api/create-location
+ok   centroid location 1 created: {'location': {'id': 102, 'name': 'Cam 1'}, 'message': 'Нове місце успішно створено!', 'success': True}
+ok   201 boss   POST /uk/camera-traps/api/create-location
+ok   measured location created
+ok   200 boss   POST /uk/camera-traps/api/update-location/103
+ok   update to centroid
+ok   200 admin  GET /uk/camera-traps/api/data-download
+ok   DwC carries the centroid uncertainty
+ok   200 admin  GET /uk/camera-traps/api/data-download-camtrap-dp
+ok   200 admin  GET /uk/api/pam/gap-analysis/grid
+ok   200 admin  GET /uk/api/pam/export-detailed-data
+ok   SDM reader skips centroids: [1]
+ok   biotope auto-assign skips centroids: [1]
+
+ALL OK
