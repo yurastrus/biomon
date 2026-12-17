@@ -8303,3 +8303,41 @@ On the owner's request, test user test_license (id 111) was deleted on prod: 8 a
   behave the same in Chrome.
 
 Follow-up (same day): a mail client showed "дляідентифікації". Header() split the Cyrillic subject mid-budget and left the space at the end of an encoded word, which the client trimmed. Both reminders now build the RFC 2047 subject themselves (`_encode_subject`, chunks split at words, the space leads each chunk). Deployed on biomon and myproject, test letters resent; tests adjusted to decode the subject but not run (user asked).
+
+## 2026-12-17 — PAM verification: spectrogram settings, presets, dark theme
+
+Owner's request: customise spectrograms on /pam/verification/verify carefully (people use the page):
+colour maps incl. black-and-white, a dark page theme like CT /identify, and above all a narrower
+frequency axis with 2-3 bands like the band-strip spectrograms of the Pygmy Owl paper
+(`pam-utils/listening_sheet/spectro.py`), admin-managed band presets, noise removal on the image
+and (if fast) cleaned sound without touching files.
+
+Done (shared-pam + biomon, not deployed):
+- `app/pam/spectro_view.py`: band/view parsing, on-the-fly rendering to memory (scipy STFT 4096/256,
+  matplotlib Figure without pyplot, ~0.2 s for 10 s at 24 kHz). Same horizontal geometry as the
+  cached default image, so the playback line, click-to-seek and the yellow 3 s region lines work.
+- `app/pam/spectro_routes.py`: `/audio/spectrograms/<id>/view` (queue access rule incl.
+  `required_role`), presets API (list for verifiers, save/delete admin only).
+- Migration `0015_spectrogram_presets.sql` + `scripts/init_pam_spectrogram_presets.py`
+  (seed of 6 presets from pam-utils only while the table is empty).
+- `static/js/spectro_view.js` + panel in the template + CSS (dark theme section). The default
+  view keeps the cached PNG route, so a verifier who never opens the panel sees no change.
+- `sample_rate` added to the next-segment payload (header read) for the slider maximum.
+- Translations (pam domain), README section, CLAUDE.md section.
+- Tests `tests/test_pam_spectro_view.py` (26, presets on pgserver); harness
+  `scripts/pam_verify_ui_harness.py` now renders real views and keeps presets in memory.
+
+Decisions:
+- Server-side rendering (proven code, same look) rather than drawing in the browser; may revisit
+  if slider latency annoys people.
+- Band order: by upper limit, highest on top (overview above its zooms, as in the paper).
+- Presets are not tied to species (could switch silently; owner can ask later).
+- Cleaned sound = Web Audio band filter (outer limits of chosen bands, 500 Hz high-pass without
+  bands). The audio graph is created only on a user gesture: an `<audio>` routed into a suspended
+  AudioContext goes silent.
+- Dark theme does not re-render the default image (stays cached, white frame).
+
+Noticed, not changed: `/audio/spectrograms/<id>` and `/audio/segments/<id>` check only the role,
+not per-segment location access (the new view route does). Candidate follow-up.
+
+Deploy: `venv/bin/python -m scripts.init_pam_spectrogram_presets --apply`, shared-pam → biomon → HUP.

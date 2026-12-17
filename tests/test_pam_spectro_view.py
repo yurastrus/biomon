@@ -1,0 +1,331 @@
+"""Custom spectrograms and band presets on the PAM verification page (2026-12-17).
+
+Covered:
+  * band / view parsing and limits (app/pam/spectro_view.py);
+  * on-the-fly rendering: PNG in memory, nothing written next to the audio, the
+    horizontal geometry the page's playback line relies on;
+  * the view route: access rule (location access + species required_role), 400 / 404;
+  * presets: migration 0015 on a throwaway PostgreSQL (pgserver, skipped without it),
+    list for verifiers, save / delete for admins only;
+  * the page: settings panel for everyone, preset editing buttons for admins only,
+    the default view still uses the cached route.
+
+Run:
+    venv/Scripts/python -m pytest tests/test_pam_spectro_view.py -v
+"""
+import io
+import os
+import re
+import shutil
+import tempfile
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import numpy as np
+import pytest
+import soundfile as sf
+from PIL import Image
+
+from app.pam import spectro_view as sv
+
+ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE = ROOT / 'app/pam/templates/pam_verification_interface.html'
+MIGRATION = ROOT / 'app/pam/migrations/0015_spectrogram_presets.sql'
+
+
+# --- Parsing -----------------------------------------------------------------------
+
+def test_parse_bands_sorts_highest_first():
+    assert sv.parse_bands('1100-1800,500-4000,2400-3300') == ((500, 4000), (2400, 3300), (1100, 1800))
+    assert sv.parse_bands([[0, 12000]]) == ((0, 12000),)
+
+
+@pytest.mark.parametrize('spec', [None, '', []])
+def test_parse_bands_empty_means_whole_range(spec):
+    assert sv.parse_bands(spec) is None
+
+
+@pytest.mark.parametrize('spec', [
+    '0-1000,1000-2000,2000-3000,3000-4000',     # more than 3 bands
+    '2000-1000',                                 # low above high
+    '1000-1050',                                 # narrower than 100 Hz
+    '-100-2000',                                 # negative / malformed
+    'abc-def',
+    '1000',
+    '0-900000',                                  # absurd upper limit
+])
+def test_parse_bands_rejects_bad_input(spec):
+    with pytest.raises(ValueError):
+        sv.parse_bands(spec)
+
+
+def test_parse_view_defaults_and_limits():
+    view = sv.parse_view({})
+    assert view.is_default()
+    assert not sv.parse_view({'cmap': 'gray'}).is_default()
+    assert not sv.parse_view({'dark': '1'}).is_default()
+    assert sv.parse_view({'denoise': '1', 'contrast': '-3'}) == sv.ViewSpec(denoise=True, contrast=-3)
+    for bad in ({'cmap': 'jet'}, {'contrast': '6'}, {'contrast': 'x'}, {'bands': '5-1'}):
+        with pytest.raises(ValueError):
+            sv.parse_view(bad)
+
+
+def test_clamp_bands_to_nyquist():
+    assert sv.clamp_bands(None, 8000) == [(0.0, 8000.0)]
+    assert sv.clamp_bands(((5000, 12000), (1000, 2000)), 8000) == [(5000.0, 8000.0), (1000.0, 2000.0)]
+    # A band entirely above Nyquist is dropped; nothing left -> whole range.
+    assert sv.clamp_bands(((9000, 11000), (1000, 2000)), 8000) == [(1000.0, 2000.0)]
+    assert sv.clamp_bands(((9000, 11000),), 8000) == [(0.0, 8000.0)]
+
+
+def test_cleaning_flattens_steady_noise_rows():
+    """A row that is the same over time (hum) becomes 0 dB; a short call stays above it."""
+    power = np.full((4, 50), -40.0)
+    power[1] = -10.0                 # steady loud hum
+    power[2, 20:25] = 5.0            # short call
+    rows = np.ones(4, dtype=bool)
+    img, vmin, vmax = sv.display_range(power, rows, sv.ViewSpec(denoise=True))
+    assert np.allclose(img[1], 0)
+    assert img[2, 22] > vmin
+    assert vmax >= 12
+    img, vmin, vmax = sv.display_range(power, rows, sv.ViewSpec(contrast=2))
+    assert img.max() == 0 and vmax == 0 and vmin == sv.DEFAULT_FLOOR_DB + 12
+
+
+# --- Rendering ---------------------------------------------------------------------
+
+@pytest.fixture
+def wav_dir():
+    d = tempfile.mkdtemp(prefix='spectro_')
+    rate = 24000
+    t = np.arange(int(rate * 3)) / rate
+    y = 0.01 * np.random.default_rng(1).standard_normal(t.size)
+    y[rate:2 * rate] += 0.3 * np.sin(2 * np.pi * 1500 * t[rate:2 * rate])   # 1.5 kHz call at 1-2 s
+    sf.write(os.path.join(d, 'seg.wav'), y.astype('float32'), rate)
+    yield d
+    shutil.rmtree(d, ignore_errors=True)
+
+
+def test_render_view_returns_png_and_writes_nothing(wav_dir):
+    path = os.path.join(wav_dir, 'seg.wav')
+    png = sv.render_view(path, sv.parse_view({'bands': '500-4000,1100-1800,2400-3300', 'cmap': 'gray',
+                                              'denoise': '1'}))
+    img = Image.open(io.BytesIO(png))
+    assert img.format == 'PNG'
+    # Width as the default image (6 in at 100 dpi for 3 s); 3 strips add 2 x 1.4 in.
+    assert img.size == (600, 300 + 280)
+    assert os.listdir(wav_dir) == ['seg.wav']
+
+
+def test_one_band_keeps_the_default_image_size(wav_dir):
+    png = sv.render_view(os.path.join(wav_dir, 'seg.wav'), sv.parse_view({'cmap': 'viridis'}))
+    assert Image.open(io.BytesIO(png)).size == (600, 300)
+
+
+def test_plot_area_starts_where_the_page_expects(wav_dir):
+    """The playback line maps time to 12 %..98.4 % of the image width."""
+    png = sv.render_view(os.path.join(wav_dir, 'seg.wav'), sv.parse_view({'cmap': 'gray_inv'}))
+    img = np.asarray(Image.open(io.BytesIO(png)).convert('L')).astype(int)
+    row = img[150]
+    # The figure background is white; the plot area (spines included) is the
+    # longest run of non-white pixels (tick labels are short runs).
+    dark = (row < 250).astype(int)
+    edges = np.flatnonzero(np.diff(np.r_[0, dark, 0]))
+    starts, ends = edges[::2], edges[1::2]
+    k = int(np.argmax(ends - starts))
+    assert abs(starts[k] / img.shape[1] - sv.AXES_LEFT) < 0.01
+    assert abs(ends[k] / img.shape[1] - sv.AXES_RIGHT) < 0.01
+    html = TEMPLATE.read_text(encoding='utf-8')
+    assert 'SPECTROGRAM_PADDING_LEFT_PERCENT = 12.0' in html
+    assert 'SPECTROGRAM_PADDING_RIGHT_PERCENT = 1.6' in html
+    assert sv.AXES_LEFT == 0.12 and round(1 - sv.AXES_RIGHT, 3) == 0.016
+
+
+def test_sample_rate_of(wav_dir):
+    assert sv.sample_rate_of(os.path.join(wav_dir, 'seg.wav')) == 24000
+    assert sv.sample_rate_of(os.path.join(wav_dir, 'missing.wav')) is None
+
+
+# --- View route --------------------------------------------------------------------
+
+def _conn(row):
+    conn = MagicMock()
+    captured = {}
+
+    def _execute(sql, params=None):
+        captured['sql'], captured['params'] = str(sql), params or {}
+        res = MagicMock()
+        res.fetchone.return_value = row
+        return res
+    conn.execute.side_effect = _execute
+    return conn, captured
+
+
+def test_view_route_renders_for_a_visible_segment(auth_client, app, wav_dir, monkeypatch):
+    monkeypatch.setitem(app.config, 'PAM_UPLOAD_PATH', wav_dir)
+    conn, captured = _conn((os.path.join(wav_dir, 'seg.wav'),))
+    cl = auth_client(role='pam_verifier')
+    with patch('app.pam.spectro_routes.get_pam_db_connection', return_value=conn):
+        resp = cl.get('/uk/audio/spectrograms/5/view?bands=1000-2000&cmap=gray&denoise=1')
+    assert resp.status_code == 200
+    assert resp.mimetype == 'image/png'
+    # Same access rule as the queue: location access and the species' required role.
+    assert 'required_role' in captured['sql']
+    assert 'visibility_level = 0' in captured['sql']
+    assert captured['params']['segment_id'] == 5
+    assert os.listdir(wav_dir) == ['seg.wav']
+
+
+def test_view_route_hides_segments_outside_access(auth_client):
+    conn, _ = _conn(None)
+    cl = auth_client(role='pam_verifier')
+    with patch('app.pam.spectro_routes.get_pam_db_connection', return_value=conn):
+        assert cl.get('/uk/audio/spectrograms/5/view?cmap=gray').status_code == 404
+
+
+def test_view_route_rejects_bad_parameters(auth_client):
+    cl = auth_client(role='pam_verifier')
+    assert cl.get('/uk/audio/spectrograms/5/view?bands=9-1').status_code == 400
+    assert cl.get('/uk/audio/spectrograms/5/view?cmap=jet').status_code == 400
+
+
+def test_view_route_needs_the_verifier_role(auth_client):
+    cl = auth_client(role='ct_verifier')
+    assert cl.get('/uk/audio/spectrograms/5/view?cmap=gray').status_code == 403
+
+
+# --- Presets on PostgreSQL ---------------------------------------------------------
+
+@pytest.fixture(scope='module')
+def pg_engine():
+    pgserver = pytest.importorskip('pgserver')
+    from sqlalchemy import create_engine
+    root = tempfile.mkdtemp(prefix='spectro_pg_')
+    srv = pgserver.get_server(root, cleanup_mode='stop')
+    admin = create_engine(srv.get_uri(), isolation_level='AUTOCOMMIT')
+    with admin.connect() as c:
+        c.exec_driver_sql('DROP DATABASE IF EXISTS spectro_presets')
+        c.exec_driver_sql('CREATE DATABASE spectro_presets')
+    admin.dispose()
+    eng = create_engine(srv.get_uri(database='spectro_presets'))
+    yield eng
+    eng.dispose()
+    srv.cleanup()
+    shutil.rmtree(root, ignore_errors=True)
+
+
+def _apply_migration(eng):
+    sql = MIGRATION.read_text(encoding='utf-8').replace('BEGIN;', '').replace('COMMIT;', '')
+    with eng.begin() as c:
+        c.exec_driver_sql(sql)
+
+
+class _Fresh:
+    """A test client that forgets the cached login before every request.
+
+    The ``app`` fixture keeps one app context, so without this a second client
+    would act as the first one (see the tests of /identify with several clients).
+    """
+    def __init__(self, client):
+        self.client = client
+
+    def __getattr__(self, name):
+        method = getattr(self.client, name)
+
+        def call(*args, **kwargs):
+            from flask import g
+            g.pop('_login_user', None)
+            return method(*args, **kwargs)
+        return call
+
+
+def test_presets_lifecycle(pg_engine, auth_client):
+    # Before the migration: the page offers no presets, saving says 503.
+    verifier = _Fresh(auth_client(role='pam_verifier', username='pv'))
+    admin = _Fresh(auth_client(role='admin', username='pa'))
+    with patch('app.pam.spectro_routes.get_pam_db_connection', side_effect=lambda: pg_engine.connect()):
+        data = verifier.get('/uk/api/pam/spectrogram-presets').get_json()
+        assert data == {'available': False, 'presets': [], 'can_edit': False}
+        assert admin.post('/uk/api/pam/spectrogram-presets',
+                          json={'name_uk': 'X', 'bands': [[0, 1000]]}).status_code == 503
+
+        _apply_migration(pg_engine)
+        _apply_migration(pg_engine)              # idempotent, no duplicate seed
+        data = verifier.get('/uk/api/pam/spectrogram-presets').get_json()
+        assert data['available'] and len(data['presets']) == 6
+        owl = next(p for p in data['presets'] if p['name_uk'] == 'Сичик горобиний: пісня')
+        assert owl['bands'] == [[500, 4000], [2400, 3300], [1100, 1800]]
+        en = admin.get('/en/api/pam/spectrogram-presets').get_json()
+        assert any(p['name'] == 'Eurasian Pygmy Owl: song' for p in en['presets']) and en['can_edit']
+
+        # Only an admin saves or deletes.
+        assert verifier.post('/uk/api/pam/spectrogram-presets',
+                             json={'name_uk': 'Тест', 'bands': [[0, 1000]]}).status_code == 403
+        assert verifier.delete(f"/uk/api/pam/spectrogram-presets/{owl['id']}").status_code == 403
+
+        resp = admin.post('/uk/api/pam/spectrogram-presets',
+                          json={'name_uk': 'Жаби', 'name_en': 'Frogs', 'bands': [[200, 3000], [600, 1500]]})
+        assert resp.status_code == 201
+        created = resp.get_json()['preset']
+        assert created['bands'] == [[200, 3000], [600, 1500]]
+        assert admin.post('/uk/api/pam/spectrogram-presets',
+                          json={'name_uk': 'Жаби', 'bands': [[0, 1000]]}).status_code == 409
+        assert admin.post('/uk/api/pam/spectrogram-presets',
+                          json={'name_uk': 'Погано', 'bands': [[3000, 100]]}).status_code == 400
+        assert admin.post('/uk/api/pam/spectrogram-presets',
+                          json={'name_uk': '', 'bands': [[0, 1000]]}).status_code == 400
+        names = [p['name_uk'] for p in verifier.get('/uk/api/pam/spectrogram-presets').get_json()['presets']]
+        assert names[-1] == 'Жаби'                # new presets go to the end of the list
+
+        assert admin.delete(f"/uk/api/pam/spectrogram-presets/{created['id']}").status_code == 200
+        assert admin.delete(f"/uk/api/pam/spectrogram-presets/{created['id']}").status_code == 404
+
+        # A re-run of the migration does not bring back a deleted seed preset.
+        assert admin.delete(f"/uk/api/pam/spectrogram-presets/{owl['id']}").status_code == 200
+        _apply_migration(pg_engine)
+        names = [p['name_uk'] for p in verifier.get('/uk/api/pam/spectrogram-presets').get_json()['presets']]
+        assert 'Сичик горобиний: пісня' not in names and len(names) == 5
+
+
+# --- The page ----------------------------------------------------------------------
+
+def _page_conn():
+    conn = MagicMock()
+    res = MagicMock()
+    res.fetchall.return_value = []
+    res.fetchone.return_value = None
+    res.scalar.return_value = 0
+    res.__iter__ = lambda self: iter([])
+    conn.execute.return_value = res
+    return conn
+
+
+@pytest.mark.parametrize('role, can_edit', [('pam_verifier', False), ('admin', True)])
+def test_page_has_settings_and_admin_only_preset_editing(auth_client, role, can_edit):
+    cl = auth_client(role=role)
+    with patch('app.pam.routes.get_pam_db_connection', return_value=_page_conn()):
+        html = cl.get('/uk/pam/verification/verify').get_data(as_text=True)
+    assert 'id="spectro-settings"' in html
+    assert 'id="verify-theme-toggle"' in html
+    assert 'js/spectro_view.js' in html
+    assert 'spectro-clean-audio' in html
+    assert ('class="btn btn-sm btn-outline-secondary spectro-preset-save"' in html) is can_edit
+    assert ('class="btn btn-sm btn-outline-danger spectro-preset-delete"' in html) is can_edit
+    # The default view keeps the cached route; custom views go to /view.
+    assert re.search(r"defaultUrl: id => \"/uk/audio/spectrograms/0\"", html)
+    assert '/uk/audio/spectrograms/0/view' in html
+
+
+def test_next_segment_reports_the_sample_rate(auth_client, app, wav_dir):
+    from datetime import date, datetime
+    row = (11, 'seg.wav', 0.9, 'Rozt_01', date(2026, 6, 1), datetime(2026, 6, 1, 5, 30),
+           os.path.join(wav_dir, 'seg.wav'), 'Parus major', None, None, 'Розточчя', None, None)
+    conn = MagicMock()
+    res = MagicMock()
+    res.fetchone.return_value = row
+    res.fetchall.return_value = []
+    conn.execute.return_value = res
+    cl = auth_client(role='admin')
+    with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
+        data = cl.get('/uk/api/verification/next-segment').get_json()
+    assert data['sample_rate'] == 24000

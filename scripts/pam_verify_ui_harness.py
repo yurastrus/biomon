@@ -5,7 +5,9 @@ PAM endpoints: touches no real database. Serves on http://127.0.0.1:5085
 (HARNESS_PORT overrides); open /__login first (fake admin, lands on the page).
 
 One real segment is served for every request: set HARNESS_PAM_SAMPLE to a
-folder with ``seg.png`` (spectrogram) and ``seg.flac`` (audio).
+folder with ``seg.png`` (spectrogram) and ``seg.flac`` (audio). Custom
+spectrogram views (2026-12-17) are rendered from that ``seg.flac``; band
+presets live in memory.
 
     venv/Scripts/python scripts/pam_verify_ui_harness.py
 """
@@ -61,7 +63,7 @@ def fake_segment(lang_code):
         'segment_id': 7, 'scientific_name': 'Erithacus rubecula',
         'species_display_name': SPECIES[lang_code][0],
         'location_name': 'PAM-05', 'recorded_date': '17.08.2026', 'recorded_time': '05:14:05',
-        'rights_holder': None, 'audio_url': '/__audio',
+        'rights_holder': None, 'audio_url': '/__audio', 'sample_rate': _sample_rate(),
     })
 
 
@@ -80,7 +82,63 @@ def fake_spectrogram(lang_code, segment_id):
     return send_from_directory(SAMPLE, 'seg.png')
 
 
+def _sample_rate():
+    from app.pam.spectro_view import sample_rate_of
+    return sample_rate_of(os.path.join(SAMPLE, 'seg.flac'))
+
+
+# Custom spectrograms: the real renderer on the sample file; presets kept in memory
+# (seeded like migration 0015), so saving and deleting work without pam_db.
+PRESETS = [
+    {'id': 1, 'name_uk': 'Сичик горобиний: пісня', 'name_en': 'Eurasian Pygmy Owl: song',
+     'bands': [[500, 4000], [2400, 3300], [1100, 1800]]},
+    {'id': 2, 'name_uk': 'Співочі птахи: 2–8 кГц', 'name_en': 'Songbirds: 2-8 kHz',
+     'bands': [[500, 11000], [2000, 8000]]},
+]
+
+
+def fake_view(lang_code, segment_id):
+    from flask import Response
+    from app.pam import spectro_view as sv
+    try:
+        view = sv.parse_view(request.args)
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+    print('VIEW', request.query_string.decode(), flush=True)
+    return Response(sv.render_view(os.path.join(SAMPLE, 'seg.flac'), view), mimetype='image/png')
+
+
+def _preset_out(p, lang_code):
+    return {**p, 'name': (p['name_en'] or p['name_uk']) if lang_code == 'en' else p['name_uk']}
+
+
+def fake_presets(lang_code):
+    return jsonify({'available': True, 'can_edit': True, 'presets': [_preset_out(p, lang_code) for p in PRESETS]})
+
+
+def fake_preset_create(lang_code):
+    from app.pam import spectro_view as sv
+    data = request.get_json(silent=True) or {}
+    try:
+        bands = sv.parse_bands(data.get('bands'))
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+    p = {'id': max([x['id'] for x in PRESETS] or [0]) + 1, 'name_uk': data.get('name_uk'),
+         'name_en': data.get('name_en') or None, 'bands': sv.preset_bands_json(bands)}
+    PRESETS.append(p)
+    return jsonify({'preset': _preset_out(p, lang_code)}), 201
+
+
+def fake_preset_delete(lang_code, preset_id):
+    PRESETS[:] = [p for p in PRESETS if p['id'] != preset_id]
+    return jsonify({'deleted': preset_id})
+
+
 app.view_functions['pam.verification_interface'] = fake_page
+app.view_functions['pam.serve_spectrogram_view'] = fake_view
+app.view_functions['pam.api_spectrogram_presets'] = fake_presets
+app.view_functions['pam.api_spectrogram_preset_create'] = fake_preset_create
+app.view_functions['pam.api_spectrogram_preset_delete'] = fake_preset_delete
 app.view_functions['pam.api_next_verification_segment'] = fake_segment
 app.view_functions['pam.api_verification_stats'] = fake_stats
 app.view_functions['pam.api_verification_filter_options'] = lambda lang_code: jsonify({})
