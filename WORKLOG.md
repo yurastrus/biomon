@@ -8494,3 +8494,13 @@ and a skipped segment shown again must bring the comment back.
 - Deployed 2026-12-17: pull (biomon ab6c9c2, shared-pam 17a8830), `init_pam_segment_comments --apply`
   (table created, 0 comments), `kill -HUP`. Service active; verify page 302 to anonymous, the comment
   route answers 405 to GET (registered, POST only), CT 200.
+
+### 2026-12-17 — Admin page for PAM verifier comments; stats bar only
+- `/<lang>/pam/admin/segment-comments` (admin): all comments newest first, 50 per page, filters by
+  author, species, text (ILIKE with `%`/`_` escaped). Card = spectrogram, audio, author, the author's
+  own answer (no vote = "no answer (skipped)"), "Verify" link for pending. Button with the count on the
+  PAM admin page. Code in `segment_comments.py`, template `pam_segment_comments.html`.
+- Owner's follow-ups on the verify page: the left column blocks were stuck together, now one 8 px gap
+  (~2 mm) between filters, stats and segment info; the "remaining" label removed from the bar, the
+  number moved into the popup.
+- Tests: admin list on pgserver (order, filters, literal %, access), no-table message.

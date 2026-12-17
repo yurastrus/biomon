@@ -175,3 +175,80 @@ def test_page_shows_comment_field_only_with_the_table(auth_client, enabled):
     left = html.index('class="left-panel"')
     assert left < html.index('id="user-stats"') < html.index('class="verification-main"')
     assert 'id="stats-popup"' in html
+
+
+# --- Admin list ------------------------------------------------------------------------
+
+def _admin_schema(eng):
+    with eng.begin() as c:
+        c.exec_driver_sql("""
+            CREATE TABLE IF NOT EXISTS species (species_id serial PRIMARY KEY, scientific_name text,
+                                                common_name_uk text, common_name_en text);
+            CREATE TABLE IF NOT EXISTS locations (location_id serial PRIMARY KEY, location_name text,
+                                                  location_name_en text);
+            CREATE TABLE IF NOT EXISTS recordings (recording_id serial PRIMARY KEY, location_id int);
+            CREATE TABLE IF NOT EXISTS segment_verifications (id serial PRIMARY KEY, segment_id bigint,
+                                                              user_id int, verification_result int);
+            ALTER TABLE segments ADD COLUMN IF NOT EXISTS species_id int,
+                ADD COLUMN IF NOT EXISTS recording_id int, ADD COLUMN IF NOT EXISTS filename text,
+                ADD COLUMN IF NOT EXISTS file_path text, ADD COLUMN IF NOT EXISTS recorded_date date,
+                ADD COLUMN IF NOT EXISTS recorded_time time, ADD COLUMN IF NOT EXISTS location_name text,
+                ADD COLUMN IF NOT EXISTS verification_count int, ADD COLUMN IF NOT EXISTS positive_verifications int;
+        """)
+        c.exec_driver_sql("TRUNCATE pam_segment_comments")
+        c.exec_driver_sql("INSERT INTO species (species_id, scientific_name, common_name_uk, common_name_en) VALUES "
+                          "(1, 'Glaucidium passerinum', 'Сичик-горобець', 'Eurasian Pygmy Owl'), "
+                          "(2, 'Strix aluco', 'Сова сіра', 'Tawny Owl') ON CONFLICT DO NOTHING")
+        c.exec_driver_sql("INSERT INTO locations VALUES (1, 'Верещиця', 'Vereshchytsia') ON CONFLICT DO NOTHING")
+        c.exec_driver_sql("INSERT INTO recordings VALUES (1, 1) ON CONFLICT DO NOTHING")
+        c.exec_driver_sql("INSERT INTO segments (id, status) VALUES (10, 'pending'), (11, 'completed') "
+                          "ON CONFLICT (id) DO NOTHING")
+        c.exec_driver_sql("UPDATE segments SET species_id = 1, recording_id = 1, filename = 'a.wav' WHERE id = 10")
+        c.exec_driver_sql("UPDATE segments SET species_id = 2, recording_id = 1, filename = 'b.wav' WHERE id = 11")
+
+
+def test_admin_list(pg_engine, auth_client, app):
+    from app.models import User
+    _apply(pg_engine)
+    _admin_schema(pg_engine)
+    verifier = auth_client(role='pam_verifier', username='commenter')
+    uid = User.query.filter_by(username='commenter').one().id
+    with pg_engine.begin() as c:
+        from sqlalchemy import text
+        c.execute(text("INSERT INTO pam_segment_comments (segment_id, user_id, comment, updated_at) VALUES "
+                       "(10, :u, :a, now() - interval '1 hour'), (11, :u, :b, now())"),
+                  {'u': uid, 'a': 'чути ще дятла 50%', 'b': 'переплутано з сичем'})
+        c.exec_driver_sql(f"INSERT INTO segment_verifications (segment_id, user_id, verification_result) VALUES (11, {uid}, 0)")
+
+    from flask import g
+    url = '/uk/pam/admin/segment-comments'
+    with patch('app.pam.segment_comments.get_pam_db_connection', side_effect=lambda: pg_engine.connect()):
+        g.pop('_login_user', None)
+        assert verifier.get(url).status_code in (302, 403)          # admins only
+        admin = auth_client(role='admin', username='comments_admin')
+        g.pop('_login_user', None)
+        html = admin.get(url).get_data(as_text=True)
+        assert 'переплутано з сичем' in html and 'чути ще дятла 50%' in html
+        assert html.index('переплутано з сичем') < html.index('чути ще дятла')   # newest first
+        assert 'commenter' in html
+        assert 'без відповіді (пропущено)' in html and 'відповідь</span>' not in html
+        assert 'Верещиця' in html and 'Сичик-горобець (Glaucidium passerinum)' in html
+        g.pop('_login_user', None)
+        only_owl = admin.get(url + '?species_id=1').get_data(as_text=True)
+        assert 'чути ще дятла' in only_owl and 'переплутано з сичем' not in only_owl
+        g.pop('_login_user', None)
+        by_text = admin.get(url + '?q=50%25').get_data(as_text=True)    # % is literal, not a wildcard
+        assert 'чути ще дятла' in by_text and 'переплутано з сичем' not in by_text
+        g.pop('_login_user', None)
+        assert 'Коментарів не знайдено' in admin.get(url + f'?user_id={uid + 999}').get_data(as_text=True)
+        with pg_engine.connect() as c:
+            assert sc.count_comments(c) == 2
+
+
+def test_admin_list_without_the_table(auth_client):
+    conn = MagicMock()
+    conn.execute.return_value.scalar.return_value = False
+    cl = auth_client(role='admin')
+    with patch('app.pam.segment_comments.get_pam_db_connection', return_value=conn):
+        html = cl.get('/uk/pam/admin/segment-comments').get_data(as_text=True)
+    assert 'Таблиці коментарів ще немає' in html
