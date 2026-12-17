@@ -3,6 +3,31 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-17: Series photo viewer on phones (shared-ct, not deployed)
+
+**Why.** `/observation/<id>/photo/<n>` opened badly on phones.
+
+**Root cause.** In the <=992 px block `.photo-display-section { height: 60vh }`
+lost to the base `flex: 1`: in a column with an auto-height parent the zero flex
+basis beat `height`, so the photo box collapsed to ~0 px and the frame never
+fitted. Also: the info column was ordered above the photo (`order: -1`, 40vh
+nested scroll), only mouse events were handled, every frame loaded the full
+original and the arrows reloaded the page, the copyright line sat inside the
+black overflow box under the zoom buttons.
+
+**Changes.** `photo_viewer.html` (script rewritten): thumbnail first, original
+swapped in at once on wide screens and on first zoom on phones / data-saver
+(same on-screen size, no jump); pointer events: drag to pan, pinch, horizontal
+swipe, double tap; neighbour thumbnails prefetched; load error message; zoom %
+is now relative to "fits the box" (100%). CSS: `flex: none` + 70dvh, photo
+before the info column, bigger touch targets, `touch-action: pan-y` (none when
+zoomed), copyright moved under the box. `_send_photo_file`: `Cache-Control:
+private, max-age=3600`. CSS cache `?v=67`. One new msgid (camera_traps domain).
+Tests: `tests/test_ct_photo_viewer_mobile.py`. Checked in the browser pane at
+375 px with a static harness and synthetic pointer events, not on a real phone.
+
+**Next.** Deploy: submodule `shared-ct` -> pointers in biomon and myproject, HUP.
+
 ## 2026-12-17: Coordinate quality of CT and PAM locations (deployed 2026-12-17)
 
 **Why.** Several national parks have camera-trap photo sets without camera
