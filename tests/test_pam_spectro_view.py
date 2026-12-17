@@ -317,8 +317,8 @@ def test_presets_lifecycle(pg_engine, auth_client):
         _apply_migration(pg_engine)
         _apply_migration(pg_engine)              # idempotent, no duplicate seed
         data = verifier.get('/uk/api/pam/spectrogram-presets').get_json()
-        assert data['available'] and len(data['presets']) == 6
-        owl = next(p for p in data['presets'] if p['name_uk'] == 'Сичик горобиний: пісня')
+        assert data['available'] and len(data['presets']) == 2
+        owl = next(p for p in data['presets'] if p['name_uk'] == 'Сичик-горобець: пісня')
         assert owl['bands'] == [[500, 4000], [2400, 3300], [1100, 1800]]
         en = admin.get('/en/api/pam/spectrogram-presets').get_json()
         assert any(p['name'] == 'Eurasian Pygmy Owl: song' for p in en['presets']) and en['can_edit']
@@ -351,11 +351,11 @@ def test_presets_lifecycle(pg_engine, auth_client):
         assert admin.delete(f"/uk/api/pam/spectrogram-presets/{owl['id']}").status_code == 200
         _apply_migration(pg_engine)
         names = [p['name_uk'] for p in verifier.get('/uk/api/pam/spectrogram-presets').get_json()['presets']]
-        assert 'Сичик горобиний: пісня' not in names and len(names) == 5
+        assert 'Сичик-горобець: пісня' not in names and len(names) == 1
 
 
 def test_personal_presets_and_settings(pg_engine, auth_client):
-    """Runs after test_presets_lifecycle on the same database (0015 applied, 5 global presets)."""
+    """Runs after test_presets_lifecycle on the same database (0015 applied, 1 global preset)."""
     _apply_migration(pg_engine, personal=True)
     _apply_migration(pg_engine, personal=True)           # idempotent
     anna = _Fresh(auth_client(role='pam_verifier', username='anna'))
@@ -370,7 +370,7 @@ def test_personal_presets_and_settings(pg_engine, auth_client):
         n_global = len(data['presets'])
 
         # A verifier saves a personal preset; the same name may exist globally and for others.
-        resp = anna.post(url, json={'name_uk': 'Огляд птахів: 0,2–10 кГц і два наближення',
+        resp = anna.post(url, json={'name_uk': 'Сичик-горобець: самка, пташенята',
                                     'bands': [[300, 6000]]})
         assert resp.status_code == 201
         mine = resp.get_json()['preset']

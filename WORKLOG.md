@@ -8456,3 +8456,10 @@ beyond it), shrunk so all strips fit 5 in (`MAX_PLOT_IN`), each strip at least 0
 readable ticks; it then breaks the common scale slightly). One band keeps the default 3 in image.
 Pygmy Owl song: 7 cm / 1.8 cm / 1.5 cm. Constants are the knobs to tune. Fewer y ticks on short strips.
 shared-pam ba7ee6c, biomon 36e6266; deployed by pull + HUP (no DB change), service active.
+
+### 2026-12-17 — global presets regrouped on prod
+Owner's request: only the Pygmy Owl presets stay global, renamed "Сичик-горобець: …" (not "Сичик
+горобиний"); the other four seeds (bird overview, songbirds, large owls, Scops Owl) moved to the owner's
+personal presets (user id 1, yurastrus). Done by two UPDATEs in pam_db (log
+`logs/spectro_presets_regroup_*.log` on the server). Migration 0015 seed changed to match for fresh
+databases; tests and harness renamed.

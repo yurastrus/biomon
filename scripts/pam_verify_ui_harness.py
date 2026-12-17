@@ -91,7 +91,7 @@ def _sample_rate():
 # Custom spectrograms: the real renderer on the sample file; presets kept in memory
 # (seeded like migration 0015), so saving and deleting work without pam_db.
 PRESETS = [
-    {'id': 1, 'name_uk': 'Сичик горобиний: пісня', 'name_en': 'Eurasian Pygmy Owl: song',
+    {'id': 1, 'name_uk': 'Сичик-горобець: пісня', 'name_en': 'Eurasian Pygmy Owl: song',
      'bands': [[500, 4000], [2400, 3300], [1100, 1800]]},
     {'id': 2, 'name_uk': 'Співочі птахи: 2–8 кГц', 'name_en': 'Songbirds: 2-8 kHz',
      'bands': [[500, 11000], [2000, 8000]]},
