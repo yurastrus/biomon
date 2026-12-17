@@ -1346,3 +1346,17 @@ def test_header_buttons_share_one_flex_row():
     css = open(os.path.join(root, 'static', 'css', 'camera_traps.css'), encoding='utf-8').read()
     assert '<div class="ct-header-actions">' in html
     assert '.ct-manage-locs .ct-header-actions { display: flex;' in css
+
+
+def test_right_panel_form_kit_in_both_modules():
+    """Both manage-locations pages use Bootstrap class names without Bootstrap;
+    each module carries its own scoped form styles for the right panel, and
+    the hidden attribute must still win there (coordinate-quality sub-fields)."""
+    import os
+    root = os.path.join(os.path.dirname(__file__), '..', 'app')
+    for rel, scope in (('camera_traps/static/css/camera_traps.css', '.ct-manage-locs'),
+                       ('pam/static/css/pam_style.css', '.locations-manager-page')):
+        css = open(os.path.join(root, rel), encoding='utf-8').read()
+        assert css.count('right panel form kit') == 1, rel
+        assert f'{scope} .right-panel .form-control,' in css, rel
+        assert f'{scope} .right-panel [hidden] {{ display: none !important; }}' in css, rel
