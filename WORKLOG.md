@@ -8491,3 +8491,6 @@ and a skipped segment shown again must bring the comment back.
 - Tests: new `tests/test_pam_segment_comments.py` (pgserver lifecycle, skip endpoint, submit, page);
   queue tests now skip the comment lookup when they read "the last SQL". Harness checked at 1280 px:
   textarea width matches the buttons, comment saved on skip and comes back, sent with Yes.
+- Deployed 2026-12-17: pull (biomon ab6c9c2, shared-pam 17a8830), `init_pam_segment_comments --apply`
+  (table created, 0 comments), `kill -HUP`. Service active; verify page 302 to anonymous, the comment
+  route answers 405 to GET (registered, POST only), CT 200.
