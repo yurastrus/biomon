@@ -8506,3 +8506,13 @@ and a skipped segment shown again must bring the comment back.
 - Tests: admin list on pgserver (order, filters, literal %, access), no-table message.
 - Deployed 2026-12-17: pull (biomon e50cf75, shared-pam 2289070), `kill -HUP`; no DB change. Service
   active, admin comments page 302 to anonymous (registered), CT 200.
+
+### 2026-12-17 — Pointer read-out on PAM verify spectrograms
+- Owner's request: a tiny popup with the pointer's time and frequency over the spectrogram.
+- `spectro_view.vertical_layout(bands, nyquist)` gives each strip's top/bottom as image fractions;
+  `PamSpectro.layoutFor/pointerAt` in spectro_view.js mirror it (parsing `bands` from the image URL,
+  so the read-out follows the image on screen, not the controls). Default cached image: linear
+  0..Nyquist, axes 20 %..95 % of the height. Frequency needs `sample_rate` from the segment JSON.
+- Label "4,95 с · 4 040 Гц" (Hz rounded to 10), flips left near the right edge, hidden in margins.
+- Tests: rendered PNG strip edges vs vertical_layout (3 band sets), JS constants parity. Harness:
+  JS layout identical to Python for the owl preset; read-out values checked at known points.

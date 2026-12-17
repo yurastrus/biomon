@@ -474,3 +474,49 @@ def test_next_segment_reports_the_sample_rate(auth_client, app, wav_dir):
     with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
         data = cl.get('/uk/api/verification/next-segment').get_json()
     assert data['sample_rate'] == 24000
+
+
+# --- Pointer read-out (2026-12-17) -------------------------------------------------
+
+@pytest.mark.parametrize('bands', ['500-4000,2400-3300,1100-1800', '200-10000,2500-8000', None])
+def test_vertical_layout_matches_the_rendered_strips(wav_dir, bands):
+    """Strip edges from vertical_layout sit where render_view draws the axes."""
+    view = sv.parse_view({'cmap': 'gray_inv', **({'bands': bands} if bands else {})})
+    png = sv.render_view(os.path.join(wav_dir, 'seg.wav'), view)
+    img = np.asarray(Image.open(io.BytesIO(png)).convert('L')).astype(int)
+    # The left spine is a black line along each strip, unlike the plot content
+    # (white-on-black can have white rows).
+    x = round(sv.AXES_LEFT * img.shape[1])
+    dark = (img[:, x - 1:x + 2] < 128).any(axis=1)
+    runs, start = [], None                      # vertical runs along the spine = plot strips
+    for y, d in enumerate(dark):
+        if d and start is None:
+            start = y
+        elif not d and start is not None:
+            runs.append((start, y))
+            start = None
+    if start is not None:
+        runs.append((start, len(dark)))
+    runs = [r for r in runs if r[1] - r[0] > 10]    # drop tick labels under the plot
+    layout = sv.vertical_layout(view.bands, 12000)
+    assert len(runs) == len(layout)
+    h = img.shape[0]
+    for (top, bottom), (_lo, _hi, ftop, fbottom) in zip(runs, layout):
+        assert abs(top - ftop * h) <= 2
+        # The x tick at 0 s hangs ~5 px below each strip's spine.
+        assert 0 <= bottom - fbottom * h <= 8
+
+
+def test_pointer_readout_mirrors_the_python_layout():
+    """spectro_view.js layoutFor() repeats the Python constants; keep them in step."""
+    js = (ROOT / 'app/pam/static/js/spectro_view.js').read_text(encoding='utf-8')
+    for name, value in [('HZ_PER_CM', sv.HZ_PER_CM), ('MAX_PLOT_IN', sv.MAX_PLOT_IN),
+                        ('MIN_STRIP_IN', sv.MIN_STRIP_IN), ('STRIP_GAP_IN', sv.STRIP_GAP_IN),
+                        ('SINGLE_STRIP_IN', sv.SINGLE_STRIP_IN), ('BOTTOM_MARGIN_IN', sv.BOTTOM_MARGIN_IN),
+                        ('TOP_MARGIN_IN', sv.TOP_MARGIN_IN), ('PLOT_LEFT', sv.AXES_LEFT),
+                        ('PLOT_RIGHT', sv.AXES_RIGHT), ('DEFAULT_AXES_TOP', sv.DEFAULT_AXES_TOP),
+                        ('DEFAULT_AXES_BOTTOM', sv.DEFAULT_AXES_BOTTOM)]:
+        m = re.search(r'\b' + name + r'\s*=\s*([0-9.]+)', js)
+        assert m and float(m.group(1)) == float(value), name
+    html = TEMPLATE.read_text(encoding='utf-8')
+    assert 'id="spectro-pointer"' in html and 'PamSpectro.pointerAt(' in html
