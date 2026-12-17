@@ -163,13 +163,13 @@ def _conn(row):
 
 def test_view_route_renders_for_a_visible_segment(auth_client, app, wav_dir, monkeypatch):
     monkeypatch.setitem(app.config, 'PAM_UPLOAD_PATH', wav_dir)
-    conn, captured = _conn((os.path.join(wav_dir, 'seg.wav'),))
+    conn, captured = _conn((os.path.join(wav_dir, 'seg.wav'), None))
     cl = auth_client(role='pam_verifier')
     with patch('app.pam.spectro_routes.get_pam_db_connection', return_value=conn):
         resp = cl.get('/uk/audio/spectrograms/5/view?bands=1000-2000&cmap=gray&denoise=1')
     assert resp.status_code == 200
     assert resp.mimetype == 'image/png'
-    # Same access rule as the queue: location access and the species' required role.
+    # Same access rule as the queue: location access (SQL) and the species' required role.
     assert 'required_role' in captured['sql']
     assert 'visibility_level = 0' in captured['sql']
     assert captured['params']['segment_id'] == 5
@@ -192,6 +192,52 @@ def test_view_route_rejects_bad_parameters(auth_client):
 def test_view_route_needs_the_verifier_role(auth_client):
     cl = auth_client(role='ct_verifier')
     assert cl.get('/uk/audio/spectrograms/5/view?cmap=gray').status_code == 403
+
+
+# --- Access on the older audio / spectrogram routes (2026-12-17) ---------------------
+
+@pytest.mark.parametrize('url', ['/uk/audio/segments/5', '/uk/audio/spectrograms/5'])
+def test_old_routes_hide_segments_outside_access(auth_client, url):
+    """A segment outside the user's locations is a 404 (it used to be served by id)."""
+    conn, captured = _conn(None)
+    cl = auth_client(role='pam_verifier')
+    with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
+        assert cl.get(url).status_code == 404
+    assert 'visibility_level = 0' in captured['sql']
+
+
+@pytest.mark.parametrize('role, required, status', [
+    ('pam_verifier', None, 200),
+    ('pam_verifier', 'pam_verifier', 200),
+    ('manager', 'pam_verifier', 200),      # the hierarchy counts: a manager holds pam_verifier
+    ('pam_verifier', 'admin', 404),        # a species reserved for admins
+    ('admin', 'admin', 200),
+])
+def test_old_audio_route_follows_required_role(auth_client, app, wav_dir, monkeypatch, role, required, status):
+    monkeypatch.setitem(app.config, 'PAM_UPLOAD_PATH', wav_dir)
+    conn, _ = _conn((os.path.join(wav_dir, 'seg.wav'), required))
+    cl = auth_client(role=role)
+    with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
+        assert cl.get('/uk/audio/segments/5').status_code == status
+
+
+def test_old_spectrogram_route_serves_an_accessible_segment(auth_client, app, wav_dir, monkeypatch):
+    monkeypatch.setitem(app.config, 'PAM_UPLOAD_PATH', wav_dir)
+    seg = os.path.join(wav_dir, 'seg.wav')
+    open(os.path.join(wav_dir, 'seg.png'), 'wb').write(b'\x89PNG\r\n\x1a\n')    # cached default image
+    conn, _ = _conn((seg, None))
+    cl = auth_client(role='pam_verifier')
+    with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
+        resp = cl.get('/uk/audio/spectrograms/5')
+    assert resp.status_code == 200 and resp.mimetype == 'image/png'
+
+
+def test_path_outside_base_is_403_not_500(auth_client, app, wav_dir, tmp_path, monkeypatch):
+    monkeypatch.setitem(app.config, 'PAM_UPLOAD_PATH', str(tmp_path / 'elsewhere'))
+    conn, _ = _conn((os.path.join(wav_dir, 'seg.wav'), None))
+    cl = auth_client(role='admin')
+    with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
+        assert cl.get('/uk/audio/segments/5').status_code == 403
 
 
 # --- Presets on PostgreSQL ---------------------------------------------------------
