@@ -8348,3 +8348,18 @@ On the owner's request ("graceful deploy"): server `git pull` + submodule update
 (no restart). Admin smoke via test_client, read only: page 200 with the panel, presets 6, next segment
 `sample_rate` 24000, default image 200, two custom views 200 in 0.16-0.2 s, bad bands 400. Journal: only
 the normal HUP SIGTERM lines. Log: `logs/deploy_spectro_view_biomon_*.log` on the server. myproject has no PAM.
+
+### 2026-12-17 — segment audio/spectrogram routes follow the queue's access rule
+On the owner's go: `/audio/segments/<id>` and `/audio/spectrograms/<id>` used to serve any segment
+by id to any PAM verifier. Now they (and the custom view route) go through
+`routes.segment_file_for_current_user`: the queue's location access (`_segment_access_sql`) plus the
+species' `required_role` checked with `has_role` (role hierarchy). Found on the way: comparing raw role
+names in SQL would refuse a manager without an explicit pam_verifier role (prod: all 147 restricted
+species have required_role = pam_verifier), so the custom view route from earlier today had that bug for
+managers; fixed by the shared helper. 403/404 inside these routes no longer become 500.
+Only users of these routes: the verify page (its queue already uses the same access rule) and the
+admin flagged list. Tests: 1419 PAM-related passed. shared-pam 627819d + c7a4316, biomon a2b01c9.
+Not deployed yet at the time of writing.
+Note: another session is working in shared-pam at the same time (uncommitted coord-quality files) and
+named its migration `0015_coordinate_quality.sql`; `0015_spectrogram_presets.sql` is already committed
+and applied, so that one should become 0016.
