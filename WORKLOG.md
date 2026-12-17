@@ -8447,3 +8447,12 @@ the database.
   on prod this time.
 - Note for the parallel shared-pam session: migration numbers 0015 and 0016 are now taken; its
   `0015_coordinate_quality.sql` should become 0017.
+
+### 2026-12-17 — band strips proportional to band width (deployed)
+Owner's remark (forwarded from another session, with a Pygmy Owl screenshot): all strips had the same
+height, so the 3.5 kHz overview and the 0.7 kHz zoom looked equally tall. Now `spectro_view.strip_heights`
+gives every strip one vertical scale: at most 500 Hz per cm (`HZ_PER_CM`, narrow sets are not stretched
+beyond it), shrunk so all strips fit 5 in (`MAX_PLOT_IN`), each strip at least 0.6 in (`MIN_STRIP_IN`,
+readable ticks; it then breaks the common scale slightly). One band keeps the default 3 in image.
+Pygmy Owl song: 7 cm / 1.8 cm / 1.5 cm. Constants are the knobs to tune. Fewer y ticks on short strips.
+shared-pam ba7ee6c, biomon 36e6266; deployed by pull + HUP (no DB change), service active.
