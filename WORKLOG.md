@@ -3,6 +3,64 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-17: Coordinate quality of CT and PAM locations (not deployed)
+
+**Why.** Several national parks have camera-trap photo sets without camera
+positions. Hung on the centre of the territory they can still feed trends,
+diel activity, seasons and institution totals, but must stay off maps and out
+of every analysis placed by the point.
+
+**Decisions (agreed in chat).**
+- Two columns, not one: `coordinate_uncertainty_m` (whole metres) and
+  `coordinate_category` (`exact` / `territory_centroid`). The number alone does
+  not say a point was invented. Legacy value 20 m (what the exports always
+  wrote), so exports and results stay identical; the owner's first estimate of
+  30 m for smartphone points was dropped for that reason.
+- Spatial filter = category `exact` AND uncertainty <= 1/4 of the spatial unit
+  (250 m for the 1 km grid). The owner's point: a centroid may sit far from the
+  camera even when its radius fits a cell, so the unit itself is too loose.
+- Centroids are precomputed per institution and per isolated massif into a
+  reference table (`territory_centroids`), not created as empty locations
+  (they would show up in every location list, map and service plan).
+- Same coordinates are allowed only for centroids, one location per physical
+  camera: photos have no deployment FK, a series reaches its deployment by
+  location and date, and camera-days are a union per location, so parallel
+  cameras on one location would merge their effort. Time-separated deployments
+  can still share one location.
+
+**What.**
+- `coord_quality.py` in shared-ct and shared-pam (independent copies), DDL via
+  `scripts/init_coord_quality.py` (dry run / `--apply`), PAM migration 0015.
+- `TerritoryCentroid` model; `scripts/build_territory_centroids.py` from the
+  geodata boundaries (`report_kit.suggest_boundary` + OVERRIDES for Roztochia).
+  Dry run on prod geodata: 23 institutions, 35 points (Carpathian BR 6 massifs,
+  Rivne SNR 3, Zacharovanyi Krai 2), log `logs/territory_centroids_dryrun_20261217.log`.
+- Filters: CT and PAM gap pages, CT dashboard and species maps, CT biotope
+  auto-assignment (radius), SDM `read_camera_locations` (shared-sdm), report
+  maps in both modules (totals keep every location, table marks `≈`).
+- Exports: DwC (CT, PAM) and Camtrap DP take the column; centroid rows get
+  their own `georeferenceSources` text; the CSV column set is unchanged.
+- API: `_location_quality` in CT `routes.py` for create (upload pages), admin
+  create and update; `GET /api/territory-centroids`. Form block
+  `_coord_quality_fields.html` + `static/js/coord_quality.js` on upload-fast,
+  upload-video, manage-locations. CT translations (19 strings).
+- Tests `tests/test_coord_quality.py` (pgserver DDL, API, geometry, readers),
+  fixtures of old gap tests updated to the new column list, manage-locations
+  page test. Harness `upload-fast-map-ui` got fake centroid/create endpoints;
+  checked in the browser: presets, manual metres, centroid fill and lock.
+- `scripts/check_coord_quality_schema.py`: schema-only copy of prod ct_db and
+  pam_db in pgserver, init applied twice, endpoints and readers exercised:
+  ALL OK (`logs/check_coord_quality_schema_20261217.log`).
+
+**Not done.** Nothing applied to prod (init and centroid scripts only dry
+run). PAM readers not filtered yet (co-occurrence, biotopes, map endpoints,
+SDM PAM atlas): no PAM centroid can exist until PAM gets the form. Deployment
+import does not warn about overlapping deployments on a centroid location.
+
+**Deploy order.** `scripts.init_coord_quality --apply` before the code →
+`scripts.build_territory_centroids --apply` → shared-ct, shared-pam,
+shared-sdm pointers in biomon and myproject → HUP both.
+
 ## 2026-12-16: PAM ecoregion moved from the institution to the location
 
 **Why.** Пляшівка-1 (pam_db location 512) stands in Male Polissia but showed up
@@ -8363,3 +8421,29 @@ Not deployed yet at the time of writing.
 Note: another session is working in shared-pam at the same time (uncommitted coord-quality files) and
 named its migration `0015_coordinate_quality.sql`; `0015_spectrogram_presets.sql` is already committed
 and applied, so that one should become 0016.
+
+### 2026-12-17 — personal spectrogram presets, per-user saved settings (deployed)
+Owner's request: any verifier may save presets for themself; each sees global + own; the admin saves
+either "only for me" or "for everyone"; colour preferences should survive between sessions; presets in
+the database.
+- Migration `0016_spectrogram_user_presets.sql` (applied by `scripts.init_pam_spectrogram_presets`):
+  `pam_spectrogram_presets.owner_user_id` (NULL = global), the old UNIQUE(name_uk) replaced by two partial
+  unique indexes (global names; per-owner names), new table `pam_spectrogram_user_settings` (one JSON
+  row per user: bands, presetId, cmap, denoise, contrast, cleanAudio, theme; validated by
+  `spectro_routes.clean_settings`).
+- API: POST presets takes `scope` mine/global (global admin-only; admin POST without scope = global, so
+  a page cached before the deploy still works); personal limit 30; DELETE of someone else's personal
+  preset is a 404. `GET/PUT /api/pam/spectrogram-settings`. The verify page reads the settings into
+  `cfg.savedSettings`, so the first image already uses them; JS PUTs one second after the last change.
+  localStorage remains the fallback.
+- Decision: settings saved server-side rather than only in localStorage because "between sessions" for
+  volunteers often means another browser or device.
+- Tests: 1423 PAM-related passed (new: personal presets and settings on pgserver). Harness checked:
+  grouped list (Загальні / Мої), admin scope choice, settings restored from the server after clearing
+  localStorage, no console errors.
+- Deployed together with the media-route access fix above: pull (biomon 1dab148, shared-pam a8a54a8),
+  `init_pam_spectrogram_presets --apply` (6 global presets kept, personal schema ready), `kill -HUP`.
+  Smoke: service active, routes answer 302 to anonymous, CT 200, journal clean. No authenticated smoke
+  on prod this time.
+- Note for the parallel shared-pam session: migration numbers 0015 and 0016 are now taken; its
+  `0015_coordinate_quality.sql` should become 0017.
