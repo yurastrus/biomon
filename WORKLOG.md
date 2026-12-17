@@ -8504,3 +8504,5 @@ and a skipped segment shown again must bring the comment back.
   (~2 mm) between filters, stats and segment info; the "remaining" label removed from the bar, the
   number moved into the popup.
 - Tests: admin list on pgserver (order, filters, literal %, access), no-table message.
+- Deployed 2026-12-17: pull (biomon e50cf75, shared-pam 2289070), `kill -HUP`; no DB change. Service
+  active, admin comments page 302 to anonymous (registered), CT 200.
