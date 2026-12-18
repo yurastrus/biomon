@@ -8543,3 +8543,10 @@ and a skipped segment shown again must bring the comment back.
   JS layout identical to Python for the owl preset; read-out values checked at known points.
 - Deployed 2026-12-17: pull (biomon 15e7c77, shared-pam 04c2dab), `kill -HUP`; no DB change. Service
   active, served spectro_view.js contains the read-out, CT 200.
+
+### 2026-12-18 — Ctrl+0 on /identify: Empty + send
+- Owner's request: a hotkey that picks "Пусто" and submits at once.
+- `identification.html` (shared-ct): Ctrl/Cmd+0 handled next to Ctrl+Enter (works from anywhere, even with
+  hotkeys off). Clears chips/tags/count, checks species value -1, then the same unseen-photo guard as
+  Ctrl+Enter, then clicks Send. Help-table row + EN translation (camera_traps domain compiled).
+- shared-ct 7257eb1. Tests: test_ct_identify_hotkeys (5 passed); browser behaviour not exercised.
