@@ -8550,3 +8550,6 @@ and a skipped segment shown again must bring the comment back.
   hotkeys off). Clears chips/tags/count, checks species value -1, then the same unseen-photo guard as
   Ctrl+Enter, then clicks Send. Help-table row + EN translation (camera_traps domain compiled).
 - shared-ct 7257eb1. Tests: test_ct_identify_hotkeys (5 passed); browser behaviour not exercised.
+
+### 2026-12-18 — bulk signature request
+On the owner's request, request_signature was run for every user with something to sign except ids 76 and 20 (asked on 2026-12-14): 86 targets, 72 emails sent (0 failures), 14 without email (window opened, they see the agreement after login). Deadline 2027-01-01 (14 days). Log: `logs/bulk_request_agreements_20261218.log`.
