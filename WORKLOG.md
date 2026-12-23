@@ -8761,3 +8761,14 @@ Excel row (1014), location (813) and deployment (1071) into exactly one class an
 
 - 2026-12-23, approved by the user: `qc_no_data_uploaded_by_pa` of KNNP 1820 winter 2023-24 set to false as a DB correction (new
   `scripts/correct_ct_deployment.py`, row in `deployment_corrections`; Excel untouched). A refresh dry run keeps it.
+
+- 2026-12-23: 11 points with photos but without `uploaded` in Excel checked by independent signs (coordinates, camera number stamped on the frames,
+  dates, number of photos against Excel, copies elsewhere). Marked only where all agree: Cheremoskyi 1602 summer 2023 (432 triggers = Excel, stamp 1602,
+  same first and last day) and KNNP 1820 winter 2023-24 (160 = Excel, stamp 1820). Two status cells changed, nothing else (diff checked). Not marked:
+  - Gorhany 2306 winter 23-24: loc 139 has 108 photos, loc 140 (2302) has 126 and its frames are stamped 23060; Excel says 126 for 2306 and 108 for 2302.
+    The photos of 2302 and 2306 may be swapped; the Excel notes point both ways. Ask the park, do not move anything.
+  - Cheremoskyi 1601 summer 23: stamp and dates fit, 299 photos against 471. File numbers start at I_00275.
+  - KNNP 1815 summer 23: stamp fits, but dates are 2022, Excel has no dates and says 64 photos (DB 374).
+  - Pushcha Radzivila 2703: 6713 photos, the Excel folder list adds up to 9711, that is three folders of 999 and one photo more. 2714: 999 of 1000,
+    dates fit, stamp cannot be checked (archived). 2709: 50 of 50, no time on the photos. 2701: 21 photos, clock in 2020.
+  - Verkhovynskyi PRK3 (loc 203, named 8): 745 lapse frames, Excel says nothing was sent; frames archived. Nobelskyi 0913: 141 of 44,300, "stolen".
