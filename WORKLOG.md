@@ -8753,3 +8753,8 @@ Excel row (1014), location (813) and deployment (1071) into exactly one class an
   Loc 2879 "Горбки, по дорозі до Галсільлісу" (325 series) has no institution.
 - Clean: no photo twice inside a location, no series without photos, no photo without a series, no date mismatch except 98 series with a hand-corrected year.
 - Not covered: archives that are only on Nextcloud cannot be compared file by file; clocks were checked by day/night only.
+
+- 2026-12-23, approved by the user: the 6 deployments linked to their locations (`scripts/link_ct_deployments_20261223.py`, APPLIED) and KNNP 1820 winter 2023-24
+  uploaded to loc 3137: 275 files (160 triggers + 115 lapse), batch 08def2e0-28d9-472d-89cc-f94e5f5ac6e1, offset 0 (day/night frames fit the stamps).
+  Checked for copies first: 275 different files, none of them (name + second) anywhere in the DB; afterwards 275 unique rows. Log
+  `logs/server_upload_1820_20261223.log`. The deployment still carries Excel's "no data uploaded by PA", so its days do not count as effort.
