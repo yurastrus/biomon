@@ -8758,3 +8758,6 @@ Excel row (1014), location (813) and deployment (1071) into exactly one class an
   uploaded to loc 3137: 275 files (160 triggers + 115 lapse), batch 08def2e0-28d9-472d-89cc-f94e5f5ac6e1, offset 0 (day/night frames fit the stamps).
   Checked for copies first: 275 different files, none of them (name + second) anywhere in the DB; afterwards 275 unique rows. Log
   `logs/server_upload_1820_20261223.log`. The deployment still carries Excel's "no data uploaded by PA", so its days do not count as effort.
+
+- 2026-12-23, approved by the user: `qc_no_data_uploaded_by_pa` of KNNP 1820 winter 2023-24 set to false as a DB correction (new
+  `scripts/correct_ct_deployment.py`, row in `deployment_corrections`; Excel untouched). A refresh dry run keeps it.
