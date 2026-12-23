@@ -8692,3 +8692,12 @@ Clocks and dates, second pass (2026-12-23, user: "try the ones without a guarant
   files. 935 frames of Vyzhnytskyi 2203 summer 2024 before the installation day 21.08 (house and car, people; the few votes for roe deer, bird
   and dog were on frames of a ceiling), 12 copies of Hutsulshchyna 10160 in 10180, 6 copies of KBR 17280 in 17250; the originals stay in their own
   locations. All deleted rows, votes included: `logs/deleted_ct_2203_and_copies_*.json`. Analytics not recalculated yet (user does it).
+
+Synevyr winter 2023-24 originals (2026-12-23, `01_Original_Upload/Synevyr NNP.zip`, 2,725 photos read inside the zip, nothing extracted or changed):
+
+- 1901 (1,133), 1902 (152), 1906 (136), also 1911, 1912, 1913: every distinct photo is already in ct_db (matched by file name and camera time;
+  four files of 1901 named "copy" by the park are there under a cleaned name). Nothing to upload.
+- 1903 (147 photos) and 1908 (268) are in the archive but not in ct_db: no coordinates in Excel or in the park table, status "not ready for upload".
+  Coordinates of later seasons must not be reused: the views differ and the other six cameras moved 0.4-6 km between that winter and summer 2024.
+  When coordinates come: both clocks are 12 h off (daily control frames at 22:55 and 01:07 are in daylight).
+- 1904, 1907, 1910, 1914, 1916: no photos in the archive, the park table gives 0 photos. 1915: one control frame only.
