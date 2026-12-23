@@ -8553,3 +8553,58 @@ and a skipped segment shown again must bring the comment back.
 
 ### 2026-12-18 — bulk signature request
 On the owner's request, request_signature was run for every user with something to sign except ids 76 and 20 (asked on 2026-12-14): 86 targets, 72 emails sent (0 failures), 14 without email (window opened, they see the agreement after login). Deadline 2027-01-01 (14 days). Log: `logs/bulk_request_agreements_20261218.log`.
+
+## 2026-12-22 — Six leftover ARD deployments checked (SMM_2024, WLCM_2024-25, SMM_2025)
+
+- Already in ct_db, every disk file matched by filename + EXIF time, Excel status stale: KBR 1702 winter 24-25 (loc 1370, 87/87), KBR 1717 winter 24-25 (1381, 317/317), Synohora 2610 summer 2025 (1552, 90/90; lapse only, its `100CUDDY` is empty on disk, so the 32 trigger photos never came from the park).
+- Uploaded: Verkhovynskyi DOB 3 summer 2024 → loc 3229, batch a36ec1c4, offset 0, 109 photos (24 trigger + 85 lapse), 89 series, 0 duplicates. Held on 2026-11-06 for the `DOB1` stamp; now accepted because the two Dobryn cameras have ids swapped both ways (folder DOB1 is stamped DOB3), scenes differ, and DOB 2 had no camera. Clock kept: the 21 Sep 07:36 frame has ambient light, so the ~2 h difference from Excel's 14:25 start is not a clock error. Log `logs/server_upload_dob3_20261222.log`.
+- Uzhanskyi 2008 summer 2025: NOT uploaded, would duplicate. All 329 disk photos are already in loc 2950 `2025_Summer_Uzhanskyi NNP_2007` (batch ba0e84b5, 368 photos, verified and archived), frames are stamped 2008. Of the 368, 357 belong to 2008 (28 of them are missing on disk) and only 4 series / 11 photos (`I__000NN`, 10–11 Jul) are 2007's own; no series mixes the two. The 2008 clock is wrong: control frame camera 22:17 vs phone 11:07 | 12:07 (dual clock near the Slovak border; Kyiv = 12:07) → offset −10:10. Excel used 11:07.
+- Synevyr 1905 summer 2024: NOT uploaded. 15 photos 09.05–07.08.2024, no id stamp, no control frame; 10 of them precede the Excel start (14.06). Clock looks slow by about 2 h or more (fully dark at 20:13 on 4 Jul, sunset ~21:30), true offset unknown; the same camera needed −26 days in WLCM_2021-22.
+- KBR 1702 / 1711 overlap explained by Excel: the 1702 camera had id 1711 in its settings, and loc 1376 (1711) has nothing after 2025-02-24 11:36 except the 87 photos that start in 1702 at 11:39. So the 87 copies in 1376 belong to 1702. Not removed.
+- User decision: leave Uzhanskyi 2008 / 2007 as they are for now, upload the rest. Synevyr 1905 → loc 1279: 5 of 15 photos, the ones inside the Excel interval (16.06–07.08, `I__00236`–`I__00240`), camera time kept (known to be about 2 h slow, exact offset unknown). The 10 earlier frames (09.05–09.06) were left out, same rule as for 1904. Log `logs/server_upload_1905_20261222.log`. Excel statuses not changed (question left unanswered).
+- Shared Excel: user approved, 5 status cells set to `uploaded` (SMM_2024 I106, I135; WLCM_2024-25 I27, I38; SMM_2025 I130); verified no other cell or zip entry changed. Backup before all edits: `logs/ard_before_20261222.xlsx`. Uzhanskyi 2008 stays `not uploaded`.
+- Uzhanskyi 2007/2008 summer 2025 confirmed against originals (read only, DB unchanged): `01_Original_Upload/7` = loc 2950 exactly (368/368); the park handed in both cameras in one folder. `02_Collections/2007` = the 11 `I__` frames (stamp 2007), `02_Collections/2008` = 329, the remaining 28 are 2008 setup frames with people (stamp 2008), left out of Collections. Proposed: move 357 photos to loc 1527 with −10:10, and shift the 11 frames of 2007 by −12 h (camera 22:20 in daylight, Excel 10:20). Awaiting approval.
+- APPROVED and applied with `scripts/split_ct_batch_location.py`: 357 photos / 132 series / 741 identifications moved from loc 2950 to 1527 (new batch 175b4cc5), time −10:10 (2008: 26.06 11:53 … 30.09 11:45, control frame = 12:07); 2007 keeps 11 photos / 4 series / 22 identifications, time −12 h (10.07 10:20 … 17:19). Both offsets are stored in `upload_batches.time_offset_seconds`. `system_filename` not renamed: moved files still carry 2007's coordinates and the camera time in the name. Old values `logs/split_ct_batch_20261222_*.json`, log `logs/split_ct_batch_location_20261222.log`. Excel SMM_2025 row for 2008 set to `uploaded`. Excel time for 2008 (11:07) is the other clock on the phone; Kyiv is 12:07. Analytics recalculation still pending (admin button).
+- Status audit of the four ARD tabs against ct_db (read only). SMM_2024, WLCM_2024-25, SMM_2025: no `ready for upload` + not uploaded rows left. WLCM_2023-24 has 30 ready rows not marked uploaded: 10 already hold photos in biomon (stale status; Vyzhnytskyi 2211 sits there as 2210, loc 204, same point and end time; six hold fewer photos than n_photos), 1 has no data (Synevyr 1904), 19 are missing (KBR 1715, 1723; KNNP 1801, 1804, 1805, 1806, 1808, 1809, 1810, 1812, 1813, 1819, 12007, 11807, 11808, 11809, 11810, 11812, 12001). Marked `uploaded` in Excel but empty in DB: KBR 1716 summer 2024 (loc 3179, n 61).
+
+## 2026-12-23: Carpathian NNP winter 2023-24 and three Carpathian BR cameras uploaded
+
+User scope: only rows marked "ready for upload" by QA, or marked `uploaded` earlier but missing in the DB.
+
+- Uploaded 20 batches, 2890 photos, 0 failed, 0 skipped, all `completed` (log `logs/upload_knnp_kbr_20261223.log`).
+  17 KNNP cameras (locations 3134, 3135, 3138-3141, 3143-3150, 3152-3154), KBR 1715 (3129), 1723 (3130) and
+  part 1 of KBR 1716 summer 2024 (3179, 58 photos).
+- KNNP photos came from `02_Collections`: `01_Original_Upload` holds one tar that is truncated (2.07 GB,
+  "unexpected end of data"); where it can be read, its trigger counts equal `02_Collections`.
+- Left out frames before the Excel start date (tests and carry-over): 1805 (30), 1810 (21), 1812 (1), 11807 (36),
+  111810 (66, indoor tests on 28.11; Excel n_photos counts them). 1806: one 0-byte file and two byte-identical copies.
+- Folder 11808 has stamp 1812 and folder 11812 has stamp 1808, as Excel says; uploaded by folder number.
+- Excel: 19 cells in WLCM_2023-24 set to `uploaded`, cell diff shows no other change (`logs/ard_before_20261223.xlsx`).
+- Clocks uploaded unchanged, two are wrong:
+  - KNNP 1809: constant lag, daylight frames at 04:50 in January. Twilight limits put the lag between about 2 h 20 and
+    3 h 40, so +3 h is the likely fix. Waiting for the user.
+  - KNNP 1806: the clock jumped several times (daily control photo moves 16:47, 15:06, 23:06, 12:06, 07:06, 02:06), so
+    no single offset fixes it. Dates are usable, hours are not.
+- Open: KBR 1716 summer 2024 part 2 (73 photos, 30.06 to 18.08.2024) already sits in 2025_Summer 1716 (loc 1501, batch
+  f0dc08fc) together with 15 control photos of Nov-Dec 2024. Not moved, needs the user's yes.
+- Still stale in Excel though present in the DB: KNNP 12003, 18002, 18006 (WLCM_2023-24).
+- Nextcloud: an rclone login was tried on 22.12 and not finished (server rejected the app passwords); not needed now.
+
+Later on 2026-12-23 (approved by the user, `scripts/fix_ct_1716_1809.py`, old values in `logs/fix_ct_1716_1809_*.json`):
+
+- KBR 1716: all 73 stamps were read on the photos themselves (2024, camera 1716, same scene, card swapped 30.06.2024
+  between 10:08 and 10:15). 50 series moved from loc 1501 to loc 3179 in a new batch, votes kept. Loc 3179 now has 131 photos.
+- KNNP 1809: +3 h (time_offset_seconds 10800). Basis: exposure and day/night mode of 444 frames (triggers and daily
+  control photos) against sun elevation; the fit is best at +3:00 to +3:10 and clearly worse at +2:20 or +3:20.
+  Estimate, not a clock reading: error is likely within about 20 minutes.
+- Left alone in loc 1501: 15 control photos of 21.11-04.12.2024 and frames after the 18.08.2025 deployment end.
+- Then ("fix what you can"), `scripts/fix_ct_1716_season_2025.py`: the 15 control photos moved to 2024-2025_Winter 1716
+  (loc 1380, -12 h; they start on the park's reported date 21.11.2024). Summer 2025 deployment 1905 end date corrected
+  18.08 -> 24.08.2025 in the DB and in Excel (SMM_2025!P49, only that cell; copy `logs/ard_before_1716_enddate_20261223.xlsx`):
+  control photos run to 23.08 and the last field frame is 24.08 11:50. The Excel comment in AU49 still says 18.08.
+- Open: loc 1501 still has 217 frames (75 series, 471 votes) of 07-28.09.2025 taken indoors after the camera was removed.
+  Deleting them needs the user's explicit yes.
+- The 217 indoor frames were then deleted on the user's yes (`scripts/delete_ct_1716_indoor.py`): database rows only (75 series,
+  471 votes, 217 AI predictions), as the user asked; no photo file was touched, so their thumbnails stay on the server
+  without a DB row (104 files, `*_202509*_f0dc08fc_*`). All rows are saved in `logs/deleted_ct_1716_indoor_*.json`.
+  All remaining 148 frames of loc 1501 lie inside its deployment. Analytics recalculation (admin button) still pending.
