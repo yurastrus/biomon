@@ -8728,3 +8728,7 @@ Clock check methods and deployments vs Excel (2026-12-23), nothing written to th
   coordinates and dates). Pairs are in `RENAMED` of `refresh_ct_deployments.py`. Dry run: 31 rows updated, 29 more old copies to delete; waiting for the user.
   Status in Excel does not match the DB for Verkhovynskyi PRK3 (Excel: no data uploaded; DB loc 203: 745 photos) and Gorhany 2306
   (Excel: not uploaded; DB loc 139: 108 photos). 24 old locations "2024_Summer_Carpathian NNP_*" have a deployment but no photos.
+
+- 2026-12-23, approved by the user: applied. 31 renamed deployments refreshed, 29 more old copies deleted (old rows in the newest
+  `logs/refresh_ct_deployments_20261223_*.json`), a second run changes nothing. Every deployment of the Excel tabs from SMM_2023 on is now in the DB.
+  (The empty old "2024_Summer_Carpathian NNP_*" locations are 23, not 24.)
