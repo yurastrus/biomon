@@ -8663,3 +8663,23 @@ Later on 2026-12-23 (approved by the user, `scripts/fix_ct_1716_1809.py`, old va
   The same four dates were then fixed in Excel (`scripts/fix_xlsx_synevyr_end_dates.py`, 4 cells plus their day counts); DB and Excel agree.
 - Excel WLCM_2023-24 I131 (Vyzhnytskyi 2211, in the DB as 2210, loc 204) set to `uploaded`.
 - Not fixed, not certain: Pushcha Radzivila 2701 summer 2025 (loc 1578, 21 photos, year 2020): its photos span one day, so there is no second end to check.
+
+Clocks and dates, second pass (2026-12-23, user: "try the ones without a guarantee"). `scripts/fix_ct_clocks_and_dates_20261223.py`,
+70 locations, old values in `logs/fix_ct_clocks_and_dates_20261223_1122.json`:
+
+- 43 clocks (22,800 photos). Most were AM/PM (12 h), invisible before because the dates stay almost right. Three independent signs:
+  staff at installation and removal at night by the clock, the same shift against the Excel times, and day/night of the frames against
+  the sun elevation (`scripts/probe_ct_clock_daynight.py`; good cameras agree about 100 %, these about 0 % and 100 % after 12 h).
+  Others: Chornobyl 0128 +30 d, Gorhany 2302 +54 d and 2304 +8.5 d, Hutsulshchyna 1001 +24 d (summer 2024 and 2025).
+- In 4 of them (Cheremoskyi 1601 and 1604 winter 2023-24, Synohora 2613 and KBR 17290 summer 2025) the hours are certain, the calendar
+  date may be off by one day: +12 h and -12 h fit equally well, the installation date was kept.
+- 27 deployments: dates corrected to the installation or removal photo (swapped day and month, one or two days off).
+- Three Cheremoskyi end dates and one Synohora end date synced from Excel this morning were wrong because QA had read them from a wrong
+  clock; the park reports were right. Excel still holds the old dates for all of these: do NOT rerun `sync_ct_deployment_dates` blindly.
+- Synohora 2609 winter 2023-24: DB dates are right (photos until 09.04), Excel end date is too early.
+- Not changed, evidence mixed or partial: KBR 17250, 17270, 17280 and KNNP 1808 summer, KNNP 1810 winter 2024-25, Uzhanskyi 2010 and Gorhany 23060
+  winter 2024-25, Verkhovynskyi BUR 2 winter 2023-24, KNNP 1815 summer 2023 (12 h off, dated 2022, no deployment dates), loc 3286
+  (Danube, 2026: about 9.5 h slow), Synevyr 1907 winter 2024-25 (camera idle 28.12-09.02), Pushcha Radzivila 2701.
+- Waiting for the user: delete 935 frames of Vyzhnytskyi 2203 summer 2024 taken before 21.08 inside a house and a car (people), and
+  18 stray copies (12 of Hutsulshchyna 10160 in 10180, 6 of KBR 17280 in 17250). The 33 look-alikes of Uzhanskyi 2013 and Verkhovynskyi
+  PRK2 are most likely daily control frames of two cameras started at the same second (files archived, not compared); left alone.
