@@ -8732,3 +8732,24 @@ Clock check methods and deployments vs Excel (2026-12-23), nothing written to th
 - 2026-12-23, approved by the user: applied. 31 renamed deployments refreshed, 29 more old copies deleted (old rows in the newest
   `logs/refresh_ct_deployments_20261223_*.json`), a second run changes nothing. Every deployment of the Excel tabs from SMM_2023 on is now in the DB.
   (The empty old "2024_Summer_Carpathian NNP_*" locations are 23, not 24.)
+
+## 2026-12-23: full reconciliation Excel / ct_db / F: (read only, nothing changed)
+
+The user objected, rightly, that work was reported as finished and problems were then "noticed in passing". `scripts/audit_ct_vs_excel.py` puts every
+Excel row (1014), location (813) and deployment (1071) into exactly one class and prints the totals; run it after every batch of changes, before saying "done".
+
+- Real errors in the DB: 6 winter 2024-25 deployments have `location_id` NULL although their photos are there (locs 3262-3267, 779 photos, 353 series:
+  Verkhovynskyi BUR 1-3, KNNP 1820, Synevyr 1916, Vyzhnytskyi 2201). Excel has no full coordinates for them; the DB ones came with the upload. For
+  KNNP 1820 and Vyzhnytskyi 2201 the latitude differs from Excel by about 1.1 and 1.3 km; BUR 2 and BUR 3 stand 193 and 70 m from DOB 2 and DOB 1 of 2023-24.
+- On F: but not in the DB: KNNP winter 2023-24, 1820 (160 photos + 115 lapse) and 1817 (1396 lapse, no triggers). Excel says "empty folder", the folders
+  are not empty (stamps 1820 and 1817 checked). Every other camera folder on F: matches the DB by file name + EXIF time, except frames left out before:
+  lapse of 18 KNNP cameras, frames before installation (111810 66, 11807 36, 1805 30, 1810 21), Vyzhnytskyi 2205 49, Synevyr "КОПІЯ" files 8.
+- Photos and Excel status disagree: in the DB but not marked uploaded: SMM_2023 KNNP 1815, Cheremoskyi 1601, 1602; WLCM_2023-24 Verkhovynskyi PRK3
+  (745 lapse frames), Gorhany 2306; SMM_2025 Pushcha Radzivila 2701, 2703, 2709, 2714, Nobelskyi 0913. Marked uploaded without photos: Synohora 2610.
+- Photos outside deployment dates: 6435 of 713,111 at 133 locations; 1589 within 3 days, 2738 within a month, 2108 further. Explained by Excel comments:
+  Synevyr 1907 winter 24-25 (783) and 1913, 1906 summer 2025 (camera moved to a road), KBR 1702 summer 2025. No explanation in Excel: KNNP 1809 winter 24-25 (382),
+  Synohora 2614 summer 2024 (249), KNNP 18002 (177), Chornobyl 0110, 0111, 0114.
+- 24 old empty locations with a deployment (23 "2024_Summer_Carpathian NNP_*", 1 "2023_Winter_Verkhovinski NNP_NA") and 58 old deployments not in Excel.
+  Loc 2879 "Горбки, по дорозі до Галсільлісу" (325 series) has no institution.
+- Clean: no photo twice inside a location, no series without photos, no photo without a series, no date mismatch except 98 series with a hand-corrected year.
+- Not covered: archives that are only on Nextcloud cannot be compared file by file; clocks were checked by day/night only.
