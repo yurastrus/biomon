@@ -8649,3 +8649,17 @@ Later on 2026-12-23 (approved by the user, `scripts/fix_ct_1716_1809.py`, old va
   363 AI rows; 3 series shrunk), saved in `logs/deleted_ct_stray_copies_*.json`; no photo file touched. Synohora 2613 keeps its own 188
   photos (03.07-14.10.2025). Synohora 2610 summer 2025 (loc 1552) is now empty; location and deployment kept, its trigger photos
   never came from the park. Analytics recalculation (admin button) still pending.
+
+"Do what you can with high confidence" (2026-12-23, user request):
+
+- Five summer 2025 clocks fixed with `scripts/fix_ct_2025_summer_clocks.py`: installation and removal series against the deployment start and
+  end give the same shift within 12 min. Drevlianskyi 0405, 0406, 0407 +1976 days and about 9.5 h, 0419 -177 days +12:02, Zacharovanyi Krai
+  1703 +348 days exactly (its 4 lapses after the removal stay outside). Drevlianskyi time of day is good to about 6 min.
+- Deployment dates: the DB held the dates of the park reports, Excel the ones QA corrected from control photos. `scripts/sync_ct_deployment_dates.py`
+  copied them for 56 locations (102 rows, legacy twins included), only where the new interval holds at least as many photos. Old values in
+  `logs/sync_ct_deployment_dates_20261223_*.json`. Among them Cheremoskyi 1601, 1604, 1608 winter 2023-24 (had summer 2023 dates).
+  Left, Excel interval would lose photos: Hutsulshchyna 10180, Synevyr 1911, Synohora 2601, 2605, 2609, 2611 (winter 23-24), Synevyr 1912 (summer 24).
+- Synevyr 1901, 1902, 1912, 1913 winter 2023-24: end date had day and month swapped; fixed in the DB (`scripts/fix_ct_synevyr_end_dates.py`).
+  The same four dates were then fixed in Excel (`scripts/fix_xlsx_synevyr_end_dates.py`, 4 cells plus their day counts); DB and Excel agree.
+- Excel WLCM_2023-24 I131 (Vyzhnytskyi 2211, in the DB as 2210, loc 204) set to `uploaded`.
+- Not fixed, not certain: Pushcha Radzivila 2701 summer 2025 (loc 1578, 21 photos, year 2020): its photos span one day, so there is no second end to check.
