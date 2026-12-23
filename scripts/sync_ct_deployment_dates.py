@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """
+DONE ONCE on 2026-12-23, DO NOT RERUN with --apply: ct_db now holds better dates than Excel (see WORKLOG).
+
 Copy corrected deployment dates from the ARD Excel into ct_db.deployments.
 
 The DB was filled from the park reports; later the QA person corrected many dates
