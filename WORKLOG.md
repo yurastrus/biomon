@@ -8687,3 +8687,8 @@ Clocks and dates, second pass (2026-12-23, user: "try the ones without a guarant
 - 2026-12-23, user decision: in the ARD Excel only the upload status cells may be edited. The five end dates changed there today (KBR 1716 summer 2025,
   Synevyr 1901, 1902, 1912, 1913 winter 2023-24) were put back with `scripts/revert_xlsx_end_dates.py`. ct_db keeps the corrected dates, so Excel
   and the DB differ on purpose. Never run `sync_ct_deployment_dates --apply` again: it would copy the wrong dates back into the DB.
+
+- 2026-12-23, approved by the user: `scripts/delete_ct_2203_indoor_and_copies.py` deleted 953 photos (268 series) from ct_db, rows only, no photo
+  files. 935 frames of Vyzhnytskyi 2203 summer 2024 before the installation day 21.08 (house and car, people; the few votes for roe deer, bird
+  and dog were on frames of a ceiling), 12 copies of Hutsulshchyna 10160 in 10180, 6 copies of KBR 17280 in 17250; the originals stay in their own
+  locations. All deleted rows, votes included: `logs/deleted_ct_2203_and_copies_*.json`. Analytics not recalculated yet (user does it).
