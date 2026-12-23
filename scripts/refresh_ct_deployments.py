@@ -44,6 +44,23 @@ DDL = """create table if not exists deployment_corrections (
     reason text,
     created_at timestamp not null default now(),
     primary key (deployment_id, field))"""
+# Same camera and point, other spelling in Excel (checked 2026-12-23): Excel name -> name in ct_db.
+W, K, V = '2023-2024_Winter_', 'Karpatskyi NNP_', 'Verkhovynskyi NNP_'
+RENAMED = {
+    **{f'{W}Skolivski Beskydy NNP_0{n}': f'{W}Skolivski Beskydy NNP_{n}'
+       for n in (302, 303, 304, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317)},
+    **{f'{W}{K}{a}': f'{W}{K}{b}' for a, b in (
+        ('11807 (1807)', 11807), ('11808 (1812)', 11808), ('11809 (1809)', 11809), ('111810 (1810)', 11810),
+        ('11812 (1808)', 11812), ('12001 (2001)', 12001), ('12003 (2003)', 12003), ('18002 (1802)', 18002), ('18006 (1806)', 18006))},
+    f'{W}{V}PRK3': f'{W}{V}8', f'{W}{V}PRK2': f'{W}{V}NA', f'{W}{V}2101': f'{W}{V}2301',
+    f'{W}Vyzhnytskyi NNP_2211': f'{W}Vyzhnytskyi NNP_2210', f'{W}Gorhany NR_2306': f'{W}Gorhany NR_23060',
+    '2024_Summer_Hutsulshchyna NNP_1016': '2024_Summer_Hutsulshchyna NNP_10160',
+    '2024_Summer_Hutsulshchyna NNP_1018': '2024_Summer_Hutsulshchyna NNP_10180',
+}
+# Identity in the DB stays: only dates, flags and comments follow Excel for renamed rows.
+KEEP_ID = ('camera_id', 'name')
+# Renamed rows whose DB dates come from the photos (Skole 303, 309, 317); the others take the Excel dates.
+SEED_RENAMED = {3163, 3168, 3174}
 LEGACY = re.compile(r'^(2023_Winter|2023_Summer|2024_Summer)_')
 
 
@@ -57,9 +74,16 @@ def main():
     load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.env'))
     columns = {c.name for c in Deployment.__table__.columns}
     xl = pd.ExcelFile(args.xlsx)
-    excel, tab = {}, {}
+    excel, tab, renamed = {}, {}, set()
     for s in SHEETS:
         for e in read_sheet(xl, s):
+            orig = e['name']
+            if e['name'] == f'{W}Vyzhnytskyi NNP_2210':
+                continue  # not used that winter; the DB row of this name is camera 2211
+            if e['name'] in RENAMED:
+                e = {k: v for k, v in e.items() if k not in KEEP_ID}
+                e['name'] = RENAMED[orig]
+                renamed.add(e['name'])
             assert e['name'] not in excel or tab[e['name']] == s, ('name in two tabs', e['name'])
             excel[e['name']], tab[e['name']] = e, s
     engine = sa.create_engine(os.environ['CT_DATABASE_URL'].strip("'\""))
@@ -79,7 +103,8 @@ def main():
             if not e:
                 continue
             new = {k: v for k, v in e.items() if k in columns and k != 'name'}
-            if args.seed and d['location_id'] and not fixed[d['id']]:
+            if args.seed and d['location_id'] and not fixed[d['id']] and (
+                    d['name'] not in renamed or d['location_id'] in SEED_RENAMED):
                 for f in DATES:
                     if d[f] and e.get(f) and d[f] != e[f]:
                         for g in (f, TIME_OF[f]):
@@ -109,6 +134,9 @@ def main():
         for x in conflicts:
             print('  EXCEL CHANGED A CORRECTED VALUE:', *x)
         print('in Excel, not in DB:', len([n for n in excel if n not in {d['name'] for d in rows}]))
+        for u in log['updated']:
+            if u['name'] in renamed and {'start_date', 'end_date', 'qc_data_not_usable'} & set(u['new']):
+                print('   ', u['name'], {k: f"{u['old'][k]} -> {u['new'][k]}" for k in ('start_date', 'end_date', 'qc_data_not_usable') if k in u['new']})
         if args.drop_legacy:
             own = collections.defaultdict(list)
             for d in rows:

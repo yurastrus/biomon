@@ -8722,3 +8722,9 @@ Clock check methods and deployments vs Excel (2026-12-23), nothing written to th
   changes nothing, all corrected dates are kept, the number of photos inside deployment dates is the same at every location. Unusable deployments of
   summer 2024: 177 of 277 before, 22 of 169 after. Next refreshes: the same command without `--seed --drop-legacy`, dry run first.
   Open: 31 Excel deployments are not in the DB; Cheremoskyi 1604 winter 2023-24 became "not usable" as in Excel although its clock is fixed now.
+
+- 2026-12-23: the 31 Excel deployments "not in the DB" are all there under another spelling (Skolivski 0310 = 310, KNNP "11807 (1807)" = 11807,
+  Verkhovynskyi PRK3 = 8, PRK2 = NA, 2101 = 2301, Vyzhnytskyi 2211 = 2210, Gorhany 2306 = 23060, Hutsulshchyna 1016 / 1018 = 10160 / 10180; matched by
+  coordinates and dates). Pairs are in `RENAMED` of `refresh_ct_deployments.py`. Dry run: 31 rows updated, 29 more old copies to delete; waiting for the user.
+  Status in Excel does not match the DB for Verkhovynskyi PRK3 (Excel: no data uploaded; DB loc 203: 745 photos) and Gorhany 2306
+  (Excel: not uploaded; DB loc 139: 108 photos). 24 old locations "2024_Summer_Carpathian NNP_*" have a deployment but no photos.
