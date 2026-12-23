@@ -8608,3 +8608,44 @@ Later on 2026-12-23 (approved by the user, `scripts/fix_ct_1716_1809.py`, old va
   471 votes, 217 AI predictions), as the user asked; no photo file was touched, so their thumbnails stay on the server
   without a DB row (104 files, `*_202509*_f0dc08fc_*`). All rows are saved in `logs/deleted_ct_1716_indoor_*.json`.
   All remaining 148 frames of loc 1501 lie inside its deployment. Analytics recalculation (admin button) still pending.
+- Follow-ups on the user's request: Excel WLCM_2023-24 I82-I84 (KNNP 12003, 18002, 18006) set to `uploaded` (3 cells, diff
+  checked). KBR 1711 winter 2024-25 (loc 1376): 87 copies of 1702 deleted with `scripts/delete_ct_1711_copies.py`, DB rows
+  only, same votes on both sides, rows saved in `logs/deleted_ct_1711_copies_*.json`; 178 photos left, 1702 keeps its 87.
+- Skole 0309 winter 2023-24 (loc 3168) left as it is: since November somebody set the longitude to 23.37285 (equal to the
+  2024-25 point) and marked the location invalid, "longitude not given, current one approximate". Excel has longitude NA, so
+  the true value must come from the park; then set it and mark the location valid. Its 446 photos stay out of analyses until then.
+- Nine cameras with fewer photos than Excel n_photos: every JPEG on disk matched to ct_db by name + EXIF time (read only).
+  Nothing to upload. Complete, the gap was only a counting artefact: Skole 0305 (64 trigger + 103 lapse = 167 in DB; Excel counts
+  lapse only), Nobelskyi 0902 (913 = 406 filtered copies + 507 originals), Vyzhnytskyi 2205 (174 trigger + 90 lapse in DB;
+  Excel 223 includes the 49 frames outside the deployment dates left out earlier).
+  All local files are in the DB, but Excel lists more: Synohora 2609 (124 of 150), 2615 (66 of 79), Cheremoskyi 1607 (33 of 131,
+  no control photos on disk), Synevyr 1901 (1133 of 1407), 1902 (153 of 2427), 1906 (139 of 362). For Synevyr only
+  `02_Collections` is on the local disk, no `01_Original_Upload`.
+- Noted, not changed: 4 exact copies in the DB ("name_.JPG" next to "name.JPG"): Synevyr 1902 I_00796a_, 1906 I__00184_,
+  I__00186_, I__00193_. Excel status of 1607, 1901, 1902, 1906, 2609, 2615 then set to `uploaded` on the user's yes (6 cells, diff checked). The DB deployment of loc 3124
+  (1607) has dates 18.07-24.10.2023, Excel has 22.11.2023-09.04.2024, which fits the photos.
+- Cheremoskyi 1607 winter 2023-24 (deployment 171, loc 3124): dates 18.07-24.10.2023 (copied from summer 2023) set to the Excel
+  ones, 22.11.2023-09.04.2024, 139 days (`scripts/fix_ct_1607_dates.py`); all 33 photos now inside. Excel n_photos 131 and times
+  12:44 / 13:30 equal the summer 2023 row, so no photos are missing here. Found, not changed: the camera clock had AM/PM swapped
+  (stamps 12:41 AM and 9:45 PM in full daylight, 1:47 PM and 7:30 PM in darkness), a 12 h shift whose direction (same day or
+  previous day) the photos alone do not settle.
+- Cheremoskyi 1607 clock: +12 h applied on the user's yes (`scripts/fix_ct_1607_clock.py`, time_offset_seconds 43200).
+- Whole-database audit on the user's two questions (read only, 925,582 photos, current Excel copy).
+  1. Every row marked `ready for upload` (WLCM_2023-24, SMM_2024, WLCM_2024-25, SMM_2025) has photos in biomon, except Synevyr 1904
+     winter 2023-24, for which the park sent nothing. Four rows sit under the id from the camera settings: Vyzhnytskyi 2211 = 2210 (loc 204,
+     Excel status still `not uploaded`), Verkhovynskyi 2101 = 2301 (194), KNNP 111810 = 11810 (3141), Hutsulshchyna 1016 / 1018 = 10160 / 10180.
+  2. No location is uploaded twice. Copies left: Synohora 2613 summer 2025 (loc 1555) has 266 lapse frames, all of them copies: 138 from
+     2612 winter 2024-25 (1459), 128 equal to 2604 summer 2025 (1546). Synohora 2610 summer 2025 (1552): all 90 frames are lapse, 85 equal to
+     2602 (89) and 5 to 2611 (1553), very likely a mixed folder. Seven "name_.JPG" copies: 2606 summer 2024 (3), Synevyr 1906 (3), 1902 (1).
+     Unclear, 51 frames: 1423/1432 (33), 135/147 (12), 1386/1388 (6), same name and second, possibly coincidence. Checked and different
+     pictures: 87/1541, 3139/3163. Method: file name + camera time, runs of time gaps (shifted clocks), per-frame AI output.
+  3. Seen on the way: five SMM_2025 locations have wrong clocks, all photos outside the deployment: Zacharovanyi Krai 1703 (1473, 2024),
+     Drevlianskyi 0405, 0406, 0407 (1589, 1594, 1610, year 2020), 0419 (1606, January-March 2026).
+- Votes on the 363 copies (read only): all 356 Synohora lapse copies are "Пусто" from 2 people. Originals agree in 353; the other
+  3 are the first lapse inside the installation series of 2604, 2602 and 2611, where people voted for the whole series (human).
+  That also shows which camera owns the lapses. 2606: wildcat 3 votes, fox 1 on both; 1906: human on both; 1902: no votes yet.
+  Deleting the copies loses no species record. Not deleted, waiting for the user.
+- The 363 copies were then deleted on the user's yes (`scripts/delete_ct_stray_copies.py`): database rows only (355 series, 730 votes,
+  363 AI rows; 3 series shrunk), saved in `logs/deleted_ct_stray_copies_*.json`; no photo file touched. Synohora 2613 keeps its own 188
+  photos (03.07-14.10.2025). Synohora 2610 summer 2025 (loc 1552) is now empty; location and deployment kept, its trigger photos
+  never came from the park. Analytics recalculation (admin button) still pending.
