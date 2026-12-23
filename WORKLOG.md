@@ -8701,3 +8701,17 @@ Synevyr winter 2023-24 originals (2026-12-23, `01_Original_Upload/Synevyr NNP.zi
   Coordinates of later seasons must not be reused: the views differ and the other six cameras moved 0.4-6 km between that winter and summer 2024.
   When coordinates come: both clocks are 12 h off (daily control frames at 22:55 and 01:07 are in daylight).
 - 1904, 1907, 1910, 1914, 1916: no photos in the archive, the park table gives 0 photos. 1915: one control frame only.
+
+Clock check methods and deployments vs Excel (2026-12-23), nothing written to the DB:
+
+- Tried to find wrong clocks from species activity alone (every location against the rhythm of its species elsewhere, 1..23 h shifts). Put back
+  into their old error, 2 of 24 known cameras were found, and it raised false alarms (Cheremoskyi 1604 winter 2023-24, where deer, badgers and horses
+  use a feeding place by day; frames of 2960, 2961, 3215 and 227 confirm the fixed clocks). Dropped. Frames against the sun stay the method
+  (`probe_ct_clock_daynight`); series whose files are archived need the originals.
+- User decision: our corrections live in the deployments of ct_db, which are to be refreshed from Excel. `scripts/diff_deployments_excel.py` (read only)
+  and `scripts/refresh_ct_deployments.py` (dry run only so far): Excel values are copied, values in the new table `deployment_corrections` win.
+- Found on the way: the DB holds inverted or old QC flags of summer 2024: 143 deployments are "data not usable" in the DB and usable in Excel, so
+  their intervals do not count as effort and exports with the QC filter drop them. The refresh repairs this. It also removes 226 copies
+  from the old tab 'Data 2023-2024' (same location and camera as a campaign row).
+- `app.camera_traps.deployment_import` must not be used for the refresh: it overwrites corrections, expects the tab 'WLCM_2024-2025' (now 'WLCM_2024-25').
+  The tabs 2021-22 and 2022-23 carry deployment_id names of winter 2024-25 and must never be imported by name.
