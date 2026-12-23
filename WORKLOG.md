@@ -8715,3 +8715,10 @@ Clock check methods and deployments vs Excel (2026-12-23), nothing written to th
   from the old tab 'Data 2023-2024' (same location and camera as a campaign row).
 - `app.camera_traps.deployment_import` must not be used for the refresh: it overwrites corrections, expects the tab 'WLCM_2024-2025' (now 'WLCM_2024-25').
   The tabs 2021-22 and 2022-23 carry deployment_id names of winter 2024-25 and must never be imported by name.
+
+- 2026-12-23, approved by the user: `refresh_ct_deployments --seed --drop-legacy --apply` run on ct_db. 300 deployments updated from Excel, 41 of our
+  date corrections (82 fields with the times) stored in the new table `deployment_corrections`, 226 old copies deleted. Old values:
+  `logs/refresh_ct_deployments_20261223_1142.json`, full table before: `logs/deployments_before_refresh_20261223.txt`. Checked: a second run
+  changes nothing, all corrected dates are kept, the number of photos inside deployment dates is the same at every location. Unusable deployments of
+  summer 2024: 177 of 277 before, 22 of 169 after. Next refreshes: the same command without `--seed --drop-legacy`, dry run first.
+  Open: 31 Excel deployments are not in the DB; Cheremoskyi 1604 winter 2023-24 became "not usable" as in Excel although its clock is fixed now.
