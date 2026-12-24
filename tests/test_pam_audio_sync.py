@@ -17,12 +17,13 @@ from app.pam import audio_ingest as ai
 from app.pam import audio_retention as ar
 
 SCHEMA = """
-CREATE TABLE locations (location_id serial PRIMARY KEY, location_name text);
+CREATE TABLE locations (location_id serial PRIMARY KEY, location_name text,
+    location_name_en text, lat real, lon real);
 CREATE TABLE recordings (recording_id serial PRIMARY KEY, filename varchar UNIQUE NOT NULL,
     location_id int NOT NULL, datetime_start timestamptz, duration_minutes numeric DEFAULT 5);
 CREATE TABLE location_institutions (location_id int, institution_id int);
 CREATE TABLE pam_settings (key text PRIMARY KEY, value text, updated_at timestamp, updated_by text);
-INSERT INTO locations (location_name) VALUES ('Pond: east');
+INSERT INTO locations (location_name, lat, lon) VALUES ('Pond: east', 49.93, 23.72);
 """
 
 
@@ -225,3 +226,18 @@ def test_password_guessing_is_limited_across_endpoints(client, people):
 def test_good_logins_are_not_limited_by_the_guess_budget(client, people):
     assert {client.get('/uk/api/pam/audio/sync/list', headers=basic('adm')).status_code
             for _ in range(12)} == {200}
+
+
+@pytest.mark.integration
+def test_desktop_uploader_gets_only_managed_locations(app, env, client, people):
+    def ask(who, password='pass'):
+        return client.get('/uk/api/pam/audio/locations', headers=basic(who, password))
+    with env.begin() as c:
+        c.execute(text("INSERT INTO locations (location_name, lat, lon) VALUES ('Forest', 49.8, 24.0)"))
+    assert len(ask('adm').get_json()['locations']) == 2
+    mine = ask('mgr_a').get_json()
+    assert [i['id'] for i in mine['institutions']] == [people['a'].id]
+    assert [loc['id'] for loc in mine['locations']] == [1]
+    assert {'name', 'latitude', 'longitude', 'recording_count', 'institution_ids'} <= set(mine['locations'][0])
+    assert ask('mgr_b').get_json()['locations'] == []
+    assert ask('ver').status_code == 403 and ask('mgr_a', 'wrong').status_code == 401

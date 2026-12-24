@@ -21,6 +21,10 @@ Worker cron enabled the same day (every 10 min at :05, :15 ...; log `/home/yura/
 Same day: first real upload ran at ~58 files/min with the tab on screen and ~10 when hidden (browsers slow down timers of
 hidden tabs), so FLAC encoding moved to background workers, 4 files at once. DeepFaune now waits during audio uploads.
 
+Same day: measured with BirdNET and an upload running together: CPU 60 %, site 0.003-0.008 s, 2.4 GB RAM free, 24 files
+classified in 43 s, 45-58 files/min received; BirdNET need not wait for uploads. Desktop uploader added in
+`pam-audio-sync` (window, map, queue, multi-core); it needs the new `/api/pam/audio/locations` (coded, not deployed yet).
+
 **Left.** STAVY re-run; opening the page to managers.
 
 ## 2026-12-24: PAM segments know how they were selected; metrics use random ones only (deployed 2026-12-24)
