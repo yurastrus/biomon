@@ -3,7 +3,7 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-12-24: Download tab in the desktop uploader (server part NOT deployed)
+## 2026-12-24: Download tab in the desktop uploader (deployed 2026-12-24)
 - Owner's request: see what waits on the server, download it into location folders, survive network loss, a pulled-out disk
   and power cuts, remember the folder, take first what the server deletes first.
 - shared-pam: `GET /api/pam/audio/sync/summary` (per location: ready, processing, failed, copied, lost, expires_at);
@@ -17,7 +17,7 @@
   (`X-No-Copy`) or per location later (`sync/no-copy`, up to the last id the person saw). Admin only: a manager must not be able
   to make the server drop recordings the owner still wants.
 - `sync/space` (admin only) feeds the line about the server's storage under both tabs, refreshed every 15 s while files move.
-- Not done: deploy, first real download from the server.
+- Deployed 2026-12-24 20:37 UTC (migration 0021 first), API checked on real data without confirming anything. Not done: first real download.
 
 ## 2026-12-24: PAM audio upload page made like the camera-trap one (deployed 2026-12-24)
 
