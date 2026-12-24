@@ -9,6 +9,10 @@ load_dotenv(os.path.join(basedir, '.env'))
 
 class Config:
     """Base application configuration."""
+    # Server-side PAM audio (see app/pam/README.md). Unset = defaults in the module.
+    PAM_AUDIO_PATH = os.environ.get('PAM_AUDIO_PATH')
+    PAM_BIRDNET_PYTHON = os.environ.get('PAM_BIRDNET_PYTHON')
+    PAM_BIRDNET_WORKERS = int(os.environ.get('PAM_BIRDNET_WORKERS', '2'))
     # Fail-fast: missing SECRET_KEY raises KeyError on startup.
     # Fallback to a known key removed (SEC-002): better an explicit crash than
     # a silent start with a key that is visible in git history.
