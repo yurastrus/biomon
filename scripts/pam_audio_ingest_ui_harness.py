@@ -38,8 +38,9 @@ with engine.begin() as c:
         INSERT INTO location_institutions VALUES (1, 1), (2, 2), (3, 1), (4, 1);
         INSERT INTO recordings (filename, location_id, datetime_start)
             SELECT 'OLD_' || i, 1 + mod(i, 3), now() - i * interval '1 day' FROM generate_series(1, 60) i;""")
-    c.exec_driver_sql(open(os.path.join(ROOT, 'app', 'pam', 'migrations', '0020_audio_ingest.sql'),
-                           encoding='utf-8').read().replace('BEGIN;', '').replace('COMMIT;', ''))
+    for name in ('0020_audio_ingest.sql', '0021_audio_no_copy.sql'):
+        c.exec_driver_sql(open(os.path.join(ROOT, 'app', 'pam', 'migrations', name),
+                               encoding='utf-8').read().replace('BEGIN;', '').replace('COMMIT;', ''))
 
 from app import create_app  # noqa: E402
 from app.extensions import db  # noqa: E402

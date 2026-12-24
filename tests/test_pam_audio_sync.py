@@ -41,8 +41,8 @@ def pg_engine():
 
 @pytest.fixture
 def env(app, pg_engine, tmp_path):
-    sql = open(os.path.join(os.path.dirname(__file__), '..', 'app', 'pam', 'migrations',
-                            '0020_audio_ingest.sql'), encoding='utf-8').read()
+    sql = ''.join(open(os.path.join(os.path.dirname(__file__), '..', 'app', 'pam', 'migrations', name),
+                       encoding='utf-8').read() for name in ('0020_audio_ingest.sql', '0021_audio_no_copy.sql'))
     with pg_engine.begin() as c:
         c.exec_driver_sql('DROP SCHEMA public CASCADE; CREATE SCHEMA public;' + SCHEMA)
         c.exec_driver_sql(sql.replace('BEGIN;', '').replace('COMMIT;', ''))
@@ -274,3 +274,44 @@ def test_summary_and_list_by_location(app, env, client, people):
     for who in ('mgr_a', 'ver'):
         assert client.get('/uk/api/pam/audio/sync/summary', headers=basic(who)).status_code == 403
     assert client.get('/uk/api/pam/audio/sync/summary').status_code == 401
+
+
+@pytest.mark.integration
+def test_no_copy_files_are_cut_then_deleted_and_never_offered(app, env, client, people):
+    """Marked at upload or later: classified and cut as usual, gone afterwards, not in the download list."""
+    H = basic('adm')
+    ready, _ = add_file(app, env, 0)
+    uncut, _ = add_file(app, env, 5, cut=False)
+    row = client.get('/uk/api/pam/audio/sync/summary', headers=H).get_json()['locations'][0]
+    assert row['last_id'] == uncut and row['no_copy'] == 0
+    later, _ = add_file(app, env, 10)                            # arrives after the person looked
+    body = {'location_id': 1, 'last_id': row['last_id']}
+    for who in ('mgr_a', 'ver'):
+        assert client.post('/uk/api/pam/audio/sync/no-copy', headers=basic(who), json=body).status_code == 403
+    assert client.post('/uk/api/pam/audio/sync/no-copy', headers=H, json={'location_id': 1}).status_code == 400
+    assert client.post('/uk/api/pam/audio/sync/no-copy', headers=H, json=body).get_json() == {'marked': 2}
+    row = client.get('/uk/api/pam/audio/sync/summary', headers=H).get_json()['locations'][0]
+    assert (row['ready'], row['processing'], row['no_copy']) == (1, 0, 2)
+    assert [f['id'] for f in client.get('/uk/api/pam/audio/sync/list', headers=H).get_json()['files']] == [later]
+
+    def left():
+        with env.connect() as conn:
+            ar.cleanup(app, conn, log=lambda m: None)
+            return [r[0] for r in conn.execute(text('SELECT id FROM audio_uploads WHERE deleted_at IS NULL ORDER BY id'))]
+    assert left() == [uncut, later]                              # not before its segments are cut
+    with env.begin() as c:
+        c.execute(text('UPDATE audio_uploads SET cut_at = now()'))
+    assert left() == [later]
+    assert client.get('/uk/api/pam/audio/sync/summary', headers=H).get_json()['locations'][0]['lost'] == 0
+
+
+@pytest.mark.integration
+def test_only_an_admin_marks_an_upload_as_no_copy(app, env, client, people):
+    pytest.importorskip('soundfile')
+    for who, name in (('adm', 'POND_20261002_080000.WAV'), ('mgr_a', 'POND_20261002_090000.WAV')):
+        r = client.post('/uk/api/pam/audio/upload', data=flac_bytes(), headers={
+            **basic(who), 'X-Original-Name': name, 'X-Location-Id': '1', 'X-No-Copy': '1', 'Content-Type': 'audio/flac'})
+        assert r.status_code == 201
+    assert upload(client, 'adm', name='POND_20261002_100000.WAV').status_code == 201
+    with env.connect() as c:
+        assert [r[0] for r in c.execute(text('SELECT no_copy FROM audio_uploads ORDER BY id'))] == [True, False, False]

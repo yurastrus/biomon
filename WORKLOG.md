@@ -12,6 +12,10 @@
   so the zip for other people has no such tab. Confirmation is sent only after flush, read-back and SHA-256.
 - Chosen: the password is still not stored, so after a power cut one login is needed, then the run goes on by itself.
 - Tests: faults through a local HTTP server (`tests/test_download.py` there), API in `tests/test_pam_audio_sync.py`.
+- "No copy needed" (`audio_uploads.no_copy`, migration 0021, `scripts.init_pam_audio_ingest --apply` BEFORE the code): files the
+  owner already has are classified and cut, then deleted at once and not offered for download. Set per folder at upload
+  (`X-No-Copy`) or per location later (`sync/no-copy`, up to the last id the person saw). Admin only: a manager must not be able
+  to make the server drop recordings the owner still wants.
 - Not done: deploy, first real download from the server.
 
 ## 2026-12-24: PAM audio upload page made like the camera-trap one (deployed 2026-12-24)
