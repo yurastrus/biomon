@@ -13,5 +13,7 @@ wait
 echo "--- /uk/pam response, s"; cat /tmp/load_pam.$$; echo; rm -f /tmp/load_pam.$$
 echo "--- memory, disk"; free -m; df -h / /mnt/HC_Volume_104588395
 echo "--- top CPU"; ps -eo pcpu,rss,etimes,args --sort=-pcpu | cut -c1-130 | head -9
+I=/mnt/HC_Volume_104588395/pam_audio/inbox
+echo "--- audio inbox"; find $I -type f | wc -l; du -sh $I; echo "files in the last 5 min: $(find $I -type f -mmin -5 | wc -l)"
 echo "--- audio worker log"; tail -4 /home/yura/logs/pam_audio_worker.log 2>/dev/null
 echo "--- DeepFaune log"; tail -2 "/mnt/HC_Volume_104588395/biomon-ai/logs/batch-$(date +%F).log" 2>/dev/null

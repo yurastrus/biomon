@@ -18,6 +18,9 @@ PAM tests: 1253 passed, 1 skipped.
 
 Worker cron enabled the same day (every 10 min at :05, :15 ...; log `/home/yura/logs/pam_audio_worker.log`; previous crontab in `~/backups/crontab_before_pam_audio_20261224.txt`).
 
+Same day: first real upload ran at ~58 files/min with the tab on screen and ~10 when hidden (browsers slow down timers of
+hidden tabs), so FLAC encoding moved to background workers, 4 files at once. DeepFaune now waits during audio uploads.
+
 **Left.** STAVY re-run; opening the page to managers.
 
 ## 2026-12-24: PAM segments know how they were selected; metrics use random ones only (deployed 2026-12-24)
