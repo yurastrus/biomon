@@ -1,0 +1,4 @@
+before [(Decimal('0.900'), 393)]
+after 308 50 [(Decimal('0.100'), 308), (Decimal('0.900'), 85)]
+[('Parus major', Decimal('0.100')), ('Anas crecca', Decimal('0.900')), ('Rana arvalis', Decimal('0.900'))]
+[(3009, 58336, 5501)]

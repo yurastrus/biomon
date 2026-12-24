@@ -8820,6 +8820,9 @@ First real run on the server (10 STAVY files, location 9, uploaded with the uplo
 upload 33 s, no errors; BirdNET 21 s for 50 min of audio; 22 detections of 8 species, 4 below the threshold kept;
 8 segments of 9 s cut (one per species, all `priority`). Cutting waited for the batch until `--cut-now`, as designed.
 Not done: worker cron line, a real run of the owner sync client.
+Thresholds set at the owner's request (pam_db `species.audio_min_confidence`, all were 0.9): 308 species of the regional
+list (`auto_species_list_49.9_23.7_year_0.03.txt`) 0.1, the vagrants list 0.9. Anas crecca is in both lists: 0.9.
+Tringa stagnatilis (regional list) has no row in `species` yet. Bats and amphibians stay at 0.9.
 
 ## 2026-12-24 PAM server-side audio (stages 1-4, local commits, deploy pending approval)
 - Decisions: free-space limit 10 GB (setting); when short, oldest classified+cut files are replaced early by segments, then uploads are refused;
