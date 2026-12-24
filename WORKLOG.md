@@ -18,6 +18,8 @@
   to make the server drop recordings the owner still wants.
 - `sync/space` (admin only) feeds the line about the server's storage under both tabs, refreshed every 15 s while files move.
 - Deployed 2026-12-24 20:37 UTC (migration 0021 first), API checked on real data without confirming anything. Not done: first real download.
+- Today's 2291 STAVY files marked "no copy needed" by the owner; the 20:45 UTC worker run removed them (14.18 GB).
+  30 011 detections and 459 segments stayed.
 
 ## 2026-12-24: PAM audio upload page made like the camera-trap one (deployed 2026-12-24)
 
