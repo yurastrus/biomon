@@ -3,7 +3,7 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-12-24: PAM audio upload page made like the camera-trap one (not deployed)
+## 2026-12-24: PAM audio upload page made like the camera-trap one (deployed 2026-12-24)
 
 **Why.** Owner: the first page was poor; managers need institution, location and a map, and must not see
 storage settings.
@@ -16,7 +16,7 @@ Admin only until the owner opens it: `AUDIO_UPLOAD_MIN_ROLE`.
 upload with one bad and one undated file, second run skips what was sent, 375 px wide, English.
 PAM tests: 1253 passed, 1 skipped.
 
-**Left.** Deploy; worker cron line; STAVY re-run; opening the page to managers.
+**Left.** Worker cron line; STAVY re-run; opening the page to managers.
 
 ## 2026-12-24: PAM segments know how they were selected; metrics use random ones only (deployed 2026-12-24)
 
