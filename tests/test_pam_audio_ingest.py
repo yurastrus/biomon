@@ -341,6 +341,37 @@ def test_open_to_managers_shows_only_their_locations(auth_client, audio_env, pg,
 
 
 @pytest.mark.integration
+def test_named_person_gets_in_only_as_a_manager(auth_client, audio_env, pg):
+    from flask import g
+    from app.models import User
+    from app.pam import pam_settings
+    cl = auth_client('manager', manages=True)
+    manager_id = User.query.one().id
+    other = auth_client('pam_verifier')
+    other_id = User.query.filter(User.id != manager_id).one().id
+
+    def status(who, ids):
+        with pg.begin() as c:
+            c.exec_driver_sql("DELETE FROM pam_settings WHERE key = 'audio_upload_user_ids'")
+            c.exec_driver_sql(f"INSERT INTO pam_settings (key, value) VALUES ('audio_upload_user_ids', '{ids}')")
+        pam_settings.forget()
+        g.pop('_login_user', None)
+        page = who.get('/uk/pam/audio-upload').status_code
+        g.pop('_login_user', None)
+        assert (b'/pam/audio-upload' in who.get('/uk/pam').data) == (page == 200)
+        return page
+    try:
+        assert status(cl, f'999, {manager_id}') == 200
+        assert status(cl, f'{other_id}') == 403              # another person's name
+        assert status(cl, 'x,,') == 403
+        assert status(other, f'{other_id}') == 403           # named, but not a manager
+        g.pop('_login_user', None)
+        assert cl.get('/uk/pam/admin/audio').status_code in (302, 403)
+    finally:
+        pam_settings.forget()
+
+
+@pytest.mark.integration
 def test_page_says_when_there_is_no_room(auth_client, audio_env):
     with patch('app.pam.audio_ingest.free_bytes', return_value=0):
         html = auth_client('admin').get('/uk/pam/audio-upload').get_data(as_text=True)

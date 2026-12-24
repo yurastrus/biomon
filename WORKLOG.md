@@ -25,6 +25,10 @@ Same day: measured with BirdNET and an upload running together: CPU 60 %, site 0
 classified in 43 s, 45-58 files/min received; BirdNET need not wait for uploads. Desktop uploader added in
 `pam-audio-sync` (window, map, queue, multi-core); it needs the new `/api/pam/audio/locations` (coded, not deployed yet).
 
+Same day: locations API deployed; STAVY sent with the desktop uploader (2291 of 2292 files, the last one is a cut-off
+recording full of zeros; ~90 files/min). The browser upload page can be opened to single managers:
+`pam_settings.audio_upload_user_ids` (needs the manager role too); first one: user 76.
+
 **Left.** STAVY re-run; opening the page to managers.
 
 ## 2026-12-24: PAM segments know how they were selected; metrics use random ones only (deployed 2026-12-24)
