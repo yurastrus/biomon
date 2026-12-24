@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Server-side audio, stage 1: FLAC checks, free-space rule, upload queue routes."""
+import json
 import os
+import re
 import shutil
 import struct
 import tempfile
@@ -77,11 +79,13 @@ def test_too_large_and_unknown_length(tmp_path):
 # ── database and routes ──────────────────────────────────────────────────────
 
 SCHEMA = """
-CREATE TABLE locations (location_id serial PRIMARY KEY, location_name text);
+CREATE TABLE locations (location_id serial PRIMARY KEY, location_name text,
+    location_name_en text, lat real, lon real);
+CREATE TABLE location_institutions (location_id int, institution_id int);
 CREATE TABLE recordings (recording_id serial PRIMARY KEY, filename varchar UNIQUE NOT NULL,
     location_id int NOT NULL, datetime_start timestamptz, duration_minutes numeric DEFAULT 5);
 CREATE TABLE pam_settings (key text PRIMARY KEY, value text, updated_at timestamp, updated_by text);
-INSERT INTO locations (location_name) VALUES ('Pond'), ('Forest');
+INSERT INTO locations (location_name, lat, lon) VALUES ('Pond', 49.93, 23.72), ('Forest', 49.8, 24.0);
 """
 
 
@@ -251,7 +255,8 @@ def test_page_renders_for_admin(auth_client, audio_env):
     r = auth_client('admin').get('/uk/pam/admin/audio')
     assert r.status_code == 200
     html = r.get_data(as_text=True)
-    assert 'id="audio-ingest"' in html and 'Pond' in html and 'flac_encode.js' in html
+    assert 'id="audio-ingest"' in html and 'id="settings-form"' in html
+    assert 'type="file"' not in html           # uploading lives on its own page
 
 
 @pytest.mark.parametrize('role', ['manager', 'pam_verifier'])
@@ -271,14 +276,75 @@ def test_anonymous_is_sent_away(client):
 def test_hub_card_is_admin_only(auth_client):
     admin = auth_client(role='admin').get('/uk/pam')
     assert admin.status_code == 200
-    assert b'/pam/admin/audio' in admin.data
+    assert b'/pam/audio-upload' in admin.data
 
 
 def test_hub_card_is_hidden_from_managers_and_visitors(auth_client, client):
-    assert b'/pam/admin/audio' not in client.get('/uk/pam').data
+    assert b'/pam/audio-upload' not in client.get('/uk/pam').data
     manager = auth_client(role='manager', manages=True).get('/uk/pam')
     assert manager.status_code == 200
-    assert b'/pam/admin/audio' not in manager.data
+    assert b'/pam/audio-upload' not in manager.data
+
+
+# ── upload page ──────────────────────────────────────────────────────────────
+
+def _page_config(html):
+    """The locations the page gives to its script."""
+    return json.loads(re.search(r'locations: (\[.*\]),\n', html).group(1))
+
+
+@pytest.mark.integration
+def test_upload_page_lists_locations_with_their_records(auth_client, audio_env, pg):
+    with pg.begin() as c:
+        c.exec_driver_sql("INSERT INTO location_institutions VALUES (1, 7);"
+                          "INSERT INTO recordings (filename, location_id, datetime_start) VALUES "
+                          "('A', 1, '2026-10-01 05:00+00'), ('B', 1, '2026-10-03 05:00+00')")
+    r = auth_client('admin').get('/uk/pam/audio-upload')
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    by_name = {loc['name']: loc for loc in _page_config(html)}
+    assert set(by_name) == {'Pond', 'Forest'}
+    pond = by_name['Pond']
+    assert (pond['recording_count'], pond['date_start'], pond['date_end']) == (2, '2026-10-01', '2026-10-03')
+    assert pond['institution_ids'] == [7]
+    assert by_name['Forest']['recording_count'] == 0 and by_name['Forest']['date_start'] is None
+    for needed in ('institution-select', 'location-select', 'id="map"', 'folder-input', 'audio_upload.js'):
+        assert needed in html
+    assert 'settings-form' not in html and 'queue-rows' not in html
+
+
+@pytest.mark.integration
+def test_upload_page_is_closed_to_managers_for_now(auth_client, audio_env):
+    assert auth_client('manager', manages=True).get('/uk/pam/audio-upload').status_code == 403
+
+
+def test_upload_page_needs_login(client):
+    assert client.get('/uk/pam/audio-upload').status_code in (302, 401)
+
+
+@pytest.mark.integration
+def test_open_to_managers_shows_only_their_locations(auth_client, audio_env, pg, monkeypatch):
+    from app.models import UserInstitution
+    from app.pam import audio_routes
+    monkeypatch.setattr(audio_routes, 'AUDIO_UPLOAD_MIN_ROLE', 'manager')
+    cl = auth_client('manager', manages=True)
+    managed = UserInstitution.query.filter_by(can_manage_pam=True).one().institution_id
+    with pg.begin() as c:
+        c.exec_driver_sql(f"INSERT INTO location_institutions VALUES (1, {managed}), (2, {managed + 1})")
+    r = cl.get('/uk/pam/audio-upload')
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert [loc['name'] for loc in _page_config(html)] == ['Pond']
+    assert 'Forest' not in html
+    assert '/pam/admin/audio' not in html       # no way to the queue and settings
+    assert b'/pam/audio-upload' in cl.get('/uk/pam').data
+
+
+@pytest.mark.integration
+def test_page_says_when_there_is_no_room(auth_client, audio_env):
+    with patch('app.pam.audio_ingest.free_bytes', return_value=0):
+        html = auth_client('admin').get('/uk/pam/audio-upload').get_data(as_text=True)
+    assert 'allowed: false' in html
 
 
 @pytest.mark.integration
