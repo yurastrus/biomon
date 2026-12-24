@@ -12,6 +12,7 @@ from unittest.mock import patch
 import pytest
 from sqlalchemy import create_engine, text
 
+from app.extensions import limiter
 from app.pam import audio_ingest as ai
 from app.pam import audio_retention as ar
 
@@ -108,6 +109,7 @@ def test_credentials_are_required(app, env, client, people):
     assert client.get('/uk/api/pam/audio/sync/list', headers=basic('nobody')).status_code == 401
     body = {'sha256': hashlib.sha256(payload).hexdigest(), 'size': len(payload)}
     for h in (None, basic('adm', 'wrong')):
+        limiter.reset()                                  # refused logins are limited (tested below)
         assert client.get(f'/uk/api/pam/audio/sync/{uid}/file', headers=h).status_code == 401
         assert client.post(f'/uk/api/pam/audio/sync/{uid}/ack', headers=h, json=body).status_code == 401
     # a manager of the file's own institution still cannot download or confirm it
@@ -199,3 +201,27 @@ def test_unknown_or_unclassified_file_is_404(app, env, client, people):
     assert client.get(f'/uk/api/pam/audio/sync/{uid}/file', headers=H).status_code == 404
     assert client.post(f'/uk/api/pam/audio/sync/{uid}/ack', headers=H, json={}).status_code == 404
     assert client.post('/uk/api/pam/audio/sync/999/ack', headers=H, json={}).status_code == 404
+
+
+@pytest.fixture(autouse=True)
+def fresh_limits(app):
+    limiter.reset()
+    yield
+    limiter.reset()
+
+
+@pytest.mark.integration
+def test_password_guessing_is_limited_across_endpoints(client, people):
+    """5 refused logins a minute from one address, then even the right password must wait."""
+    codes = [client.get('/uk/api/pam/audio/sync/list', headers=basic('adm', f'no{i}')).status_code
+             for i in range(3)]
+    codes += [client.post('/uk/api/pam/audio/known', json={'names': []},
+                          headers=basic('nobody', f'no{i}')).status_code for i in range(3)]
+    assert codes == [401] * 5 + [429]
+    assert client.get('/uk/api/pam/audio/sync/list', headers=basic('adm')).status_code == 429
+
+
+@pytest.mark.integration
+def test_good_logins_are_not_limited_by_the_guess_budget(client, people):
+    assert {client.get('/uk/api/pam/audio/sync/list', headers=basic('adm')).status_code
+            for _ in range(12)} == {200}

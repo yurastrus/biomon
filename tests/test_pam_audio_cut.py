@@ -158,7 +158,7 @@ def test_second_run_does_nothing_and_never_duplicates(app, env):
 
 
 @pytest.mark.integration
-def test_window_past_the_end_is_shorter_and_a_bad_window_keeps_the_audio(app, env):
+def test_window_past_the_end_is_shorter_and_total_failure_keeps_the_audio(app, env):
     add_done_file(app, env, seconds=30, detections=[('Parus major', 27, 0.9)])
     assert cut(app, env)['cut'] == 1
     data, rate = sf.read(segments(env)[0]['file_path'])
@@ -273,7 +273,57 @@ def test_worker_run_classifies_cuts_and_reports(app, env):
         return [(stored, 3.0, 6.0, 'Parus major', 'Great Tit', 0.97)]
     with env.connect() as conn:
         s = aw.run_once(app, conn, runner=runner, use_locks=False, log=lambda m: None)
+        assert s['cut']['files'] == 0 and not segments(env)      # the upload may still be going on
+        s2 = aw.run_once(app, conn, runner=runner, use_locks=False, log=lambda m: None, cut_now=True)
+        s['cut'] = s2['cut']
     assert (s['done'], s['failed']) == (1, 0)
     assert s['cut'] == {'cut': 1, 'failed': 0, 'files': 1}
     assert s['retention']['deleted'] == 0
     assert [r['scientific_name'] for r in segments(env)] == ['Parus major']
+
+
+@pytest.mark.integration
+def test_one_bad_clip_does_not_pile_up_segments(app, env):
+    """The file is closed with a note; a retry would draw a new quota every run."""
+    add_done_file(app, env, seconds=30, detections=[('Parus major', 5, 0.9), ('Strix aluco', 500, 0.9)])
+    s = cut(app, env)
+    assert (s['cut'], s['failed'], s['files']) == (1, 1, 1)
+    assert cut(app, env) == {'cut': 0, 'failed': 0, 'files': 0}
+    with env.connect() as c:
+        assert 'not cut' in c.execute(text('SELECT error FROM audio_uploads')).scalar()
+
+
+@pytest.mark.integration
+def test_existing_segment_file_is_never_overwritten(app, env):
+    add_done_file(app, env, detections=[('Parus major', 5, 0.9)])
+    with env.connect() as conn:
+        name = ac.plan(conn)[0][0]['segment_filename']
+    folder = os.path.join(app.config['PAM_UPLOAD_PATH'], 'Parus major')
+    os.makedirs(folder)
+    with open(os.path.join(folder, name), 'wb') as f:
+        f.write(b'mine')
+    assert cut(app, env)['cut'] == 0
+    with open(os.path.join(folder, name), 'rb') as f:
+        assert f.read() == b'mine'
+
+
+@pytest.mark.integration
+def test_batch_is_ready_when_the_upload_ended(app, env, monkeypatch):
+    def ready():
+        with env.connect() as conn:
+            return ac.batch_ready(app, conn)
+    monkeypatch.setattr(ai, 'free_bytes', lambda p: 90 * ai.GB)
+    assert not ready()                                                 # nothing to cut
+    add_done_file(app, env)
+    assert not ready()                                                 # uploaded just now
+    monkeypatch.setattr(ai, 'free_bytes', lambda p: 12 * ai.GB)
+    assert ready()                                                     # space is running out
+    monkeypatch.setattr(ai, 'free_bytes', lambda p: 90 * ai.GB)
+    with env.begin() as c:
+        c.exec_driver_sql("UPDATE audio_uploads SET uploaded_at = now() - interval '3 hours'")
+    assert ready()
+    add_done_file(app, env, minute=5, status='queued')
+    assert not ready()                                                 # the queue is not empty
+    with env.begin() as c:
+        c.exec_driver_sql("UPDATE audio_uploads SET finished_at = now() - interval '25 hours'")
+    assert ready()                                                     # but a day is enough

@@ -55,7 +55,9 @@ def register_commands(app):
 
     @app.cli.command('pam-audio-worker')
     @click.option('--max-files', type=int, default=None, help='Stop after this many files.')
-    def pam_audio_worker(max_files):
+    @click.option('--cut-now', is_flag=True,
+                  help='Cut verification segments without waiting for the upload to finish.')
+    def pam_audio_worker(max_files, cut_now):
         """Classify queued PAM audio with BirdNET (server-side processing).
 
         Takes the files uploaded on /pam/admin/audio, runs BirdNET, writes recordings
@@ -70,7 +72,7 @@ def register_commands(app):
         conn = get_pam_db_connection()
         try:
             summary = audio_worker.run_once(
-                app, conn, max_files=max_files,
+                app, conn, max_files=max_files, cut_now=cut_now,
                 log=lambda m: click.echo(f"{datetime.utcnow():%H:%M:%S} {m}"))
         finally:
             conn.close()

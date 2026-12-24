@@ -1,0 +1,156 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.6.0
+rootdir: C:\Users\IuriiStrus\repositories\biomon
+configfile: pytest.ini
+plugins: cov-7.1.0
+collected 283 items
+
+tests\test_ct_hub_order.py ..                                            [  0%]
+tests\test_pam_audio_ingest.py ...............................           [ 11%]
+tests\test_pam_consensus_trigger.py .............                        [ 16%]
+tests\test_pam_evaluation.py ........................................... [ 31%]
+...............                                                          [ 36%]
+tests\test_pam_gap_analysis.py ...................................       [ 49%]
+tests\test_pam_linking_utils.py ...                                      [ 50%]
+tests\test_pam_map_layers.py ..........                                  [ 53%]
+tests\test_pam_segment_comments.py ............                          [ 57%]
+tests\test_pam_service_forecast.py ....................................  [ 70%]
+tests\test_pam_utils.py .............................................    [ 86%]
+tests\test_pam_verifiers_page.py ......                                  [ 88%]
+tests\test_species_admin.py ................................             [100%]
+
+============================== warnings summary ===============================
+tests/test_ct_hub_order.py::test_ct_overview_work_first
+tests/test_pam_evaluation.py::TestEvaluationResultsPage::test_dropdown_data_passed_to_template
+tests/test_pam_evaluation.py::TestAdminRecalculateRoute::test_anonymous_blocked
+  C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\flask_limiter\_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+    warnings.warn(
+
+tests/test_species_admin.py::test_ct_list_and_form_render
+  C:\Users\IuriiStrus\repositories\biomon\app\camera_traps\species_proposals.py:130: SAWarning: The engine provided as bind produced a connection that is already in a transaction. This is usually caused by a core event, such as 'engine_connect', that has left a transaction open. The effective join transaction mode used by this session is 'create_savepoint'. To silence this warning, do not leave transactions open
+    .order_by(SpeciesProposal.created_at, SpeciesProposal.id).all())
+
+tests/test_species_admin.py::test_ct_list_and_form_render
+  C:\Users\IuriiStrus\repositories\biomon\app\camera_traps\species_proposals.py:341: SAWarning: The engine provided as bind produced a connection that is already in a transaction. This is usually caused by a core event, such as 'engine_connect', that has left a transaction open. The effective join transaction mode used by this session is 'create_savepoint'. To silence this warning, do not leave transactions open
+    all_species = session.query(Species).all()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 283 passed, 5 warnings in 112.38s (0:01:52) =================
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.6.0
+rootdir: C:\Users\IuriiStrus\repositories\biomon
+configfile: pytest.ini
+plugins: cov-7.1.0
+collected 284 items
+
+tests\test_manager_scope_admin_pam.py ............................       [  9%]
+tests\test_pam_audio_sync.py ........                                    [ 12%]
+tests\test_pam_cooccurrence.py ......................................... [ 27%]
+........................................................................ [ 52%]
+............................                                             [ 62%]
+tests\test_pam_evaluation_admin_only.py ..........                       [ 65%]
+tests\test_pam_gap_metrics.py ..........                                 [ 69%]
+tests\test_pam_local_export.py ....................................      [ 82%]
+tests\test_pam_notifications.py ...............                          [ 87%]
+tests\test_pam_segment_flag.py .......                                   [ 89%]
+tests\test_pam_soundscape.py ..............                              [ 94%]
+tests\test_pam_verification_priorities_page.py .............             [ 99%]
+tests\test_pam_verify_flag_stays.py ..                                   [100%]
+
+============================== warnings summary ===============================
+tests/test_manager_scope_admin_pam.py::test_manager_offers_only_managed_institutions
+  C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\flask_limiter\_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 284 passed, 1 warning in 148.31s (0:02:28) ==================
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.6.0
+rootdir: C:\Users\IuriiStrus\repositories\biomon
+configfile: pytest.ini
+plugins: cov-7.1.0
+collected 190 items
+
+tests\test_pam_analytics_admin.py ......                                 [  3%]
+tests\test_pam_audio_worker.py ..........s.                              [  9%]
+tests\test_pam_coverage_calendar.py ..............                       [ 16%]
+tests\test_pam_evaluation_utils.py .......                               [ 20%]
+tests\test_pam_gap_routes.py .........................                   [ 33%]
+tests\test_pam_location_biotopes_update.py .....                         [ 36%]
+tests\test_pam_pages_smoke.py ...................                        [ 46%]
+tests\test_pam_segment_sampling.py ..................................... [ 65%]
+...........                                                              [ 71%]
+tests\test_pam_spectro_view.py ......................................... [ 93%]
+.                                                                        [ 93%]
+tests\test_pam_verification_priority.py ..........                       [ 98%]
+tests\test_pam_verify_stop_audio.py ..                                   [100%]
+
+============================== warnings summary ===============================
+tests/test_pam_analytics_admin.py::test_pam_analytics_admin_shows_button
+tests/test_pam_pages_smoke.py::TestPamPagesSmoke::test_all_pages_dont_500
+tests/test_pam_pages_smoke.py::TestPamHomePage::test_back_link_absent_on_hub
+  C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\flask_limiter\_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========== 189 passed, 1 skipped, 3 warnings in 151.09s (0:02:31) ============
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.6.0
+rootdir: C:\Users\IuriiStrus\repositories\biomon
+configfile: pytest.ini
+plugins: cov-7.1.0
+collected 134 items
+
+tests\test_pam_analytics_inputs.py .........                             [  6%]
+tests\test_pam_biotope_autoassign.py ..............                      [ 17%]
+tests\test_pam_dashboard_ecoregions.py ...............                   [ 28%]
+tests\test_pam_export_date_validation.py ................                [ 40%]
+tests\test_pam_gap_sampling.py .....                                     [ 44%]
+tests\test_pam_location_ecoregions.py ..................                 [ 57%]
+tests\test_pam_report.py ....................                            [ 72%]
+tests\test_pam_segment_selection.py ......................               [ 88%]
+tests\test_pam_spectrogram_interaction.py .......                        [ 94%]
+tests\test_pam_verification_rights.py ....                               [ 97%]
+tests\test_pam_verify_xenocanto_link.py ....                             [100%]
+
+============================== warnings summary ===============================
+tests/test_pam_biotope_autoassign.py::test_gee_unavailable_without_key
+  C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\flask_limiter\_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 134 passed, 1 warning in 119.82s (0:01:59) ==================
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.6.0
+rootdir: C:\Users\IuriiStrus\repositories\biomon
+configfile: pytest.ini
+plugins: cov-7.1.0
+collected 420 items
+
+tests\test_pam_audio_cut.py ...............                              [  3%]
+tests\test_pam_consensus.py ................                             [  7%]
+tests\test_pam_data_export.py .......................................... [ 17%]
+.........                                                                [ 19%]
+tests\test_pam_flac_cut_identity.py .                                    [ 19%]
+tests\test_pam_import.py ............................................... [ 30%]
+........................................................................ [ 48%]
+............                                                             [ 50%]
+tests\test_pam_locations.py ............................................ [ 61%]
+.............................................................            [ 75%]
+tests\test_pam_sample_window_filters.py ................................ [ 83%]
+............................                                             [ 90%]
+tests\test_pam_segment_window_index.py ....                              [ 91%]
+tests\test_pam_top_verifiers.py ...                                      [ 91%]
+tests\test_pam_verification_unknown.py ..............................    [ 99%]
+tests\test_pam_zip_bomb.py ....                                          [100%]
+
+============================== warnings summary ===============================
+tests/test_pam_audio_cut.py: 1 warning
+tests/test_pam_data_export.py: 6 warnings
+tests/test_pam_import.py: 2 warnings
+tests/test_pam_locations.py: 15 warnings
+  C:\Users\IuriiStrus\repositories\biomon\venv\Lib\site-packages\flask_limiter\_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================ 420 passed, 24 warnings in 216.24s (0:03:36) =================

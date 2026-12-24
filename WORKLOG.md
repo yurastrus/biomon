@@ -8798,6 +8798,24 @@ Excel row (1014), location (813) and deployment (1071) into exactly one class an
     dates fit, stamp cannot be checked (archived). 2709: 50 of 50, no time on the photos. 2701: 21 photos, clock in 2020.
   - Verkhovynskyi PRK3 (loc 203, named 8): 745 lapse frames, Excel says nothing was sent; frames archived. Nobelskyi 0913: 141 of 44,300, "stolen".
 
+## 2026-12-24 PAM server-side audio: critical re-review and fixes
+
+The whole audio pipeline was re-read critically at the owner's request. Fixed:
+- **Password guessing**: the HTTP Basic endpoints allowed up to 6000 tries an hour; now 5 refused logins a
+  minute (50 an hour) per address over all audio endpoints, as on the login page. Unknown names cost the same time.
+- **Too many segments**: "at least one per species per batch" ran on every cron tick. A batch is now a finished
+  upload (2 h quiet, or 24 h, or low disk); `flask pam-audio-worker --cut-now` skips the wait.
+- **Piling up segments**: a clip that always failed made every run draw a new quota. Files are closed with a note
+  unless nothing at all could be cut.
+- **Idle transaction** open during BirdNET when below-threshold sampling is off (killed after 5 min).
+- A file that kills the worker counted no attempt and came back forever; stale rows waited 4 h.
+- The same recording as .wav and .flac was not seen as a duplicate.
+- Settings typed on the page were wiped by the 10 s poll; an existing segment file could be overwritten.
+- Clients: retry on 429/5xx and dropped connections, `--prefix` for AudioMoth names, owner sync past 500 files.
+- Card on the PAM hub (admin only); until now the page was linked only from "Administration".
+Checked on the server: a truncated FLAC makes BirdNET fail (not "no birds"), so the one-by-one retry isolates it.
+Tests: `-k pam` files 1310 passed, 1 skipped (`logs/pytest_pam_20261224_audio_review.log`).
+
 ## 2026-12-24 PAM server-side audio (stages 1-4, local commits, deploy pending approval)
 - Decisions: free-space limit 10 GB (setting); when short, oldest classified+cut files are replaced early by segments, then uploads are refused;
   1 % of below-threshold detections stored in `audio_below_threshold_detections` (own table so existing readers never count them);

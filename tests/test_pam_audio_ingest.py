@@ -266,3 +266,26 @@ def test_everything_is_admin_only(auth_client, audio_env, role):
 def test_anonymous_is_sent_away(client):
     assert client.get('/uk/pam/admin/audio').status_code in (302, 401)
     assert client.get('/uk/api/pam/audio/queue').status_code in (302, 401)
+
+
+def test_hub_card_is_admin_only(auth_client):
+    admin = auth_client(role='admin').get('/uk/pam')
+    assert admin.status_code == 200
+    assert b'/pam/admin/audio' in admin.data
+
+
+def test_hub_card_is_hidden_from_managers_and_visitors(auth_client, client):
+    assert b'/pam/admin/audio' not in client.get('/uk/pam').data
+    manager = auth_client(role='manager', manages=True).get('/uk/pam')
+    assert manager.status_code == 200
+    assert b'/pam/admin/audio' not in manager.data
+
+
+@pytest.mark.integration
+def test_the_same_recording_with_another_extension_is_known(auth_client, audio_env, pg):
+    with pg.begin() as c:
+        c.exec_driver_sql("INSERT INTO recordings (filename, location_id) "
+                          "VALUES ('POND_20261001_120000.wav', 1)")
+    with pg.connect() as c:
+        assert ai.known_names(c, ['POND_20261001_120000.flac', 'NEW_20261001_120000.flac']) == {
+            'POND_20261001_120000.flac'}
