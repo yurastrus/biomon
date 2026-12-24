@@ -142,6 +142,11 @@ def create_app(config_name=None):
     from app.camera_traps import camera_traps_bp
     app.register_blueprint(camera_traps_bp, url_prefix='/<lang_code>/camera-traps')
 
+    # DeepFaune waits while PAM audio is uploaded, as it does for photo uploads. The host
+    # joins the two modules here: shared-pam and shared-ct never import each other.
+    from app.camera_traps.ai_runner import heartbeat_ai_pause
+    app.config.setdefault('PAM_ON_AUDIO_UPLOAD', heartbeat_ai_pause)
+
     from app.sdm import sdm_bp
     app.register_blueprint(sdm_bp, url_prefix='/<lang_code>/sdm')
 

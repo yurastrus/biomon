@@ -355,3 +355,32 @@ def test_the_same_recording_with_another_extension_is_known(auth_client, audio_e
     with pg.connect() as c:
         assert ai.known_names(c, ['POND_20261001_120000.flac', 'NEW_20261001_120000.flac']) == {
             'POND_20261001_120000.flac'}
+
+
+# ── pause of photo classification ────────────────────────────────────────────
+
+def test_host_pauses_photo_classification_on_audio_upload(app):
+    from app.camera_traps.ai_runner import heartbeat_ai_pause
+    assert app.config['PAM_ON_AUDIO_UPLOAD'] is heartbeat_ai_pause
+
+
+@pytest.mark.integration
+def test_accepted_upload_calls_the_host_hook(auth_client, audio_env, app, tmp_path):
+    calls = []
+    with patch.dict(app.config, PAM_ON_AUDIO_UPLOAD=lambda: calls.append(1)):
+        cl = auth_client('admin')
+        assert _upload(cl, _flac_body(tmp_path)).status_code == 201
+        assert calls == [1]
+        assert _upload(cl, _flac_body(tmp_path)).status_code == 409     # nothing new arrives
+        assert calls == [1]
+
+
+@pytest.mark.integration
+def test_failing_or_missing_host_hook_does_not_break_the_upload(auth_client, audio_env, app, tmp_path):
+    def boom():
+        raise RuntimeError('ct_db is down')
+    cl = auth_client('admin')
+    with patch.dict(app.config, PAM_ON_AUDIO_UPLOAD=boom):
+        assert _upload(cl, _flac_body(tmp_path)).status_code == 201
+    with patch.dict(app.config, PAM_ON_AUDIO_UPLOAD=None):
+        assert _upload(cl, _flac_body(tmp_path), name='POND_20261001_130000.wav').status_code == 201
