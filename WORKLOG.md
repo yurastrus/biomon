@@ -8816,6 +8816,11 @@ The whole audio pipeline was re-read critically at the owner's request. Fixed:
 Checked on the server: a truncated FLAC makes BirdNET fail (not "no birds"), so the one-by-one retry isolates it.
 Tests: `-k pam` files 1310 passed, 1 skipped (`logs/pytest_pam_20261224_audio_review.log`).
 
+First real run on the server (10 STAVY files, location 9, uploaded with the uploader from Windows): WAV to FLAC and
+upload 33 s, no errors; BirdNET 21 s for 50 min of audio; 22 detections of 8 species, 4 below the threshold kept;
+8 segments of 9 s cut (one per species, all `priority`). Cutting waited for the batch until `--cut-now`, as designed.
+Not done: worker cron line, a real run of the owner sync client.
+
 ## 2026-12-24 PAM server-side audio (stages 1-4, local commits, deploy pending approval)
 - Decisions: free-space limit 10 GB (setting); when short, oldest classified+cut files are replaced early by segments, then uploads are refused;
   1 % of below-threshold detections stored in `audio_below_threshold_detections` (own table so existing readers never count them);
