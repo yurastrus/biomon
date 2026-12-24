@@ -1,0 +1,201 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Server-side audio, stage 4: the sync API and the client on the owner's computer."""
+import base64
+import hashlib
+import os
+import shutil
+import tempfile
+import urllib.error
+from datetime import datetime
+from unittest.mock import patch
+
+import pytest
+from sqlalchemy import create_engine, text
+
+from app.pam import audio_ingest as ai
+from app.pam import audio_retention as ar
+
+SCHEMA = """
+CREATE TABLE locations (location_id serial PRIMARY KEY, location_name text);
+CREATE TABLE recordings (recording_id serial PRIMARY KEY, filename varchar UNIQUE NOT NULL,
+    location_id int NOT NULL, datetime_start timestamptz, duration_minutes numeric DEFAULT 5);
+CREATE TABLE location_institutions (location_id int, institution_id int);
+CREATE TABLE pam_settings (key text PRIMARY KEY, value text, updated_at timestamp, updated_by text);
+INSERT INTO locations (location_name) VALUES ('Pond: east');
+"""
+
+
+@pytest.fixture(scope='module')
+def pg_engine():
+    pgserver = pytest.importorskip('pgserver')
+    root = tempfile.mkdtemp(prefix='pamsync_')
+    srv = pgserver.get_server(root, cleanup_mode='stop')
+    engine = create_engine(srv.get_uri())
+    yield engine
+    engine.dispose()
+    srv.cleanup()
+    shutil.rmtree(root, ignore_errors=True)
+
+
+@pytest.fixture
+def env(app, pg_engine, tmp_path):
+    sql = open(os.path.join(os.path.dirname(__file__), '..', 'app', 'pam', 'migrations',
+                            '0020_audio_ingest.sql'), encoding='utf-8').read()
+    with pg_engine.begin() as c:
+        c.exec_driver_sql('DROP SCHEMA public CASCADE; CREATE SCHEMA public;' + SCHEMA)
+        c.exec_driver_sql(sql.replace('BEGIN;', '').replace('COMMIT;', ''))
+    app.config['PAM_AUDIO_PATH'] = str(tmp_path / 'audio')
+    with patch('app.pam.audio_sync_routes.get_pam_db_connection', side_effect=pg_engine.connect), \
+            patch('app.pam.audio_routes.get_pam_db_connection', side_effect=pg_engine.connect):
+        yield pg_engine
+
+
+def add_file(app, engine, minute=0, payload=b'FLAC-BYTES' * 1000, done=True, cut=True):
+    t = datetime(2026, 10, 1, 12, minute)
+    stored = ai.stored_name_for(1, t)
+    with open(os.path.join(ai.inbox_dir(app), stored), 'wb') as f:
+        f.write(payload)
+    with engine.begin() as c:
+        uid = ai.enqueue(c, original_name=f'POND_{t:%Y%m%d_%H%M%S}.WAV', stored_name=stored,
+                         location_id=1, recorded_at=t, duration_s=300, sample_rate=24000, channels=1,
+                         size_bytes=len(payload), user_id=1, sha256=hashlib.sha256(payload).hexdigest())
+        if done:
+            c.execute(text("UPDATE audio_uploads SET status = 'done', finished_at = now(), "
+                           "cut_at = CASE WHEN :cut THEN now() END WHERE id = :i"), {'i': uid, 'cut': cut})
+    return uid, payload
+
+
+def basic(username, password='pass'):
+    return {'Authorization': 'Basic ' + base64.b64encode(f'{username}:{password}'.encode()).decode()}
+
+
+@pytest.fixture
+def people(env, make_user, db_session):
+    """An admin, a manager of institution A (owns location 1), a manager of institution B, a verifier."""
+    from app.models import Institution, UserInstitution
+    out = {'admin': make_user(username='adm', roles=('admin',))}
+    for name in ('a', 'b'):
+        inst = Institution(name_uk=f'Inst {name}', code=f'I-{name}')
+        db_session.add(inst)
+        db_session.flush()
+        u = make_user(username=f'mgr_{name}', roles=('manager',))
+        u.institution_links.append(UserInstitution(institution_id=inst.id, can_view_pam=True, can_manage_pam=True))
+        out[name] = inst
+    out['verifier'] = make_user(username='ver', roles=('pam_verifier',))
+    db_session.commit()
+    with env.begin() as c:
+        c.execute(text('INSERT INTO location_institutions VALUES (1, :i)'), {'i': out['a'].id})
+    return out
+
+
+@pytest.mark.integration
+def test_sync_is_admin_only_and_lists_every_file(app, env, client, people):
+    f1, _ = add_file(app, env, 0)
+    add_file(app, env, 5, done=False)                  # still queued
+    add_file(app, env, 10, cut=False)                  # classified, segments not cut yet
+    r = client.get('/uk/api/pam/audio/sync/list', headers=basic('adm'))
+    assert [f['id'] for f in r.get_json()['files']] == [f1]
+    assert r.get_json()['files'][0]['location_name'] == 'Pond: east' and len(r.get_json()['files'][0]['sha256']) == 64
+    for who in ('mgr_a', 'mgr_b', 'ver'):                # managers only upload; they never download
+        assert client.get('/uk/api/pam/audio/sync/list', headers=basic(who)).status_code == 403
+
+
+@pytest.mark.integration
+def test_credentials_are_required(app, env, client, people):
+    uid, payload = add_file(app, env)
+    assert client.get('/uk/api/pam/audio/sync/list').status_code == 401
+    assert client.get('/uk/api/pam/audio/sync/list', headers=basic('adm', 'wrong')).status_code == 401
+    assert client.get('/uk/api/pam/audio/sync/list', headers=basic('nobody')).status_code == 401
+    body = {'sha256': hashlib.sha256(payload).hexdigest(), 'size': len(payload)}
+    for h in (None, basic('adm', 'wrong')):
+        assert client.get(f'/uk/api/pam/audio/sync/{uid}/file', headers=h).status_code == 401
+        assert client.post(f'/uk/api/pam/audio/sync/{uid}/ack', headers=h, json=body).status_code == 401
+    # a manager of the file's own institution still cannot download or confirm it
+    assert client.get(f'/uk/api/pam/audio/sync/{uid}/file', headers=basic('mgr_a')).status_code == 403
+    assert client.post(f'/uk/api/pam/audio/sync/{uid}/ack', headers=basic('mgr_a'), json=body).status_code == 403
+    with env.connect() as c:
+        assert c.execute(text('SELECT synced_at FROM audio_uploads')).scalar() is None
+
+
+def flac_bytes(seconds=2, rate=24000):
+    import io
+    import numpy as np
+    import soundfile as sf
+    buf = io.BytesIO()
+    sf.write(buf, np.zeros(rate * seconds, dtype='int16'), rate, format='FLAC', subtype='PCM_16')
+    return buf.getvalue()
+
+
+def upload(client, who, name='POND_20261002_080000.WAV', location=1, body=None):
+    return client.post('/uk/api/pam/audio/upload', data=body if body is not None else flac_bytes(),
+                       headers={**basic(who), 'X-Original-Name': name, 'X-Location-Id': str(location),
+                                'Content-Type': 'audio/flac'})
+
+
+@pytest.mark.integration
+def test_manager_uploads_only_to_locations_of_own_institutions(app, env, client, people):
+    pytest.importorskip('soundfile')
+    ok = upload(client, 'mgr_a')
+    assert ok.status_code == 201, ok.get_json()
+    with env.connect() as c:
+        row = c.execute(text('SELECT status, location_id, uploaded_by, sha256 FROM audio_uploads')).one()
+    assert row[0] == 'queued' and row[1] == 1 and len(row[3]) == 64
+    assert upload(client, 'mgr_b', name='POND_20261002_090000.WAV').status_code == 403   # not their location
+    assert upload(client, 'ver', name='POND_20261002_100000.WAV').status_code == 403     # not a manager
+    assert upload(client, 'mgr_a', name='POND_20261002_110000.WAV', location=99).status_code == 400
+    assert client.post('/uk/api/pam/audio/upload', data=b'x').status_code == 401
+    assert upload(client, 'adm', name='POND_20261002_120000.WAV').status_code == 201      # admin: any location
+    dup = upload(client, 'mgr_a')
+    assert dup.status_code == 409 and dup.get_json()['duplicate']
+    names = client.post('/uk/api/pam/audio/known', headers=basic('mgr_a'),
+                        json={'names': ['POND_20261002_080000.WAV', 'other.wav']}).get_json()
+    assert names == {'known': ['POND_20261002_080000.WAV']}
+    assert client.post('/uk/api/pam/audio/known', headers=basic('mgr_b'), json={'names': []}).status_code == 200
+
+
+@pytest.mark.integration
+def test_disabled_account_stops_at_once(app, env, client, people, db_session):
+    add_file(app, env)
+    assert client.get('/uk/api/pam/audio/sync/list', headers=basic('adm')).status_code == 200
+    from app.models import User
+    User.query.filter_by(username='adm').one().is_active = False
+    db_session.commit()
+    assert client.get('/uk/api/pam/audio/sync/list', headers=basic('adm')).status_code == 401
+
+
+@pytest.mark.integration
+def test_download_and_ack_then_retention_may_delete(app, env, client, people):
+    H = basic('adm')
+    uid, payload = add_file(app, env)
+    r = client.get(f'/uk/api/pam/audio/sync/{uid}/file', headers=H)
+    assert r.status_code == 200 and r.data == payload
+    r.close()                                          # Windows: release the file before deleting it
+    ranged = client.get(f'/uk/api/pam/audio/sync/{uid}/file', headers={**H, 'Range': 'bytes=0-9'})
+    assert ranged.status_code == 206 and ranged.data == payload[:10]
+    ranged.close()
+
+    bad = client.post(f'/uk/api/pam/audio/sync/{uid}/ack', headers=H,
+                      json={'sha256': 'f' * 64, 'size': len(payload)})
+    assert bad.status_code == 409
+    bad = client.post(f'/uk/api/pam/audio/sync/{uid}/ack', headers=H,
+                      json={'sha256': hashlib.sha256(payload).hexdigest(), 'size': 5})
+    assert bad.status_code == 409
+    with env.connect() as c:
+        assert c.execute(text('SELECT synced_at FROM audio_uploads')).scalar() is None
+
+    ok = client.post(f'/uk/api/pam/audio/sync/{uid}/ack', headers=H,
+                     json={'sha256': hashlib.sha256(payload).hexdigest(), 'size': len(payload)})
+    assert ok.status_code == 200
+    assert client.get('/uk/api/pam/audio/sync/list', headers=H).get_json()['files'] == []
+    with env.connect() as conn:
+        assert ar.cleanup(app, conn, log=lambda m: None)['deleted'] == 1   # confirmed copy: file may go
+    assert client.get(f'/uk/api/pam/audio/sync/{uid}/file', headers=H).status_code == 404
+
+
+@pytest.mark.integration
+def test_unknown_or_unclassified_file_is_404(app, env, client, people):
+    H = basic('adm')
+    uid, _ = add_file(app, env, done=False)
+    assert client.get(f'/uk/api/pam/audio/sync/{uid}/file', headers=H).status_code == 404
+    assert client.post(f'/uk/api/pam/audio/sync/{uid}/ack', headers=H, json={}).status_code == 404
+    assert client.post('/uk/api/pam/audio/sync/999/ack', headers=H, json={}).status_code == 404

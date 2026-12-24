@@ -53,6 +53,31 @@ def register_commands(app):
         verb = 'would be sent' if dry_run else 'sent'
         click.echo(f"Done: {sent} emails {verb}, {skipped} users skipped.")
 
+    @app.cli.command('pam-audio-worker')
+    @click.option('--max-files', type=int, default=None, help='Stop after this many files.')
+    def pam_audio_worker(max_files):
+        """Classify queued PAM audio with BirdNET (server-side processing).
+
+        Takes the files uploaded on /pam/admin/audio, runs BirdNET, writes recordings
+        and detections. One worker at a time; it waits while the DeepFaune batch runs.
+
+        Cron (config PAM_BIRDNET_PYTHON points at the venv with birdnet-analyzer):
+            */10 * * * * cd /var/www/biomon && venv/bin/flask pam-audio-worker >> /home/yura/logs/pam_audio_worker.log 2>&1
+        """
+        from datetime import datetime
+        from app.pam import audio_worker
+        from app.pam.utils import get_pam_db_connection
+        conn = get_pam_db_connection()
+        try:
+            summary = audio_worker.run_once(
+                app, conn, max_files=max_files,
+                log=lambda m: click.echo(f"{datetime.utcnow():%H:%M:%S} {m}"))
+        finally:
+            conn.close()
+        click.echo(f"{datetime.utcnow():%Y-%m-%d %H:%M} UTC: {summary['done']} done, "
+                   f"{summary['failed']} failed"
+                   f"{', skipped: ' + summary['skipped_reason'] if summary['skipped_reason'] else ''}")
+
     @app.cli.command('agreement-windows')
     @click.option('--dry-run', is_flag=True, help='Report, change nothing.')
     def agreement_windows(dry_run):

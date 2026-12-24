@@ -8797,3 +8797,14 @@ Excel row (1014), location (813) and deployment (1071) into exactly one class an
   - Pushcha Radzivila 2703: 6713 photos, the Excel folder list adds up to 9711, that is three folders of 999 and one photo more. 2714: 999 of 1000,
     dates fit, stamp cannot be checked (archived). 2709: 50 of 50, no time on the photos. 2701: 21 photos, clock in 2020.
   - Verkhovynskyi PRK3 (loc 203, named 8): 745 lapse frames, Excel says nothing was sent; frames archived. Nobelskyi 0913: 141 of 44,300, "stolen".
+
+## 2026-12-24 PAM server-side audio (stages 1-4, local commits, deploy pending approval)
+- Decisions: free-space limit 10 GB (setting); when short, oldest classified+cut files are replaced early by segments, then uploads are refused;
+  1 % of below-threshold detections stored in `audio_below_threshold_detections` (own table so existing readers never count them);
+  BirdNET on `/mnt/HC_Volume_104588395`, never at the same time as DeepFaune (flock); species threshold from `species.audio_min_confidence`.
+- Measured on the server (4 cores): BirdNET 2.4 about x250 real time with 3 workers (10 recorders x 24 h = ~58 min/day); RSS ~1 GB.
+- Stage 1 intake page + FLAC in the browser (vendored libflac.js), stage 2 worker, stage 3 cutting/retention, stage 4 sync API.
+  Upload by managers with login/password for their own institutions' locations; sync/download admin only. Clients: separate repo
+  `repositories/pam-audio-sync` (`uploader/` for people, with AGENTS.md for AI assistants; `owner/` for this machine); both write a debug log.
+- Tests: tests/test_pam_audio_{ingest,worker,cut,sync}.py (pgserver). Migration 0020 (`scripts.init_pam_audio_ingest`).
+- Not verified: worker on the real pam_db; the cron line; BirdNET venv on the server (bench venv is for testing only).
