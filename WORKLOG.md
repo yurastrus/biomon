@@ -16,6 +16,7 @@
   owner already has are classified and cut, then deleted at once and not offered for download. Set per folder at upload
   (`X-No-Copy`) or per location later (`sync/no-copy`, up to the last id the person saw). Admin only: a manager must not be able
   to make the server drop recordings the owner still wants.
+- `sync/space` (admin only) feeds the line about the server's storage under both tabs, refreshed every 15 s while files move.
 - Not done: deploy, first real download from the server.
 
 ## 2026-12-24: PAM audio upload page made like the camera-trap one (deployed 2026-12-24)

@@ -206,8 +206,10 @@ def test_unknown_or_unclassified_file_is_404(app, env, client, people):
 
 @pytest.fixture(autouse=True)
 def fresh_limits(app):
+    from app.pam import pam_settings
     limiter.reset()
     yield
+    pam_settings.forget()
     limiter.reset()
 
 
@@ -315,3 +317,20 @@ def test_only_an_admin_marks_an_upload_as_no_copy(app, env, client, people):
     assert upload(client, 'adm', name='POND_20261002_100000.WAV').status_code == 201
     with env.connect() as c:
         assert [r[0] for r in c.execute(text('SELECT no_copy FROM audio_uploads ORDER BY id'))] == [True, False, False]
+
+
+@pytest.mark.integration
+def test_space_on_the_server_is_for_admins_only(app, env, client, people):
+    H = basic('adm')
+    _, payload = add_file(app, env, 0)
+    going, _ = add_file(app, env, 5)
+    with env.begin() as c:
+        c.execute(text('UPDATE audio_uploads SET no_copy = true WHERE id = :i'), {'i': going})
+        c.execute(text("INSERT INTO pam_settings (key, value) VALUES ('audio_min_free_gb', '5')"))
+    from app.pam import pam_settings
+    pam_settings.forget()
+    data = client.get('/uk/api/pam/audio/sync/space', headers=H).get_json()
+    assert (data['audio'], data['leaving']) == (2 * len(payload), len(payload))
+    assert 0 < data['free'] <= data['total'] and data['room'] == max(0, data['free'] - 5 * ai.GB)
+    for who in ('mgr_a', 'ver'):
+        assert client.get('/uk/api/pam/audio/sync/space', headers=basic(who)).status_code == 403
