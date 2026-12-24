@@ -41,7 +41,9 @@ def pam_engine():
             'created_at TIMESTAMP, required_role VARCHAR(50), kingdom VARCHAR(255), '
             'phylum VARCHAR(255), "class" VARCHAR(255), order_rank VARCHAR(255), '
             'family VARCHAR(255), genus VARCHAR(255), establishment_means VARCHAR(100), '
-            'redbook2021 VARCHAR(30))'))
+            'redbook2021 VARCHAR(30), '
+            'audio_min_confidence REAL NOT NULL DEFAULT 0.9, '
+            'audio_verify_percent REAL NOT NULL DEFAULT 1)'))
         c.execute(text(
             "INSERT INTO species (species_id, scientific_name, common_name_uk, \"class\", "
             "order_rank, family, genus, kingdom, phylum) VALUES "

@@ -3,6 +3,31 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-24: PAM segments know how they were selected; metrics use random ones only (deployed 2026-12-24)
+
+**Why.** Owner: accuracy must be estimated on random sets only. The planned server-side
+audio processing will cut by priority (100/0 for now, changeable), which would bias it.
+
+**Done (shared-pam).** Migration 0019, `segment_selection.py`, filter in all queries of
+`pam_evaluation_utils.py`, method sent by both cutter pages, two number fields in the
+species form, `scripts/init_pam_segment_selection.py`. Details: shared-pam README,
+"Segment selection and accuracy metrics".
+
+**Known limits.**
+- The date rule labels stratified samples cut after 2026-11-15 as priority too, although
+  they were random; nothing in the old rows tells the two apart.
+- `evaluation` rows are not recalculated by the migration: press "recalculate". A species
+  left with fewer than 5 random segments keeps its old row.
+
+**Decisions for the next step (server-side BirdNET worker, not built yet).**
+- BirdNET runs on `/mnt/HC_Volume_104588395` like DeepFaune, and the two are scheduled apart in time.
+- All BirdNET parameters at defaults except the confidence threshold, read from `species.audio_min_confidence`.
+- Species list for BirdNET: `F:/5_Species_lists/species_list_merged.txt` (auto list for 49.9/23.7 + East-Europe vagrants, 493 species, duplicates removed).
+- Still open: free-space limit, early replacement of classified files, keeping 1-2 % of below-threshold detections, server CPU/RAM/speed check.
+
+**Deploy.** `scripts.init_pam_segment_selection --apply` BEFORE the code (the new code
+reads the columns), once more after it.
+
 ## 2026-12-17: Series photo viewer on phones (shared-ct, not deployed)
 
 **Why.** `/observation/<id>/photo/<n>` opened badly on phones.
