@@ -16,7 +16,9 @@ Admin only until the owner opens it: `AUDIO_UPLOAD_MIN_ROLE`.
 upload with one bad and one undated file, second run skips what was sent, 375 px wide, English.
 PAM tests: 1253 passed, 1 skipped.
 
-**Left.** Worker cron line; STAVY re-run; opening the page to managers.
+Worker cron enabled the same day (every 10 min at :05, :15 ...; log `/home/yura/logs/pam_audio_worker.log`; previous crontab in `~/backups/crontab_before_pam_audio_20261224.txt`).
+
+**Left.** STAVY re-run; opening the page to managers.
 
 ## 2026-12-24: PAM segments know how they were selected; metrics use random ones only (deployed 2026-12-24)
 
