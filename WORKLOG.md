@@ -3,6 +3,17 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-24: Download tab in the desktop uploader (server part NOT deployed)
+- Owner's request: see what waits on the server, download it into location folders, survive network loss, a pulled-out disk
+  and power cuts, remember the folder, take first what the server deletes first.
+- shared-pam: `GET /api/pam/audio/sync/summary` (per location: ready, processing, failed, copied, lost, expires_at);
+  `sync/list` is ordered by deletion time and accepts `exclude` and `after`; file/ack limits 20000 an hour. No DB change.
+- `pam-audio-sync`: `owner/download_engine.py`, `owner/download_tab.py`, loaded by `uploader/app.py` only when `owner/` exists,
+  so the zip for other people has no such tab. Confirmation is sent only after flush, read-back and SHA-256.
+- Chosen: the password is still not stored, so after a power cut one login is needed, then the run goes on by itself.
+- Tests: faults through a local HTTP server (`tests/test_download.py` there), API in `tests/test_pam_audio_sync.py`.
+- Not done: deploy, first real download from the server.
+
 ## 2026-12-24: PAM audio upload page made like the camera-trap one (deployed 2026-12-24)
 
 **Why.** Owner: the first page was poor; managers need institution, location and a map, and must not see

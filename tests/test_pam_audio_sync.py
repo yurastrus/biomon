@@ -241,3 +241,36 @@ def test_desktop_uploader_gets_only_managed_locations(app, env, client, people):
     assert {'name', 'latitude', 'longitude', 'recording_count', 'institution_ids'} <= set(mine['locations'][0])
     assert ask('mgr_b').get_json()['locations'] == []
     assert ask('ver').status_code == 403 and ask('mgr_a', 'wrong').status_code == 401
+
+
+@pytest.mark.integration
+def test_summary_and_list_by_location(app, env, client, people):
+    H = basic('adm')
+    with env.begin() as c:
+        c.execute(text("INSERT INTO locations (location_name) VALUES ('Forest')"))
+    first, payload = add_file(app, env, 0)
+    second, _ = add_file(app, env, 5)
+    add_file(app, env, 10, done=False)
+    add_file(app, env, 15, cut=False)
+    copied, _ = add_file(app, env, 20)
+    lost, _ = add_file(app, env, 25)
+    other, _ = add_file(app, env, 30)
+    with env.begin() as c:
+        c.execute(text('UPDATE audio_uploads SET synced_at = now(), deleted_at = now() WHERE id = :i'), {'i': copied})
+        c.execute(text('UPDATE audio_uploads SET deleted_at = now() WHERE id = :i'), {'i': lost})
+        c.execute(text('UPDATE audio_uploads SET location_id = 2 WHERE id = :i'), {'i': other})
+        c.execute(text("UPDATE audio_uploads SET finished_at = now() - interval '5 days' WHERE id = :i"), {'i': second})
+    data = client.get('/uk/api/pam/audio/sync/summary', headers=H).get_json()
+    forest, pond = data['locations']
+    assert data['keep_days'] == 14 and pond['expires_at'] and forest['ready'] == 1
+    assert {k: pond[k] for k in ('ready', 'ready_bytes', 'processing', 'failed', 'copied', 'lost')} == {
+        'ready': 2, 'ready_bytes': 2 * len(payload), 'processing': 2, 'failed': 0, 'copied': 1, 'lost': 1}
+
+    def ids(query=''):
+        return [f['id'] for f in client.get('/uk/api/pam/audio/sync/list' + query, headers=H).get_json()['files']]
+    assert ids() == [second, first, other]                       # what is deleted first comes first
+    assert ids('?exclude=1') == [other] and ids('?exclude=1,2') == []
+    assert ids(f'?after={second}') == [first, other] and ids(f'?after={first}&exclude=2') == []
+    for who in ('mgr_a', 'ver'):
+        assert client.get('/uk/api/pam/audio/sync/summary', headers=basic(who)).status_code == 403
+    assert client.get('/uk/api/pam/audio/sync/summary').status_code == 401
