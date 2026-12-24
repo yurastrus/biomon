@@ -8823,6 +8823,7 @@ Not done: worker cron line, a real run of the owner sync client.
 Thresholds set at the owner's request (pam_db `species.audio_min_confidence`, all were 0.9): 308 species of the regional
 list (`auto_species_list_49.9_23.7_year_0.03.txt`) 0.1, the vagrants list 0.9. Anas crecca is in both lists: 0.9.
 Tringa stagnatilis (regional list) has no row in `species` yet. Bats and amphibians stay at 0.9.
+The test run was then removed completely (rows and files), at the owner's request, to be repeated with the new thresholds.
 
 ## 2026-12-24 PAM server-side audio (stages 1-4, local commits, deploy pending approval)
 - Decisions: free-space limit 10 GB (setting); when short, oldest classified+cut files are replaced early by segments, then uploads are refused;
