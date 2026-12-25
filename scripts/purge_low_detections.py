@@ -10,9 +10,12 @@ Remove PAM detections with a score below 0.25 (owner's decision, 2026-12-25) to 
 Kept: species whose verified segments put the 90 % precision threshold below 0.25, and every
 detection linked to a segment, a verification or bat details. Rows added after `dump` are not touched.
 
-Restore: gunzip -c file.csv.gz | psql ... -c "\\copy detections FROM STDIN CSV HEADER"
+    python -m scripts.purge_low_detections restore /big/disk/file.csv.gz ["Bubo bubo"]   # all or one species
+    python -m scripts.purge_low_detections test-restore /big/disk/file.csv.gz   # same, rolled back, first rows only
 """
 import gzip
+import io
+import itertools
 import json
 import shutil
 import sys
@@ -95,6 +98,49 @@ def delete(engine, path):
         sys.exit('MORE rows deleted than saved')
 
 
+def restore(engine, path, species=None, limit=None):
+    """Put the saved rows back in blocks; rows that exist again or have lost their recording are skipped."""
+    read = back = 0
+    with engine.connect() as c:
+        sid = None
+        if species:
+            sid = c.execute(text('SELECT species_id FROM species WHERE scientific_name = :n'), {'n': species}).scalar()
+            if sid is None:
+                sys.exit(f'no such species: {species}')
+        with gzip.open(path, 'rt', encoding='utf-8', newline='') as f:
+            header = f.readline().strip()
+            at = header.split(',').index('species_id')
+            while True:
+                block = list(itertools.islice(f, limit or 500_000))
+                if not block:
+                    break
+                read += len(block)
+                if sid is not None:
+                    block = [x for x in block if x.split(',')[at] == str(sid)]
+                if block:
+                    c.exec_driver_sql('CREATE TEMP TABLE back (LIKE detections) ON COMMIT DROP')
+                    c.connection.cursor().copy_expert(f'COPY back ({header}) FROM STDIN CSV', io.StringIO(''.join(block)))
+                    if limit:            # before the purge the rows are still there: take them out first
+                        c.exec_driver_sql('DELETE FROM detections d USING back b WHERE d.detection_id = b.detection_id')
+                    back += c.exec_driver_sql(
+                        f'INSERT INTO detections ({header}) SELECT {header} FROM back b WHERE EXISTS '
+                        '(SELECT 1 FROM recordings r WHERE r.recording_id = b.recording_id) '
+                        'ON CONFLICT DO NOTHING').rowcount
+                if limit:
+                    c.rollback()
+                    print(f'TEST, rolled back: {len(block)} rows read, {back} would be restored')
+                    return
+                c.commit()
+                print(f'{read} read, {back} restored, free {free() / 1e9:.2f} GB', flush=True)
+                if free() < MIN_FREE:
+                    sys.exit('stopped: too little disk space. Run again after freeing some.')
+    print('RESTORED', back)
+
+
+def test_restore(engine, path):
+    restore(engine, path, limit=20_000)
+
+
 def rebuild(engine):
     with engine.connect().execution_options(isolation_level='AUTOCOMMIT') as c:
         def step(sql):
@@ -113,10 +159,10 @@ def rebuild(engine):
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('count', 'dump', 'delete', 'rebuild'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('count', 'dump', 'delete', 'restore', 'test-restore', 'rebuild'):
         sys.exit(__doc__)
     with create_app().app_context():
-        globals()[sys.argv[1]](get_pam_engine(), *sys.argv[2:])
+        globals()[sys.argv[1].replace('-', '_')](get_pam_engine(), *sys.argv[2:])
 
 
 if __name__ == '__main__':
