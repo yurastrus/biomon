@@ -1,0 +1,24 @@
+bind [127.0.0.1]:5433: Address already in use
+channel_setup_fwd_listener_tcpip: cannot listen to port: 5433
+Could not request local forwarding.
+== biomon
+51eeb78 Bump shared-ct, shared-pam: bustards, gannets and parrots in report order
+ 2e75cd3c53302eccddab286eb1ebc7be5f232231 app/camera_traps (remotes/origin/HEAD)
+ 1370c8eaf25632505c1c89d9802d9f47cd147f4f app/docs (remotes/origin/HEAD)
+ 0f08226447aa44262d0071e625d516cdb7dc379d app/pam (remotes/origin/HEAD)
+ b8e6df49a257e44a48c8a6698670cc93c5428276 app/sdm (remotes/origin/HEAD)
+1
+== myproject
+5be9cdd Bump shared-ct: bustards, gannets and parrots in report order
+ 2e75cd3c53302eccddab286eb1ebc7be5f232231 app/camera_traps (remotes/origin/HEAD)
+ f5bd0a2ec4c877c02d81cc25677c314c717c54f9 app/pam (remotes/origin/HEAD)
+ 1234154d33cc77b24fc58107cd758d9ce8cd1045 app/school (remotes/origin/HEAD)
+1
+active
+active
+uk/camera-traps/ 200
+uk/pam 200
+uk/pam/report 302
+uk/camera-traps/report 302
+myproject uk/camera-traps/ 200
+myproject uk/camera-traps/report 302

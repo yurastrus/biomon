@@ -8919,3 +8919,6 @@ The test run was then removed completely (rows and files), at the owner's reques
 
 - After the taxonomy fix, `ORDER_SEQUENCE` in both `report_kit.py` lacked Otidiformes, Suliformes and Psittaciformes, so those species sorted after the passerines. Added (Suliformes after Pelecaniformes, Otidiformes after Gruiformes, Psittaciformes after Columbiformes). Tests in `test_ct_report.py` and `test_pam_report.py`.
 - myproject gets only the `shared-ct` bump: its `shared-pam` is pinned to a much older version and was left there.
+- Deployed 2026-12-25 to biomon and myproject (pull + HUP, log `logs/deploy_report_orders_20261225.log`), pages answer 200/302.
+- Four species that entered the table after the first fill (Calidris melanotos, Pluvialis fulva, Poecile lugubris, Psittacula krameri) lacked a Ukrainian name; both fill scripts were run again, nothing is empty now.
+- Open: new species are inserted by `audio_worker._resolve_species` and `pam_import_utils._upsert_species` with the Latin and English names only, so gaps will come back. Re-run both fill scripts, or fill on insert.
