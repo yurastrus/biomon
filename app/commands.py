@@ -80,6 +80,38 @@ def register_commands(app):
                    f"{summary['failed']} failed"
                    f"{', skipped: ' + summary['skipped_reason'] if summary['skipped_reason'] else ''}")
 
+    @app.cli.command('pam-cleanup-segments')
+    @click.option('--dry-run', is_flag=True, help='Count, delete nothing.')
+    @click.option('--days', type=click.IntRange(min=0), default=None,
+                  help='Age of the last vote in days (default: PAM_SEGMENT_CLEANUP_DAYS).')
+    def pam_cleanup_segments(dry_run, days):
+        """Delete audio and spectrograms of PAM segments that reached consensus.
+
+        Only segments whose last vote is older than PAM_SEGMENT_CLEANUP_DAYS;
+        segments flagged for re-review keep their files.
+
+        Cron (nightly at 20:50, between the camera-trap cleanups):
+            50 20 * * * cd /var/www/biomon && venv/bin/flask pam-cleanup-segments >> /home/yura/logs/pam_segment_cleanup.log 2>&1
+        """
+        from datetime import datetime
+        from app.pam.pam_evaluation_utils import cleanup_completed_verifications
+        if days is None:
+            days = app.config.get('PAM_SEGMENT_CLEANUP_DAYS', 1)
+        result = cleanup_completed_verifications(min_age_days=days, dry_run=dry_run)
+        stamp = f"{datetime.utcnow():%Y-%m-%d %H:%M} UTC"
+        if not result['success']:
+            raise click.ClickException(f"{stamp}: {result['error']}")
+        click.echo(f"{stamp}: {result['deleted_files']} segments"
+                   f"{' would be' if dry_run else ''} archived, "
+                   f"{result['deleted_spectrograms']} spectrograms, "
+                   f"{result['deleted_size_mb']} MB, "
+                   f"{result['missing_files']} without a file, "
+                   f"{len(result['errors'])} errors{' (dry run)' if dry_run else ''}")
+        for error in result['errors']:
+            click.echo(f"  {error}")
+        if result['errors']:
+            raise SystemExit(1)
+
     @app.cli.command('agreement-windows')
     @click.option('--dry-run', is_flag=True, help='Report, change nothing.')
     def agreement_windows(dry_run):

@@ -14,6 +14,9 @@ class Config:
     PAM_BIRDNET_PYTHON = os.environ.get('PAM_BIRDNET_PYTHON')
     PAM_FROGNET_MODEL = os.environ.get('PAM_FROGNET_MODEL')      # .tflite with its _Labels.txt beside it
     PAM_BIRDNET_WORKERS = int(os.environ.get('PAM_BIRDNET_WORKERS', '2'))
+    # Nightly `flask pam-cleanup-segments`: days since a completed segment's last vote before
+    # its audio is deleted (0 = at the next nightly run, NOT disabled), as CLEANUP_DAYS for CT.
+    PAM_SEGMENT_CLEANUP_DAYS = int(os.environ.get('PAM_SEGMENT_CLEANUP_DAYS', '1'))
     # Fail-fast: missing SECRET_KEY raises KeyError on startup.
     # Fallback to a known key removed (SEC-002): better an explicit crash than
     # a silent start with a key that is visible in git history.

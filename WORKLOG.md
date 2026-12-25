@@ -8948,3 +8948,12 @@ The test run was then removed completely (rows and files), at the owner's reques
 - Same day: the user asked for a list of rare vagrants instead (scoters, brents and the like), so status in western Ukraine is the criterion, not counts or verdicts. This supersedes the "do not propose again" note above for vagrants. Proposal in `logs/pam_vagrants_threshold_proposal_20261225.csv` (chosen by the agent from general knowledge, not from a checklist); not applied, waiting for approval.
 - Approved and applied: 0.1 -> 0.9 for 57 of the 60 vagrants in the proposal. Kept at 0.1 by the user's choice: Platalea leucorodia, Recurvirostra avosetta, Apus melba. The 18 borderline species ("Межові" in the CSV) were not changed.
 - Lowest import threshold is now 0.25: all 240 species that had `audio_min_confidence` 0.1 were set to 0.25 (user's request). Existing detections were not deleted.
+
+## 2026-12-25 Nightly cleanup of verified PAM segments
+
+- Until now only the admin button deleted verified segments, all at once. New `flask pam-cleanup-segments`, modelled on the CT cleanup: completed segments whose last vote is older than `PAM_SEGMENT_CLEANUP_DAYS` (1) lose audio and PNG and become `archived`. Flagged segments are kept.
+- Same function as the button (`cleanup_completed_verifications`), which now commits per segment: the row is claimed (status and flag checked again) before the file is removed, so a flag set during the run wins and a failed delete leaves the segment `completed`.
+- A missing file does not archive the segment (an unmounted volume would archive everything). No "favourite" or other protection: PAM has none.
+- Tests: `tests/test_pam_segment_cleanup.py` (real SQL on pgserver).
+- Read-only count on prod: 416 completed unflagged segments, all older than a day, 29.6 MB; they go on the first night.
+- NOT deployed. Left: pull on the server, HUP, add the cron line `50 20 * * *` (see the command docstring).
