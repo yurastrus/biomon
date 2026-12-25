@@ -8956,4 +8956,5 @@ The test run was then removed completely (rows and files), at the owner's reques
 - A missing file does not archive the segment (an unmounted volume would archive everything). No "favourite" or other protection: PAM has none.
 - Tests: `tests/test_pam_segment_cleanup.py` (real SQL on pgserver).
 - Read-only count on prod: 416 completed unflagged segments, all older than a day, 29.6 MB; they go on the first night.
-- NOT deployed. Left: pull on the server, HUP, add the cron line `50 20 * * *` (see the command docstring).
+- Deployed 2026-12-25 to biomon (pull + HUP, log `logs/deploy_pam_segment_cleanup_20261225.log`), cron `50 20 * * *` added (old crontab saved in `/home/yura/logs/crontab_before_pam_cleanup_20261225.txt`). First real run: the night of 2026-12-25, log `/home/yura/logs/pam_segment_cleanup.log`.
+- Mistake: the shared-pam commit db1d68d (`commit -a`) also took unfinished edits of a parallel session (weekly metric recalculation: `analytics_job.py`, `recalculate_all_metrics(only_new_votes)`), so they were deployed too. Their tests pass; that session was told. In a shared checkout, stage files by name and read the staged diff first.

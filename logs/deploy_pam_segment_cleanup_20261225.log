@@ -1,0 +1,16 @@
+bind [127.0.0.1]:5433: Address already in use
+channel_setup_fwd_listener_tcpip: cannot listen to port: 5433
+Could not request local forwarding.
+ef14bd0 Nightly cleanup of verified PAM segments (flask pam-cleanup-segments)
+ db1d68d92a8d5b76b3855a171af4ff48a6102d36 app/pam (remotes/origin/HEAD)
+-- dry run
+2026-12-25 17:46 UTC: 416 segments would be archived, 416 spectrograms, 28.23 MB, 0 without a file, 0 errors (dry run)
+-- master 633490 now 633490 active
+/uk/camera-traps/ 200 0.166061s
+/uk/pam 200 0.018721s
+/uk/pam/admin 302 0.001558s
+/home/yura/logs
+58a59,60
+> 
+> 50 20 * * * cd /var/www/biomon && venv/bin/flask pam-cleanup-segments >> /home/yura/logs/pam_segment_cleanup.log 2>&1
+Fri Dec 25 05:47:20 PM UTC 2026
