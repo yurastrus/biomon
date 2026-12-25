@@ -22,6 +22,7 @@ import json
 import os
 import unittest
 from datetime import datetime
+from flask import g
 from unittest.mock import MagicMock, patch, call
 
 os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
@@ -1086,6 +1087,14 @@ class TestPAMImportPage(PamImportRouteBase):
             resp = self.client.get('/uk/pam/import')
         self.assertEqual(resp.status_code, 200)
 
+    def test_threshold_slider_goes_lower_only_for_admin(self):
+        for user, floor in ((self.manager, '0.25'), (self.admin, '0.1')):
+            g.pop('_login_user', None)      # the fixture shares one app context
+            self._login(user.id)
+            with patch('app.pam.routes.get_pam_db_connection', return_value=self._pam_page_conn()):
+                html = self.client.get('/uk/pam/import').get_data(as_text=True)
+            self.assertIn(f'min="{floor}" max="1" step="0.05" value="0.25"', html)
+
     def test_model_dropdown_query_excludes_disabled_models(self):
         """The page must not offer a model that cannot store scores.
 
@@ -1221,6 +1230,22 @@ class TestPAMImportAPI(PamImportRouteBase):
                 content_type='multipart/form-data',
             )
         self.assertEqual(resp.status_code, 403)
+
+    def test_threshold_floor_is_enforced_by_the_server(self):
+        """0.25 for everyone, 0.1 for admins; without a value 0.25."""
+        for user, sent, used in ((self.manager, '0.1', 0.25), (self.manager, '0.6', 0.6), (self.manager, None, 0.25),
+                                 (self.admin, '0.1', 0.1), (self.admin, '0', 0.1), (self.admin, None, 0.25)):
+            g.pop('_login_user', None)      # the fixture shares one app context
+            self._login(user.id)
+            data = {'location_id': '1', 'format': 'birdnet', 'model_id': '1', 'files': self._make_csv_file()}
+            if sent is not None:
+                data['confidence_threshold'] = sent
+            with patch('app.pam.routes.get_pam_db_connection', return_value=_route_conn()), \
+                 patch('app.pam.routes.get_pam_engine', return_value=MagicMock()), \
+                 patch('app.pam.routes.PAMImportProcessor') as mock_cls:
+                mock_cls.return_value.process_batch.return_value = {'species_count': 0}
+                self.client.post('/uk/api/pam/import', data=data, content_type='multipart/form-data')
+            self.assertEqual(mock_cls.call_args.kwargs['confidence_threshold'], used, (user.username, sent))
 
     def test_admin_bypasses_institution_check(self):
         """Admin user skips the location_institutions access check."""
