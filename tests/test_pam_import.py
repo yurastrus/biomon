@@ -227,6 +227,21 @@ class FakeConn:
             res.fetchone.return_value = (self.recording_id, not self.recording_existed)
             return res
 
+        if 'FROM classifiers' in s:
+            res = MagicMock()
+            res.scalar.return_value = 1
+            res.fetchall.return_value = [(1, 'BirdNET', '2.4', '')]
+            return res
+
+        if 'INSERT INTO detections AS d' in s:      # classifier_versions.upsert_detections
+            res = MagicMock()
+            res.fetchall.return_value = [
+                _DetRow(self._next_det_id + i, r, params['s'][i], params['a'][i], params['b'][i],
+                        self.new_detection_count is None or i < self.new_detection_count)
+                for i, r in enumerate(params['r'])]
+            self._next_det_id += len(params['r'])
+            return res
+
         if 'INSERT INTO detections' in s:
             rows, i = [], 0
             while f'rec{i}' in (params or {}):

@@ -12,6 +12,7 @@ class Config:
     # Server-side PAM audio (see app/pam/README.md). Unset = defaults in the module.
     PAM_AUDIO_PATH = os.environ.get('PAM_AUDIO_PATH')
     PAM_BIRDNET_PYTHON = os.environ.get('PAM_BIRDNET_PYTHON')
+    PAM_FROGNET_MODEL = os.environ.get('PAM_FROGNET_MODEL')      # .tflite with its _Labels.txt beside it
     PAM_BIRDNET_WORKERS = int(os.environ.get('PAM_BIRDNET_WORKERS', '2'))
     # Fail-fast: missing SECRET_KEY raises KeyError on startup.
     # Fallback to a known key removed (SEC-002): better an explicit crash than

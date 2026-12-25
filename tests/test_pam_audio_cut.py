@@ -24,6 +24,7 @@ CREATE TABLE species (species_id serial PRIMARY KEY, scientific_name varchar UNI
     common_name_en varchar, redbook2021 varchar,
     audio_min_confidence numeric(4,3) NOT NULL DEFAULT 0.9,
     audio_verify_percent numeric(5,2) NOT NULL DEFAULT 1);
+CREATE TABLE models (model_id int, name text, version text, description text, conf_column text);
 CREATE TABLE recordings (recording_id serial PRIMARY KEY, filename varchar UNIQUE NOT NULL,
     location_id int NOT NULL, datetime_start timestamptz, duration_minutes numeric NOT NULL DEFAULT 5);
 CREATE TABLE detections (detection_id bigserial PRIMARY KEY, recording_id int NOT NULL,
@@ -60,7 +61,8 @@ def pg_engine():
 def env(app, pg_engine, tmp_path):
     from app.pam import pam_settings
     sql = ''.join(open(os.path.join(os.path.dirname(__file__), '..', 'app', 'pam', 'migrations', name),
-                       encoding='utf-8').read() for name in ('0020_audio_ingest.sql', '0021_audio_no_copy.sql'))
+                       encoding='utf-8').read() for name in ('0020_audio_ingest.sql', '0021_audio_no_copy.sql',
+                                                     '0022_classifier_versions.sql'))
     with pg_engine.begin() as c:
         c.exec_driver_sql('DROP SCHEMA public CASCADE; CREATE SCHEMA public;' + SCHEMA)
         c.exec_driver_sql(sql.replace('BEGIN;', '').replace('COMMIT;', ''))
@@ -260,7 +262,8 @@ def test_ensure_room_replaces_files_before_refusing(app, env, monkeypatch):
 # ── the whole worker run ─────────────────────────────────────────────────────
 
 @pytest.mark.integration
-def test_worker_run_classifies_cuts_and_reports(app, env):
+def test_worker_run_classifies_cuts_and_reports(app, env, monkeypatch):
+    monkeypatch.setattr(aw, 'analyzer_version', lambda app: '3.0.0')
     t = datetime(2026, 10, 1, 9, 0)
     stored = ai.stored_name_for(1, t)
     sf.write(os.path.join(ai.inbox_dir(app), stored), np.zeros(RATE * 30, dtype='int16'), RATE,
@@ -280,6 +283,8 @@ def test_worker_run_classifies_cuts_and_reports(app, env):
     assert s['cut'] == {'cut': 1, 'failed': 0, 'files': 1}
     assert s['retention']['deleted'] == 0
     assert [r['scientific_name'] for r in segments(env)] == ['Parus major']
+    with env.connect() as c:                                  # the segment says whose score it carries
+        assert c.execute(text('SELECT classifier_id FROM segments')).scalars().all() == [3]
 
 
 @pytest.mark.integration

@@ -43,6 +43,8 @@ def pam_engine():
             'family VARCHAR(255), genus VARCHAR(255), establishment_means VARCHAR(100), '
             'redbook2021 VARCHAR(30), '
             'audio_min_confidence REAL NOT NULL DEFAULT 0.9, '
+            "audio_season_from CHAR(5) NOT NULL DEFAULT '01-01', "
+            "audio_season_to CHAR(5) NOT NULL DEFAULT '12-31', "
             'audio_verify_percent REAL NOT NULL DEFAULT 1)'))
         c.execute(text(
             "INSERT INTO species (species_id, scientific_name, common_name_uk, \"class\", "
@@ -305,3 +307,14 @@ def test_pam_ranking_verification_priority(counts, expected):
     from app.pam.utils import _RANKING_VERIFICATION_COUNTS, _ranking_verification_status
 
     assert _ranking_verification_status(dict.fromkeys(_RANKING_VERIFICATION_COUNTS, 0) | counts) == expected
+
+
+@pytest.mark.parametrize('typed, stored, ok', [
+    ('02-15', '02-15', True), ('2-5', '02-05', True), ('', '01-01', True),
+    ('02-30', '01-01', False), ('15 лютого', '01-01', False)])
+def test_pam_audio_season_is_month_and_day(app, typed, stored, ok):
+    with app.test_request_context('/uk/'):
+        values, errors = pam_sa.parse_form(MultiDict({'scientific_name': 'Rana arvalis',
+                                                      'audio_season_from': typed}), [])
+    assert (values['audio_season_from'], values['audio_season_to']) == (stored, '12-31')
+    assert (not errors) == ok

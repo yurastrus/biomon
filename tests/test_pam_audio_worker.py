@@ -16,6 +16,8 @@ SCHEMA = """
 CREATE TABLE locations (location_id serial PRIMARY KEY, location_name text);
 CREATE TABLE species (species_id serial PRIMARY KEY, scientific_name varchar UNIQUE NOT NULL,
     common_name_en varchar, audio_min_confidence numeric(4,3) NOT NULL DEFAULT 0.9);
+CREATE TABLE models (model_id int, name text, version text, description text, conf_column text);
+CREATE TABLE segments (id serial PRIMARY KEY, species_id int, model_id int, recording_id bigint, detection_id bigint, upload_date timestamp);
 CREATE TABLE recordings (recording_id serial PRIMARY KEY, filename varchar UNIQUE NOT NULL,
     location_id int NOT NULL, datetime_start timestamptz, duration_minutes numeric NOT NULL DEFAULT 5);
 CREATE TABLE detections (detection_id bigserial PRIMARY KEY, recording_id int NOT NULL,
@@ -44,6 +46,7 @@ def pg_engine():
 def _no_cutting(monkeypatch):
     """Stage 3 (cutting, retention) has its own tests, test_pam_audio_cut.py."""
     from app.pam import audio_cut, audio_retention
+    monkeypatch.setattr(aw, 'analyzer_version', lambda app: '3.0.0')
     monkeypatch.setattr(audio_cut, 'cut_pending',
                         lambda app, conn, log=print, rng=None: {'cut': 0, 'failed': 0, 'files': 0})
     monkeypatch.setattr(audio_retention, 'cleanup',
@@ -54,7 +57,8 @@ def _no_cutting(monkeypatch):
 def env(app, pg_engine, tmp_path):
     from app.pam import pam_settings
     sql = ''.join(open(os.path.join(os.path.dirname(__file__), '..', 'app', 'pam', 'migrations', name),
-                       encoding='utf-8').read() for name in ('0020_audio_ingest.sql', '0021_audio_no_copy.sql'))
+                       encoding='utf-8').read() for name in ('0020_audio_ingest.sql', '0021_audio_no_copy.sql',
+                                                     '0022_classifier_versions.sql'))
     with pg_engine.begin() as c:
         c.exec_driver_sql('DROP SCHEMA public CASCADE; CREATE SCHEMA public;' + SCHEMA)
         c.exec_driver_sql(sql.replace('BEGIN;', '').replace('COMMIT;', ''))
@@ -283,3 +287,170 @@ def test_species_list_ships_with_the_module():
     lines = [l for l in open(aw.SPECIES_LIST, encoding='utf-8').read().splitlines() if l]
     assert len(lines) == 493 and all('_' in l for l in lines)
     assert len({l.split('_')[0] for l in lines}) == 493
+
+
+# ── classifier versions, frogs and seasons (migration 0022) ──────────────────
+
+def detections(engine):
+    """{(file, species, start): (score, classifier)}"""
+    with engine.connect() as c:
+        return {(f, n, s): (round(float(v), 2), k) for f, n, s, v, k in c.execute(text(
+            "SELECT r.filename, s.scientific_name, d.start_s, d.confidence, "
+            "trim(concat_ws(' ', c.name, c.model_version, c.analyzer_version)) FROM detections d "
+            "JOIN recordings r USING (recording_id) JOIN species s USING (species_id) "
+            "LEFT JOIN classifiers c ON c.classifier_id = d.classifier_id"))}
+
+
+def imported(engine, name, rows, version=None, **kw):
+    """Import a BirdNET CSV with [(species, start, score)]; version = (model, analyzer) columns."""
+    from app.pam.pam_import_utils import BirdNETImporter, PAMImportProcessor
+    head, cells = (',model,analyzer_version', ',' + ','.join(version)) if version else ('', '')
+    body = ''.join(f'{a},{a + 3},{sci},x,{v},"/mnt/f/a, b/{name}"{cells}\n' for sci, a, v in rows)
+
+    class Upload:
+        def read(self):
+            return f'Start (s),End (s),Scientific name,Common name,Confidence,File{head}\n{body}'.encode()
+    return PAMImportProcessor(engine, 1, BirdNETImporter(), model_id=1, conf_column='confidence',
+                              **kw).process_batch([Upload()])
+
+
+NEW = ('BirdNET 3.0', '3.0.0')
+
+
+@pytest.mark.integration
+def test_newer_release_updates_matches_adds_new_and_keeps_the_rest(app, env):
+    imported(env, 'A_20260501_050000.wav', [('Parus major', 0, .9), ('Strix aluco', 3, .8)])
+    with env.begin() as c:
+        before = c.execute(text("SELECT detection_id FROM detections ORDER BY start_s")).scalars().all()
+    # the archive is FLAC now, and BirdNET 3.0 calls the wren otherwise
+    st = imported(env, 'A_20260501_050000.flac',
+                  [('Parus major', 0, .6), ('Nannus troglodytes', 6, .7)], NEW)
+    assert (st['recordings_new'], st['recordings_existing']) == (0, 1)
+    assert (st['detections_inserted'], st['detections_duplicate'], st['detections_kept_newer']) == (1, 1, 0)
+    f = 'A_20260501_050000.wav'
+    assert detections(env) == {(f, 'Parus major', 0): (.6, 'BirdNET 3.0 3.0.0'),
+                               (f, 'Troglodytes troglodytes', 6): (.7, 'BirdNET 3.0 3.0.0'),
+                               (f, 'Strix aluco', 3): (.8, 'BirdNET 2.4')}
+    with env.connect() as c:
+        assert c.execute(text("SELECT detection_id FROM detections WHERE start_s < 6 ORDER BY start_s")
+                         ).scalars().all() == before               # same rows: verification stays
+        assert [(r[0], r[1], round(r[2], 2)) for r in c.execute(text(
+            'SELECT * FROM detection_score_history'))] == [(before[0], 1, .9)]
+        assert c.execute(text('SELECT classifier_id FROM recordings')).scalars().all() == [3]
+
+
+@pytest.mark.integration
+def test_older_release_never_replaces_a_newer_score(app, env):
+    imported(env, 'A_20260501_050000.flac', [('Parus major', 0, .6)], NEW)
+    st = imported(env, 'A_20260501_050000.wav', [('Parus major', 0, .9), ('Strix aluco', 3, .8)])
+    assert (st['detections_inserted'], st['detections_kept_newer']) == (1, 1)
+    assert detections(env)[('A_20260501_050000.flac', 'Parus major', 0)] == (.6, 'BirdNET 3.0 3.0.0')
+    with env.connect() as c:
+        assert c.execute(text('SELECT classifier_id FROM recordings')).scalar() == 3
+
+
+@pytest.mark.integration
+def test_a_future_release_needs_no_change_and_versions_compare_as_numbers(app, env):
+    imported(env, 'A_20260501_050000.flac', [('Parus major', 0, .6)], ('BirdNET 3.9', '3.0.0'))
+    imported(env, 'A_20260501_050000.flac', [('Parus major', 0, .7)], ('BirdNET 3.10', '4.0.0'))
+    imported(env, 'A_20260501_050000.flac', [('Parus major', 0, .8)], NEW)
+    assert list(detections(env).values()) == [(.7, 'BirdNET 3.10 4.0.0')]
+
+
+@pytest.mark.integration
+def test_version_chosen_in_the_form_is_used_only_without_columns(app, env):
+    chosen = ('BirdNET', '2.4', '3.0.0')
+    imported(env, 'A_20260501_050000.flac', [('Parus major', 0, .6)], classifier=chosen)
+    imported(env, 'B_20260501_050000.flac', [('Parus major', 0, .6)], NEW, classifier=chosen)
+    assert sorted(v[1] for v in detections(env).values()) == ['BirdNET 2.4 3.0.0', 'BirdNET 3.0 3.0.0']
+
+
+@pytest.fixture
+def frogs(app, tmp_path):
+    folder = tmp_path / 'FrogNET_v.3'
+    folder.mkdir()
+    (folder / 'frog_net.tflite').write_bytes(b'x')
+    (folder / 'frog_net_Labels.txt').write_text('Rana arvalis_Moor Frog\nRana dalmatina_Agile Frog\n')
+    app.config['PAM_FROGNET_MODEL'] = str(folder / 'frog_net.tflite')
+    yield
+    app.config['PAM_FROGNET_MODEL'] = None
+
+
+def queue_on(app, engine, *days):
+    names = []
+    for d in days:
+        stored = ai.stored_name_for(1, d)
+        open(os.path.join(ai.inbox_dir(app), stored), 'wb').close()
+        with engine.begin() as c:
+            ai.enqueue(c, original_name=f'POND_{d:%Y%m%d_%H%M%S}.flac', stored_name=stored, location_id=1,
+                       recorded_at=d, duration_s=300, sample_rate=24000, channels=1, size_bytes=1, user_id=1)
+        names.append(stored)
+    return names
+
+
+@pytest.mark.integration
+def test_frogs_are_sought_only_in_their_season_each_with_its_threshold(app, env, frogs):
+    winter, april, may = queue_on(app, env, datetime(2026, 2, 14, 12), datetime(2026, 4, 1, 12),
+                                  datetime(2026, 5, 20, 12))
+    with env.begin() as c:                      # one species gets its own dates
+        c.exec_driver_sql("UPDATE species SET audio_season_to = '04-30' WHERE scientific_name = 'Rana arvalis'")
+        c.exec_driver_sql("INSERT INTO pam_settings (key, value) VALUES ('audio_below_threshold_percent', '0')")
+    seen = []
+    croaks = [(0, 3, 'Rana arvalis', 'Moor Frog', .6), (3, 6, 'Rana dalmatina', 'Agile Frog', .98),
+              (6, 9, 'Rana dalmatina', 'Agile Frog', .995)]
+    s = run(app, env, fake_runner({april: [(0, 3, 'Parus major', 'Great Tit', .95)]}),
+            frog_runner=fake_runner({april: croaks, may: croaks}, seen))
+    assert (s['done'], s['failed']) == (3, 0)
+    assert seen == [(sorted([april, may]), 0.5)]
+    label = 'FrogNET 3 3.0.0'
+    assert detections(env) == {
+        ('POND_20260401_120000.flac', 'Parus major', 0): (.95, 'BirdNET 3.0 3.0.0'),
+        ('POND_20260401_120000.flac', 'Rana arvalis', 0): (.6, label),
+        ('POND_20260401_120000.flac', 'Rana dalmatina', 6): (.99 if round(.995, 2) == .99 else 1.0, label),
+        ('POND_20260520_120000.flac', 'Rana dalmatina', 6): (.99 if round(.995, 2) == .99 else 1.0, label)}
+
+
+@pytest.mark.parametrize('label, parsed', [
+    ('BirdNET 3.0', ('BirdNET', '3.0')), ('FrogNET_v.3_26052025', ('FrogNET', '3')), ('FrogNET_3', ('FrogNET', '3')),
+    ('MyModel', ('MyModel', '')), ('', ('', ''))])
+def test_model_names_are_split_into_name_and_version(label, parsed):
+    from app.pam.classifier_versions import parse_model
+    assert parse_model(label) == parsed
+
+
+def test_season_can_run_over_new_year():
+    day = lambda m, d: datetime(2026, m, d).date()
+    assert aw.in_season(day(2, 15), ('02-15', '06-30')) and aw.in_season(day(6, 30), ('02-15', '06-30'))
+    assert not aw.in_season(day(7, 1), ('02-15', '06-30'))
+    assert aw.in_season(day(1, 5), ('11-01', '02-28')) and not aw.in_season(day(5, 5), ('11-01', '02-28'))
+
+
+def test_species_list_gets_the_names_of_birdnet_3(tmp_path):
+    aw.write_species_list(aw.SPECIES_LIST, tmp_path / 'l.txt')
+    lines = (tmp_path / 'l.txt').read_text(encoding='utf-8').splitlines()
+    assert len(lines) == 493 and 'Nannus troglodytes_Eurasian Wren' in lines and 'Astur gentilis_Eurasian Goshawk' in lines
+    assert not any(l.startswith('Troglodytes') for l in lines)
+
+
+@pytest.mark.integration
+def test_migration_labels_what_was_there(app, env):
+    queue(app, env, 1)
+    run(app, env, fake_runner({}))
+    imported(env, 'OLD_20260101_050000.wav', [('Parus major', 0, .9)])
+    path = os.path.join(os.path.dirname(aw.__file__), 'migrations', '0022_classifier_versions.sql')
+    body = open(path, encoding='utf-8').read().replace('BEGIN;', '').replace('COMMIT;', '')
+    with env.begin() as c:
+        c.exec_driver_sql("DROP TABLE detection_score_history, classifiers; DROP INDEX uq_recordings_stem; "
+                          "ALTER TABLE recordings DROP COLUMN classifier_id; ALTER TABLE segments DROP COLUMN classifier_id; "
+                          "ALTER TABLE detections DROP COLUMN classifier_id; "
+                          "ALTER TABLE audio_below_threshold_detections DROP COLUMN classifier_id")
+        c.exec_driver_sql("UPDATE species SET audio_min_confidence = 0.7 WHERE scientific_name = 'Rana arvalis'")
+    for _ in range(2):
+        with env.begin() as c:
+            c.exec_driver_sql(body)
+    with env.connect() as c:
+        assert dict(c.execute(text('SELECT filename, classifier_id FROM recordings')).fetchall()) == {
+            'POND_20261001_120000.wav': 2, 'OLD_20260101_050000.wav': 1}
+        assert c.execute(text('SELECT classifier_id FROM detections')).scalars().all() == [1]
+        assert float(c.execute(text("SELECT audio_min_confidence FROM species WHERE scientific_name = 'Rana arvalis'")
+                               ).scalar()) == .7          # an admin's change is not undone
