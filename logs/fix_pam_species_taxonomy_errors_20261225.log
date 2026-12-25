@@ -1,0 +1,12 @@
+Tetrax tetrax: [('Galliformes', 'Phasianidae')] -> Otidiformes/Otididae (1 row)
+Remiz pendulinus: [('Passeriformes', 'Paridae')] -> Passeriformes/Remizidae (1 row)
+Plectrophenax nivalis: [('Passeriformes', 'Fringillidae')] -> Passeriformes/Calcariidae (1 row)
+Arenaria interpres: [('Charadriiformes', 'Charadridae')] -> Charadriiformes/Scolopacidae (1 row)
+family Charadridae -> Charadriidae: 11 ['Charadrius vociferus', 'Charadrius alexandrinus', 'Vanellus vanellus', 'Charadrius dubius', 'Pluvialis dominica', 'Pluvialis fulva', 'Charadrius morinellus', 'Vanellus spinosus', 'Pluvialis apricaria', 'Pluvialis squatarola', 'Charadrius hiaticula']
+family Gruide -> Gruidae: 1 ['Grus grus']
+family Certhidae -> Certhiidae: 2 ['Certhia familiaris', 'Certhia brachydactyla']
+family Coracidae -> Coraciidae: 1 ['Coracias garrulus']
+family Hirundidae -> Hirundinidae: 2 ['Hirundo rustica', 'Riparia riparia']
+order_rank Upupiiformes -> Upupiformes: 1 ['Upupa epops']
+genera in two families: [] | families in two orders: []
+applied

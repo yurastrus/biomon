@@ -8906,3 +8906,11 @@ The test run was then removed completely (rows and files), at the owner's reques
 - Side effect: new Charadrius/Pluvialis/Vanellus rows inherit the existing misspelling `Charadridae`, so one UPDATE can fix all rows together.
 - Not filled: `establishment_means` (105 rows), it is status in Ukraine, not taxonomy.
 - Existing errors found, not changed: Charadridae, Gruide, Certhidae, Coracidae, Hirundidae (misspelled families), Upupiiformes (order); Tetrax in Galliformes/Phasianidae, Remiz in Paridae, Plectrophenax in Fringillidae, Arenaria in Charadridae (wrong family).
+
+## 2026-12-25 Correct old taxonomy errors in pam_db.species
+
+- `scripts/fix_pam_species_taxonomy_errors.py --apply` (log: `logs/fix_pam_species_taxonomy_errors_20261225.log`), confirmed by the user.
+- Spelling: Charadriidae, Gruidae, Certhiidae, Coraciidae, Hirundinidae, Upupiformes (18 rows).
+- Placement: Tetrax tetrax -> Otidiformes/Otididae, Remiz pendulinus -> Remizidae, Plectrophenax nivalis -> Calcariidae, Arenaria interpres -> Scolopacidae.
+- No genus is now split between families and no family between orders. The order list in both `report_kit.py` already knows Upupiformes; the old spelling there is harmless.
+- `establishment_means` is still empty for 105 species.
