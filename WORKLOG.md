@@ -8898,3 +8898,11 @@ The test run was then removed completely (rows and files), at the owner's reques
 - `scripts/fill_pam_species_uk_names.py` (dry run by default, `--apply`; fills only empty `common_name_uk`, never overwrites). 102 species were empty, 99 matched by Latin name and filled.
 - 3 left unmatched because the Excel uses the newer genus Schoeniclus: Emberiza pusilla / rustica / spodocephala. Filled manually from the Schoeniclus rows (Вівсянка-крихітка, Вівсянка-ремез, Вівсянка сибірська).
 - Nothing deployed (data-only change in prod pam_db via tunnel 5433).
+
+## 2026-12-25 Fill missing taxonomy in pam_db.species
+
+- 105 of 448 species had no kingdom/phylum/class/order/family/genus. All filled with `scripts/fill_pam_species_taxonomy.py --apply` (log: `logs/fill_pam_species_taxonomy_20261225.log`). Existing values were not changed.
+- Source order: genus already in the table, then family already in the table (family from GBIF species/match), then GBIF alone. Reason: the table uses an older system (hawks in Falconiformes, warblers in Sylviidae), and plain GBIF values would split those groups.
+- Side effect: new Charadrius/Pluvialis/Vanellus rows inherit the existing misspelling `Charadridae`, so one UPDATE can fix all rows together.
+- Not filled: `establishment_means` (105 rows), it is status in Ukraine, not taxonomy.
+- Existing errors found, not changed: Charadridae, Gruide, Certhidae, Coracidae, Hirundidae (misspelled families), Upupiiformes (order); Tetrax in Galliformes/Phasianidae, Remiz in Paridae, Plectrophenax in Fringillidae, Arenaria in Charadridae (wrong family).
