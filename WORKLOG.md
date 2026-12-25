@@ -3,6 +3,21 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-25: BirdNET 3.0, classifier versions, FrogNET on the server (NOT deployed yet)
+
+- Compared on 3708 verified segments (all drawn from 2.4 detections): at confidence >= 0.5 BirdNET 3.0 keeps 2125 of 2381 true and
+  117 of 1327 false ones, 2.4 keeps 1979 and 499 (precision 0.95 against 0.80). Better in 14 of 18 species; Otus scops and
+  Athene noctua are worse. About 2.5 times slower on the server.
+- One current score per detection plus a version label, older scores in a history table (migration 0022, `classifier_versions.py`,
+  rules in `app/pam/README.md`). Rejected: a score column per release (DDL for each release, every reader would have to choose) and
+  a row per release (duplicates in every count, verification split between rows).
+- Server: BirdNET 3.0 for all files; FrogNET only for files in frog season. Season dates are per species, for birds too (whole year now).
+  Frog thresholds: 0.5 for the five reliable species, 0.99 for the other six.
+- 143 thousand earlier frog detections are labelled FrogNET without a version, not BirdNET 2.4.
+- Local GPU program: BirdNET 3.0 only. ONNX Runtime with TF32 changes 3.0 scores by up to 0.46; `NVIDIA_TF32_OVERRIDE=0` makes them
+  equal to the server's (1248 of 1248).
+- Checked: tests, migration on a copy of the production schema, both models on the server without writing to the database.
+
 ## 2026-12-25: First full round trip by a manager; download folders with coordinates
 
 - azazellj uploaded 2937 files (22.9 GB, locations 564-566, Біла-Став-1..3); BirdNET had no failures, 30 790 detections, 475 segments cut.
@@ -8929,3 +8944,4 @@ The test run was then removed completely (rows and files), at the owner's reques
 - Import thresholds: the user keeps `audio_min_confidence` 0.1 for species common in western Ukraine and 0.9 for vagrants and rare ones, and wants 0.1 raised where detections are very few or most listened segments got "no". `scripts/audit_pam_species_thresholds.py` (read only) lists detections and majority verdicts per species, output in `logs/pam_species_thresholds_20261225.csv`. A first list of 20 species was proposed; no threshold changed yet.
 - Decision on that list: the user found it poor and raised only three species, `audio_min_confidence` 0.1 -> 0.9 for Tyto alba, Hydroprogne caspia, Cygnus columbianus (applied in pam_db). The other 17 stay at 0.1; do not propose them again on the same grounds.
 - Same day: the user asked for a list of rare vagrants instead (scoters, brents and the like), so status in western Ukraine is the criterion, not counts or verdicts. This supersedes the "do not propose again" note above for vagrants. Proposal in `logs/pam_vagrants_threshold_proposal_20261225.csv` (chosen by the agent from general knowledge, not from a checklist); not applied, waiting for approval.
+- Approved and applied: 0.1 -> 0.9 for 57 of the 60 vagrants in the proposal. Kept at 0.1 by the user's choice: Platalea leucorodia, Recurvirostra avosetta, Apus melba. The 18 borderline species ("Межові" in the CSV) were not changed.
