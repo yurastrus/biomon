@@ -3,6 +3,16 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-25: First full round trip by a manager; download folders with coordinates
+
+- azazellj uploaded 2937 files (22.9 GB, locations 564-566, Біла-Став-1..3); BirdNET had no failures, 30 790 detections, 475 segments cut.
+- The owner downloaded all of them with the desktop window to `F:/1_Acoustic_recordings/3_New_unsorted_files/2_Processed`:
+  names and sizes match the server for 2937 of 2937, a sample of 15 checksums re-read from the disk matches, all confirmed (`synced_at`).
+- Folder names are now `ТО @ <name> @ <lat> @ <lon> @`, the archive's own convention (the `soundscape` repo parses it). Coordinates come
+  from the existing `/api/pam/audio/locations`, so the server needed no change (`pam-audio-sync` commit 0df76c2, all 54 tests pass).
+  Rejected: `<name>_<lat>_<lon>`, which no archive tool reads. The three folders already on the disk were renamed by hand.
+- Біла-Став-3 ends on 2026-12-23 15:09, almost two days before the other two recorders: recorder stopped or files not uploaded, to be asked.
+
 ## 2026-12-24: Download tab in the desktop uploader (deployed 2026-12-24)
 - Owner's request: see what waits on the server, download it into location folders, survive network loss, a pulled-out disk
   and power cuts, remember the folder, take first what the server deletes first.
