@@ -8881,3 +8881,10 @@ The test run was then removed completely (rows and files), at the owner's reques
   `repositories/pam-audio-sync` (`uploader/` for people, with AGENTS.md for AI assistants; `owner/` for this machine); both write a debug log.
 - Tests: tests/test_pam_audio_{ingest,worker,cut,sync}.py (pgserver). Migration 0020 (`scripts.init_pam_audio_ingest`).
 - Not verified: worker on the real pam_db; the cron line; BirdNET venv on the server (bench venv is for testing only).
+
+## 2026-12-25 Fill missing Ukrainian species names in pam_db
+
+- Source: `Downloads/common_names_uk_UA 2026.xlsx` (`sci_name` -> `REVISED_ALTERNATE_COM_NAME`).
+- `scripts/fill_pam_species_uk_names.py` (dry run by default, `--apply`; fills only empty `common_name_uk`, never overwrites). 102 species were empty, 99 matched by Latin name and filled.
+- 3 left unmatched because the Excel uses the newer genus Schoeniclus: Emberiza pusilla / rustica / spodocephala. Filled manually from the Schoeniclus rows (Вівсянка-крихітка, Вівсянка-ремез, Вівсянка сибірська).
+- Nothing deployed (data-only change in prod pam_db via tunnel 5433).
