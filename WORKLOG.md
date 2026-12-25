@@ -3,6 +3,18 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-25: PAM detections below the species thresholds removed
+
+- 18,230,370 of 32.1 M rows deleted in two parts: below 0.25 (17,972,992), then below `species.audio_min_confidence`
+  (257,378). Kept: rows linked to a segment, a verification or bat details, and eight species whose low scores are proven
+  by verified segments; the owner set their threshold to 0.1 (4 birds, 4 frogs; BirdNET 2.4 evaluation, FrogNET not checked).
+- Copies, never to be deleted (owner's request): `/mnt/HC_Volume_104588395/backups/manual/pam_detections_below_*.csv.gz`
+  with a README. `scripts/purge_low_detections.py restore <file> ["Species name"]` puts them back; tested on 20,000 rows in a
+  rolled-back transaction.
+- Indexes and table rebuilt (VACUUM FULL 38 s). Free space on `/`: 2.7 -> 6.4 GB.
+- 38 species with the threshold 0.9 never scored that high and are left only where linked to segments.
+- Import page: default 0.25, floor 0.25 for managers and 0.1 for admins, enforced by the server.
+
 ## 2026-12-25: BirdNET 3.0, classifier versions, FrogNET on the server (deployed 2026-12-25)
 
 - Compared on 3708 verified segments (all drawn from 2.4 detections): at confidence >= 0.5 BirdNET 3.0 keeps 2125 of 2381 true and
