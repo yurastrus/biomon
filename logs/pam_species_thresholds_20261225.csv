@@ -1,0 +1,301 @@
+﻿species_id,scientific_name,common_name_uk,thr,establishment_means,redbook2021,class,det,det50,det90,yes,no,yes90,n90
+2531,Stercorarius pomarinus,Поморник середній,0.100,native,,Aves,4,0,0,0,0,0,0
+371977,Oenanthe isabellina,Кам'янка попеляста,0.100,,,Aves,5,0,0,0,0,0,0
+210516,Lanius minor,Сорокопуд чорнолобий,0.100,native,,Aves,6,0,0,0,0,0,0
+83943,Calidris ferruginea,Побережник червоногрудий,0.100,native,,Aves,13,0,0,0,0,0,0
+2675,Melanitta fusca,Турпан,0.100,native,,Aves,14,0,0,0,0,0,0
+78557,Calidris temminckii,Побережник білохвостий,0.100,native,,Aves,15,1,0,0,0,0,0
+15252,Monticola saxatilis,Скеляр строкатий,0.100,native,rare,Aves,20,1,0,0,0,0,0
+4166,Buteo lagopus,Зимняк,0.100,native,,Aves,27,0,0,0,0,0,0
+653,Anser erythropus,Гуска мала,0.100,native,vulnerable,Aves,31,0,0,0,0,0,0
+16535,Charadrius alexandrinus,Пісочник морський,0.100,native,vulnerable,Aves,38,1,0,0,0,0,0
+13490,Aythya nyroca,Чернь білоока,0.100,native,vulnerable,Aves,40,0,0,0,0,0,0
+19859,Ardeola ralloides,Чапля жовта,0.100,native,rare,Aves,53,1,0,0,0,0,0
+70898,Prunella collaris,Тинівка альпійська,0.100,native,vulnerable,Aves,57,0,0,0,0,0,0
+20828,Falco vespertinus,Кібчик,0.100,native,,Aves,60,0,0,0,0,0,0
+6898,Gelochelidon nilotica,Крячок чорнодзьобий,0.100,native,,Aves,69,2,0,0,0,0,0
+15484,Glareola pratincola,Дерихвіст лучний,0.100,native,rare,Aves,73,0,0,0,0,0,0
+17036,Calidris pugnax,Брижач,0.100,native,,Aves,75,2,0,0,0,0,0
+2343,Plegadis falcinellus,Коровайка,0.100,native,vulnerable,Aves,100,0,0,0,0,0,0
+324,Aythya marila,Чернь морська,0.100,native,,Aves,104,0,0,0,0,0,0
+15487,Platalea leucorodia,Косар,0.100,native,vulnerable,Aves,105,20,3,1,0,1,1
+1157,Calidris minuta,Побережник малий,0.100,native,,Aves,117,6,0,0,0,0,0
+8011,Phalaropus lobatus,Плавунець круглодзьобий,0.100,native,,Aves,117,5,0,0,0,0,0
+7073,Xenus cinereus,Мородунка,0.100,native,,Aves,128,7,0,0,0,0,0
+9646,Netta rufina,Чернь червонодзьоба,0.100,native,rare,Aves,130,4,1,1,0,1,1
+13878,Calidris alba,Побережник білий,0.100,native,,Aves,139,4,0,0,0,0,0
+9761,Emberiza melanocephala,Вівсянка чорноголова,0.100,native,rare,Aves,149,3,0,0,0,0,0
+20905,Passer hispaniolensis,Горобець чорногрудий,0.100,native,,Aves,161,2,0,0,0,0,0
+2956,Stercorarius parasiticus,Поморник короткохвостий,0.100,native,,Aves,162,6,0,0,0,0,0
+1485,Anthus cervinus,Щеврик червоногрудий,0.100,native,,Aves,189,36,4,0,0,0,0
+18078,Melanocorypha calandra,Жайворонок степовий,0.100,native,,Aves,239,4,0,0,0,0,0
+13923,Sternula albifrons,Крячок малий,0.100,native,rare,Aves,280,5,0,0,0,0,0
+3099,Tetrax tetrax,Хохітва,0.100,native,endangered,Aves,293,7,1,0,0,0,0
+6176,Limosa lapponica,Грицик малий,0.100,native,,Aves,312,7,0,0,0,0,0
+7746,Calandrella brachydactyla,Жайворонок малий,0.100,native,,Aves,313,9,0,0,0,0,0
+1826,Falco naumanni,Боривітер степовий,0.100,native,endangered,Aves,324,29,2,0,1,0,0
+8984,Spatula querquedula,Чирянка велика,0.100,native,,Aves,328,14,5,0,0,0,0
+8493,Lanius excubitor,Сорокопуд сірий,0.100,native,rare,Aves,360,11,0,0,0,0,0
+5288,Podiceps nigricollis,Пірникоза чорношия,0.100,native,,Aves,424,8,0,0,0,0,0
+8617,Hydrocoloeus minutus,Мартин малий,0.100,native,,Aves,434,20,0,0,0,0,0
+1449,Mergellus albellus,Крех малий,0.100,native,,Aves,439,4,0,0,0,0,0
+657,Apus melba,Серпокрилець білочеревий,0.100,native,,Aves,444,15,0,0,1,0,0
+16255,Acrocephalus agricola,Очеретянка індійська,0.100,native,,Aves,455,5,0,0,0,0,0
+3351,Podiceps auritus,Пірникоза червоношия,0.100,native,vulnerable,Aves,515,11,0,0,0,0,0
+4174,Linaria flavirostris,Чечітка гірська,0.100,native,,Aves,519,26,0,0,0,0,0
+4350,Acrocephalus paludicola,Очеретянка прудка,0.100,native,endangered,Aves,521,18,3,0,0,0,0
+5418,Milvus migrans,Шуліка чорний,0.100,native,vulnerable,Aves,578,10,1,0,1,0,0
+6382,Chlidonias leucopterus,Крячок білокрилий,0.100,native,,Aves,667,22,0,0,1,0,0
+478,Falco columbarius,Підсоколик малий,0.100,native,,Aves,692,43,3,0,1,0,1
+812,Anthus campestris,Щеврик польовий,0.100,native,,Aves,706,19,1,0,0,0,0
+76,Anser serrirostris,Гуменник тундровий,0.100,native,,Aves,746,52,2,0,0,0,0
+388,Ptyonoprogne rupestris,Ластівка скельна,0.100,native,,Aves,758,26,1,0,1,0,0
+819,Coracias garrulus,Сиворакша,0.100,native,endangered,Aves,777,26,1,0,0,0,0
+944,Eremophila alpestris,Жайворонок рогатий,0.100,native,,Aves,831,21,0,0,0,0,0
+161,Cyanistes cyanus,Синиця біла,0.100,native,rare,Aves,870,39,0,0,0,0,0
+4029,Himantopus himantopus,Кулик-довгоніг,0.100,native,vulnerable,Aves,870,62,2,1,0,1,1
+300,Motacilla citreola,Плиска жовтоголова,0.100,native,,Aves,872,116,15,0,0,0,0
+117,Calidris canutus,Побережник ісландський,0.100,native,,Aves,907,8,0,0,0,0,0
+7774,Monticola solitarius,Скеляр синій,0.100,native,,Aves,945,16,0,0,0,0,0
+9740,Lanius senator,Сорокопуд червоноголовий,0.100,native,rare,Aves,988,27,0,0,0,0,0
+127,Aythya fuligula,Чернь чубата,0.100,native,,Aves,1031,18,0,0,0,0,0
+116,Arenaria interpres,Крем'яшник,0.100,native,,Aves,1053,24,0,0,0,0,0
+972,Dendrocopos syriacus,Дятел сирійський,0.100,native,,Aves,1115,185,88,0,0,0,0
+1830,Pandion haliaetus,Скопа,0.100,native,endangered,Aves,1130,82,5,2,0,2,2
+986,Galerida cristata,Посмітюха,0.100,native,,Aves,1452,29,0,0,0,0,0
+9619,Chlidonias niger,Крячок чорний,0.100,native,,Aves,1519,330,55,3,0,0,0
+1809,Falco subbuteo,Підсоколик великий,0.100,native,,Aves,1560,351,107,1,0,1,1
+654,Anas acuta,Шилохвіст,0.100,native,,Aves,1575,47,0,0,0,0,0
+323,Clangula hyemalis,Морянка,0.100,native,,Aves,1579,64,3,0,0,0,0
+327,Larus canus,Мартин сивий,0.100,native,,Aves,1700,27,0,0,0,0,0
+217,Anthus spinoletta,Щеврик гірський,0.100,native,,Aves,1743,150,18,0,0,0,0
+152,Tringa erythropus,Коловодник чорний,0.100,native,,Aves,1885,421,177,4,3,1,1
+1804,Limosa limosa,Грицик великий,0.100,native,vulnerable,Aves,2189,97,1,0,3,0,0
+160,Thalasseus sandvicensis,Крячок рябодзьобий,0.100,native,,Aves,2285,100,3,0,0,0,0
+319,Falco tinnunculus,Боривітер звичайний,0.100,native,,Aves,2395,538,308,12,3,12,15
+119,Falco peregrinus,Сапсан,0.100,native,rare,Aves,2446,291,88,1,2,0,1
+291,Charadrius morinellus,Хрустан,0.100,native,,Aves,2586,81,1,0,0,0,0
+981,Oenanthe oenanthe,Кам'янка звичайна,0.100,native,,Aves,2612,60,1,0,0,0,0
+102,Alopochen aegyptiaca,Каргарка нільська,0.100,uncertain,,Aves,2668,185,5,0,1,0,0
+1141,Lullula arborea,Жайворонок лісовий,0.100,native,,Aves,2680,138,9,0,1,0,0
+962,Pluvialis squatarola,Сивка морська,0.100,native,,Aves,2712,242,52,0,0,0,0
+115,Recurvirostra avosetta,Чоботар,0.100,native,rare,Aves,2787,135,5,2,1,1,2
+788,Ciconia ciconia,Лелека білий,0.100,native,,Aves,3000,443,78,4,3,4,6
+114,Plectrophenax nivalis,Пуночка,0.100,native,,Aves,3022,277,10,0,1,0,1
+85,Larus marinus,Мартин морський,0.100,native,,Aves,3037,223,16,0,0,0,0
+154,Lyrurus tetrix,Тетерук,0.100,native,endangered,Aves,3087,112,4,0,0,0,0
+78,Columba livia,Голуб сизий,0.100,native,,Aves,3188,124,6,1,0,1,1
+1147,Acanthis cabaret,Чечітка мала,0.100,native,,Aves,3239,251,5,0,0,0,0
+1983,Spatula clypeata,Широконіска,0.100,native,,Aves,3341,94,14,0,0,0,0
+80,Bucephala clangula,Гоголь,0.100,native,rare,Aves,3341,325,123,5,2,5,6
+335,Ardea alba,Чепура велика,0.100,native,,Aves,3358,261,7,3,6,0,0
+1120,Iduna pallida,Берестянка бліда,0.100,native,,Aves,3396,98,7,0,0,0,0
+31,Melanitta nigra,Синьга,0.100,native,,Aves,3421,178,9,0,0,0,0
+156,Bubulcus ibis,Чапля єгипетська,0.100,native,,Aves,3452,111,1,0,0,0,0
+138,Serinus serinus,Щедрик,0.100,native,,Aves,3478,198,17,1,0,1,1
+1835,Milvus milvus,Шуліка рудий,0.100,native,endangered,Aves,3482,86,3,0,0,0,0
+5465,Aythya ferina,Попелюх,0.100,native,,Aves,3589,237,31,0,0,0,0
+1829,Sterna paradisaea,Крячок полярний,0.100,native,,Aves,3592,50,0,0,0,0,0
+1324,Larus cachinnans,Мартин жовтоногий,0.100,native,,Aves,3721,477,32,0,0,0,0
+172,Mergus serrator,Крех середній,0.100,native,vulnerable,Aves,3735,141,0,0,0,0,0
+422,Pernis apivorus,Осоїд,0.100,native,,Aves,3871,633,149,0,0,0,0
+147,Ichthyaetus melanocephalus,Мартин середземноморський,0.100,native,,Aves,4039,170,5,0,0,0,0
+97,Emberiza cia,Вівсянка гірська,0.100,native,,Aves,4062,235,6,0,0,0,0
+112,Phoenicopterus roseus,Фламінго рожевий,0.100,native,,Aves,4163,175,5,0,0,0,0
+45,Tringa totanus,Коловодник звичайний,0.100,native,,Aves,4323,628,68,1,2,0,0
+798,Panurus biarmicus,Синиця вусата,0.100,native,,Aves,4661,1339,737,0,0,0,0
+11175,Calidris falcinellus,Побережник болотяний,0.100,native,,Aves,4858,166,6,0,0,0,0
+574,Acrocephalus dumetorum,Очеретянка садова,0.100,native,,Aves,4866,93,1,0,0,0,0
+958,Gallinago media,Баранець великий,0.100,native,endangered,Aves,4883,578,45,0,3,0,3
+337,Passer montanus,Горобець польовий,0.100,native,,Aves,5061,598,94,0,0,0,0
+99,Motacilla flava,Плиска жовта,0.100,native,,Aves,5242,514,53,0,0,0,0
+142,Accipiter nisus,Яструб малий,0.100,native,,Aves,5255,176,23,0,2,0,0
+872,Emberiza calandra,Просянка,0.100,native,,Aves,5335,241,2,0,0,0,0
+132,Bombycilla garrulus,Омелюх,0.100,native,,Aves,5397,783,141,2,1,0,1
+49,Larus fuscus,Мартин чорнокрилий,0.100,native,,Aves,5587,194,0,0,0,0,0
+491,Anser fabalis,Гуменник,0.100,native,,Aves,5736,173,7,0,2,0,0
+635,Riparia riparia,Ластівка берегова,0.100,native,,Aves,6146,967,195,3,0,0,0
+109,Numenius phaeopus,Кульон середній,0.100,native,endangered,Aves,6264,600,65,0,2,0,2
+325,Merops apiaster,Бджолоїдка,0.100,native,,Aves,6385,631,137,4,0,4,4
+1560,Phylloscopus trochiloides,Вівчарик зелений,0.100,native,,Aves,6446,284,4,0,0,0,0
+6198,Podiceps grisegena,Пірникоза сірощока,0.100,native,vulnerable,Aves,6760,321,4,0,0,0,0
+19,Passer domesticus,Горобець хатній,0.100,native,,Aves,6822,235,17,0,0,0,0
+169,Charadrius hiaticula,Пісочник великий,0.100,native,rare,Aves,6885,1005,259,0,0,0,0
+111,Cinclus cinclus,Пронурок,0.100,native,,Aves,7067,662,24,0,0,0,0
+87,Gavia arctica,Гагара чорношия,0.100,native,,Aves,7356,301,8,0,0,0,0
+171,Tadorna ferruginea,Огар,0.100,native,vulnerable,Aves,7425,716,51,0,5,0,4
+656,Turdus torquatus,Дрізд гірський,0.100,native,,Aves,7430,821,270,0,0,0,0
+149,Loxia curvirostra,Шишкар ялиновий,0.100,native,,Aves,7479,618,18,0,0,0,0
+151,Perdix perdix,Куріпка сіра,0.100,native,,Aves,7513,1724,843,2,0,2,2
+4042,Tringa glareola,Коловодник болотяний,0.100,native,,Aves,7878,4122,1105,1,0,0,0
+96,Egretta garzetta,Чепура мала,0.100,native,,Aves,7883,279,8,0,1,0,0
+84,Somateria mollissima,Пухівка,0.100,native,vulnerable,Aves,7937,483,9,0,0,0,0
+18,Corvus cornix,Ворона сіра,0.100,native,,Aves,8001,508,15,3,0,0,0
+86,Larus michahellis,Мартин скельний,0.100,native,,Aves,8296,759,34,0,0,0,0
+38,Tringa nebularia,Коловодник великий,0.100,native,,Aves,8409,2979,1064,1,3,1,2
+141,Linaria cannabina,Коноплянка,0.100,native,,Aves,8606,2931,991,6,0,6,6
+173,Gavia stellata,Гагара червоношия,0.100,native,,Aves,9188,543,13,0,0,0,0
+163,Saxicola rubicola,Трав'янка чорноголова,0.100,native,,Aves,9305,948,252,4,0,3,3
+29,Larus argentatus,Мартин сріблястий,0.100,native,,Aves,9841,553,8,0,0,0,0
+107,Anthus pratensis,Щеврик лучний,0.100,native,,Aves,9928,532,79,0,1,0,0
+39,Pluvialis apricaria,Сивка звичайна,0.100,native,,Aves,10097,643,32,0,0,0,0
+17972,Ciconia nigra,Лелека чорний,0.100,native,rare,Aves,10408,138,1,0,0,0,0
+765,Nucifraga caryocatactes,Горіхівка,0.100,native,,Aves,10461,1142,170,4,0,4,4
+155,Ardea purpurea,Чапля руда,0.100,native,,Aves,10557,600,11,0,0,0,0
+129,Aix galericulata,Мандаринка,0.100,uncertain,,Aves,10564,425,47,0,0,0,0
+118,Burhinus oedicnemus,Лежень,0.100,native,not_evaluated,Aves,10705,652,20,0,1,0,0
+95,Hydroprogne caspia,Крячок каспійський,0.100,native,vulnerable,Aves,10850,1001,116,13,47,10,15
+975,Sturnus vulgaris,Шпак звичайний,0.100,native,,Aves,11034,1436,173,36,4,8,8
+46,Haematopus ostralegus,Кулик-сорока,0.100,native,vulnerable,Aves,11084,639,16,0,0,0,0
+159,Tadorna tadorna,Галагаз,0.100,native,,Aves,11091,606,14,0,0,0,0
+67,Upupa epops,Одуд,0.100,native,,Aves,11499,3064,1127,3,42,2,5
+128,Charadrius dubius,Пісочник малий,0.100,native,,Aves,11592,1026,123,2,1,1,1
+113,Haliaeetus albicilla,Орлан-білохвіст,0.100,native,rare,Aves,11692,466,97,10,0,10,10
+48,Actitis hypoleucos,Набережник,0.100,native,,Aves,11806,4301,2157,183,59,26,29
+140,Motacilla alba,Плиска біла,0.100,native,,Aves,11920,2102,437,3,0,2,2
+77,Phalacrocorax carbo,Баклан велий,0.100,native,,Aves,12329,549,22,1,0,1,1
+9349,Saxicola rubetra,Трав'янка лучна,0.100,native,,Aves,12334,3923,1129,0,0,0,0
+62,Apus apus,Серпокрилець чорний,0.100,native,,Aves,12434,3896,2187,13,21,4,4
+157,Corvus monedula,Галка,0.100,native,,Aves,12977,4405,1368,10,0,10,10
+89,Emberiza hortulana,Вівсянка садова,0.100,native,,Aves,13770,356,10,0,0,0,0
+8392,Clanga pomarina,Підорлик малий,0.100,native,rare,Aves,14325,391,4,0,0,0,0
+136,Mergus merganser,Крех великий,0.100,native,,Aves,15083,598,13,0,0,0,0
+1696,Acrocephalus palustris,Очеретянка чагарникова,0.100,native,,Aves,15115,3014,388,0,0,0,0
+144,Phasianus colchicus,Фазан,0.100,naturalised,,Aves,15485,1939,708,1,0,1,1
+135,Tachybaptus ruficollis,Пірникоза мала,0.100,native,,Aves,15780,3875,1158,0,0,0,0
+75,Branta bernicla,Казарка чорна,0.100,native,,Aves,15961,1031,37,0,2,0,2
+28,Anser albifrons,Гуска білолоба,0.100,native,,Aves,16723,2941,953,72,165,23,26
+158,Circus aeruginosus,Лунь очеретяний,0.100,native,,Aves,16918,6912,3224,0,0,0,0
+133,Calidris alpina,Побережник чорногрудий,0.100,native,,Aves,17621,2055,143,0,1,0,0
+101,Motacilla cinerea,Плиска гірська,0.100,native,,Aves,18080,1811,211,1,0,1,1
+1816,Hippolais icterina,Берестянка звичайна,0.100,native,,Aves,18683,958,151,3,0,3,3
+232,Luscinia svecica,Синьошийка,0.100,native,,Aves,19204,1159,234,0,0,0,0
+953,Podiceps cristatus,Пірникоза велика,0.100,native,,Aves,19658,4770,1563,0,0,0,0
+3524,Acrocephalus melanopogon,Очеретянка тонкодзьоба,0.100,native,,Aves,20483,656,4,0,0,0,0
+47,Mareca penelope,Свищ,0.100,native,,Aves,20548,1228,297,0,0,0,0
+1649,Lymnocryptes minimus,Баранець малий,0.100,native,,Aves,21195,2582,73,0,0,0,0
+5667,Jynx torquilla,Крутиголовка,0.100,native,,Aves,21234,130,38,2,0,1,1
+167,Asio flammeus,Сова болотяна,0.100,native,rare,Aves,22076,370,5,0,3,0,1
+27,Gavia immer,Гагара полярна,0.100,native,,Aves,22292,1423,74,0,1,0,0
+10839,Curruca nisoria,Кропив'янка рябогруда,0.100,native,,Aves,24494,319,11,0,0,0,0
+153,Hirundo rustica,Ластівка сільська,0.100,native,,Aves,24541,7458,1173,3,0,2,2
+494,Lanius collurio,Сорокопуд терновий,0.100,native,,Aves,26321,5087,1808,0,0,0,0
+150,Carduelis carduelis,Шиглик,0.100,native,,Aves,27188,10275,3521,9,0,9,9
+1317,Alauda arvensis,Жайворонок польовий,0.100,native,,Aves,27482,1384,70,5,29,1,1
+104,Phoenicurus ochruros,Горихвістка чорна,0.100,native,,Aves,27522,6964,3104,8,0,8,8
+108,Remiz pendulinus,Ремез,0.100,native,,Aves,29177,18062,12879,1,0,1,1
+9,Cygnus olor,Лебідь-шипун,0.100,native,,Aves,29220,6380,2710,1,0,1,1
+36,Alcedo atthis,Рибалочка,0.100,native,,Aves,29840,12884,5596,3,0,2,2
+130,Carpodacus erythrinus,Чечевиця,0.100,native,,Aves,31902,6787,2125,0,1,0,1
+42,Prunella modularis,Тинівка лісова,0.100,native,,Aves,31982,7411,2124,2,0,2,2
+26,Coturnix coturnix,Перепілка,0.100,native,,Aves,32903,4995,1951,2,12,1,2
+98,Fringilla montifringilla,В'юрок,0.100,native,,Aves,33966,14063,7191,0,0,0,0
+146,Streptopelia turtur,Горлиця звичайна,0.100,native,,Aves,34809,2345,219,1,17,1,1
+7,Tringa ochropus,Коловодник лісовий,0.100,native,,Aves,35472,8768,3394,3,3,1,3
+10,Athene noctua,Сич хатній,0.100,native,,Aves,36357,2291,273,13,8,6,6
+2327,Locustella naevia,Кобилочка-цвіркун,0.100,native,,Aves,37422,6742,2171,0,5,0,0
+126,Luscinia megarhynchos,Соловейко західний,0.100,native,,Aves,39173,3249,155,5,0,4,4
+44,Delichon urbicum,Ластівка міська,0.100,native,,Aves,42085,14649,3624,4,0,4,4
+71,Sterna hirundo,Крячок річковий,0.100,native,,Aves,42547,17052,4266,0,0,0,0
+72,Chloris chloris,Зеленяк,0.100,native,,Aves,43282,17464,6641,7,2,5,5
+8,Nycticorax nycticorax,Квак,0.100,native,,Aves,44643,7504,1830,1,1,1,2
+79,Branta leucopsis,Казарка білощока,0.100,native,,Aves,45237,3606,212,0,2,0,0
+123,Acanthis flammea,Чечітка звичайна,0.100,native,,Aves,45336,4438,641,0,2,0,1
+25,Numenius arquata,Кульон великий,0.100,native,endangered,Aves,45753,4660,564,4,5,4,7
+771,Acrocephalus scirpaceus,Очеретянка ставкова,0.100,native,,Aves,47960,6694,345,0,2,0,0
+63,Rallus aquaticus,Пастушок,0.100,native,,Aves,48197,16617,7170,1,0,1,1
+32,Anser anser,Гуска сіра,0.100,native,,Aves,50754,16975,6635,20,10,4,4
+314,Phylloscopus trochilus,Вівчарик весняний,0.100,native,,Aves,51923,4909,339,1,0,1,1
+2953,Zapornia pusilla,Погонич-крихітка,0.100,native,,Aves,52174,1487,11,0,0,0,0
+60,Streptopelia decaocto,Горлиця садова,0.100,native,,Aves,53424,3428,430,5,20,2,3
+162,Acrocephalus schoenobaenus,Осеретянка лучна,0.100,native,,Aves,53651,21460,7189,6,0,1,1
+74,Gallinula chloropus,Курочка водяна,0.100,native,,Aves,55931,5058,739,1,2,1,3
+35,Lophophanes cristatus,Синиця чубата,0.100,native,,Aves,57101,14611,6274,4,0,3,3
+131,Pyrrhula pyrrhula,Снігур,0.100,native,,Aves,59968,23197,10615,3,1,3,4
+93,Aegolius funereus,Сич волохатий,0.100,native,rare,Aves,60725,5680,457,49,20,49,65
+94,Vanellus vanellus,Чайка,0.100,native,,Aves,61983,8335,1097,13,234,1,3
+90,Caprimulgus europaeus,Дрімлюга,0.100,native,,Aves,63844,3917,188,1,2,1,3
+16,Otus scops,Совка,0.100,native,rare,Aves,66355,7306,1120,13,22,13,29
+122,Emberiza citrinella,Вівсянка звичайна,0.100,native,,Aves,66419,26357,6373,11,0,2,2
+34,Ixobrychus minutus,Бугайчик,0.100,native,,Aves,71350,7623,935,0,7,0,7
+37,Corvus frugilegus,Грак,0.100,native,,Aves,77438,19700,4489,4,4,4,8
+103,Glaucidium passerinum,Сичик-горобець,0.100,native,vulnerable,Aves,77849,13548,6403,939,281,558,577
+91,Tyto alba,Сипуха,0.100,native,endangered,Aves,79247,12427,1707,1,60,1,54
+166,Mareca strepera,Нерозень,0.100,native,rare,Aves,81994,6164,398,5,1,5,6
+51,Cygnus cygnus,Лебідь-кликун,0.100,native,,Aves,84528,8051,601,0,4,0,3
+148,Pica pica,Сорока,0.100,native,,Aves,86457,39741,16865,4,0,3,3
+139,Gallinago gallinago,Баранець звичайний,0.100,native,,Aves,91606,37592,12585,87,28,15,16
+170,Dryobates minor,Дятел малий,0.100,native,,Aves,92088,8487,1687,9,2,7,7
+64,Certhia brachydactyla,Підкоришник короткопалий,0.100,native,,Aves,93670,8483,1383,1,1,1,1
+124,Turdus pilaris,Чикотень,0.100,native,,Aves,93739,21575,7236,17,4,14,14
+134,Picus viridis,Жовна зелена,0.100,native,vulnerable,Aves,97483,4956,1399,16,0,16,16
+2,Buteo buteo,Канюк звичайний,0.100,native,,Aves,98748,44518,18763,2,1,2,2
+92,Asio otus,Сова вухата,0.100,native,,Aves,100250,4820,1470,4,17,2,8
+1,Grus grus,Журавель сірий,0.100,native,rare,Aves,101113,30955,15006,145,139,62,63
+125,Poecile montanus,Гаїчка пухляк,0.100,native,,Aves,102429,28191,10590,4,0,4,4
+120,Turdus viscivorus,Дрізд-омелюх,0.100,native,,Aves,102476,12921,2858,29,0,12,12
+168,Zapornia parva,Погонич малий,0.100,native,,Aves,104894,4205,392,0,30,0,1
+20,Botaurus stellaris,Бугай,0.100,native,,Aves,105395,28477,9382,52,49,20,22
+100,Picus canus,Жовна сива,0.100,native,,Aves,106007,16398,6856,11,0,10,10
+33,Anthus trivialis,Щеврик лісовий,0.100,native,,Aves,113568,14153,3167,2,2,2,2
+789,Acrocephalus arundinaceus,Очеретянка велика,0.100,native,,Aves,114263,44458,12030,464,8,55,55
+164,Emberiza schoeniclus,Вівсянка очеретяна,0.100,native,,Aves,118313,46631,19817,2,0,0,0
+5315,Chlidonias hybrida,Крячок білощокий,0.100,native,,Aves,122720,46067,14680,9,0,0,0
+4,Turdus iliacus,Дрізд білобровий,0.100,native,,Aves,127873,26164,6197,1,3,1,4
+303,Dendrocopos leucotos,Дятел білоспиний,0.100,native,rare,Aves,129158,8562,1708,2,2,2,2
+58,Muscicapa striata,Мухоловка сіра,0.100,native,,Aves,132593,19689,2084,2,0,2,2
+769,Dendrocoptes medius,Дятел середній,0.100,native,,Aves,134420,21420,10707,2,2,1,1
+73,Cygnus columbianus,Лебідь чорнодзьобий,0.100,native,rare,Aves,142507,9131,258,0,9,0,9
+21,Spinus spinus,Чиж,0.100,native,,Aves,143250,63347,22620,6,0,6,6
+105,Curruca curruca,Кропив'янка прудка,0.100,native,,Aves,157256,7687,1330,1,0,1,1
+83,Fulica atra,Лиска,0.100,native,,Aves,170479,60042,20898,1,2,1,3
+824,Curruca communis,Кропив'янка сіра,0.100,native,,Aves,173069,28231,7699,3,0,3,3
+66,Ficedula hypoleuca,Мухоловка строката,0.100,native,,Aves,185168,11818,2369,3,0,3,3
+7584,Sylvia borin,Кропив'янка садова,0.100,native,,Aves,192801,76044,30758,5,0,3,3
+54,Regulus ignicapilla,Золотомушка червоночуба,0.100,native,not_evaluated,Aves,194921,48206,15728,3,0,2,2
+88,Porzana porzana,Погонич звичайний,0.100,native,,Aves,195223,23210,5064,0,1,0,1
+22,Branta canadensis,Казарка канадська,0.100,native,,Aves,195868,5458,8,0,0,0,0
+137,Tetrao urogallus,Глушець,0.100,native,endangered,Aves,202467,5037,118,2,11,2,13
+174,Luscinia luscinia,Соловейко східний,0.100,native,,Aves,204657,97492,38156,5,1,0,0
+145,Strix nebulosa,Сова бородата,0.100,native,rare,Aves,206196,8712,84,0,38,0,10
+56,Phoenicurus phoenicurus,Горихвістка звичайна,0.100,native,,Aves,220867,26652,920,2,0,2,2
+55,Regulus regulus,Золотомушка жовточуба,0.100,native,,Aves,229107,52639,8360,2,2,2,3
+3,Garrulus glandarius,Сойка,0.100,native,,Aves,238460,107111,45946,4,0,1,1
+15,Ardea cinerea,Чапля сіра,0.100,native,,Aves,242730,101911,41174,37,8,15,15
+50,Coccothraustes coccothraustes,Костогриз,0.100,native,,Aves,243951,87445,35013,4,0,4,4
+6,Aegithalos caudatus,Синиця довгохвоста,0.100,native,,Aves,246486,106324,53707,4,0,4,4
+5469,Locustella fluviatilis,Кобилочка річкова,0.100,native,,Aves,249950,219064,186526,4,0,2,2
+4970,Crex crex,Деркач,0.100,native,,Aves,256198,193739,138617,543,8,252,252
+41,Periparus ater,Синиця чорна,0.100,native,,Aves,274317,82356,14299,2,0,2,2
+5,Cyanistes caeruleus,Синиця блакитна,0.100,native,,Aves,280476,62121,9040,4,0,3,3
+490,Oriolus oriolus,Вивільга,0.100,native,,Aves,297130,35903,12985,6,1,6,7
+30,Chroicocephalus ridibundus,Мартин звичайний,0.100,native,,Aves,298032,105149,16328,1,0,0,0
+121,Certhia familiaris,Підкоришник звичайний,0.100,native,,Aves,298329,73131,15428,32,0,18,18
+14,Corvus corax,Крук,0.100,native,,Aves,320237,110863,28944,9,0,9,9
+110,Sylvia atricapilla,Кропив'янка чорноголова,0.100,native,,Aves,350189,95810,21774,7,0,1,1
+68,Troglodytes troglodytes,Волове очко,0.100,native,,Aves,377411,169611,53082,6,2,1,2
+165,Dryocopus martius,Жовна чорна,0.100,native,,Aves,403103,65261,36348,3,9,1,1
+40,Parus major,Синиця велика,0.100,native,,Aves,403320,70809,7330,4,0,4,4
+330,Locustella luscinioides,Кобилочка солов'їна,0.100,native,,Aves,406650,135057,23292,7,1,0,0
+959,Picoides tridactylus,Дятел трипалий,0.100,native,vulnerable,Aves,425130,4457,74,0,1,0,1
+143,Sitta europaea,Повзик,0.100,native,,Aves,455071,233295,90267,21,0,21,21
+59,Dendrocopos major,Дятел звичайний,0.100,native,,Aves,472511,224113,72823,50,0,29,29
+53,Poecile palustris,Гаїчка болотяна,0.100,native,,Aves,569568,228573,82238,7,0,7,7
+81,Scolopax rusticola,Слуква,0.100,native,,Aves,574054,44569,15688,5,3,5,7
+70,Ficedula albicollis,Мухоловка білошия,0.100,native,,Aves,583800,97817,49931,1,0,1,1
+11,Bubo bubo,Пугач,0.100,native,rare,Aves,588132,28942,1334,24,98,22,115
+61,Columba palumbus,Припутень,0.100,native,,Aves,594262,93993,19966,4,5,1,1
+759,Phylloscopus sibilatrix,Вівчарик жовтобровий,0.100,native,,Aves,639366,17526,5825,6,0,6,6
+332,Tetrastes bonasia,Орябок,0.100,native,vulnerable,Aves,685632,17240,145,3,1,3,4
+13,Anas platyrhynchos,Крижень,0.100,native,,Aves,697673,233633,33149,17,4,4,4
+82,Columba oenas,Голуб-синяк,0.100,native,vulnerable,Aves,725476,32167,8963,85,153,22,23
+43,Fringilla coelebs,Зяблик,0.100,native,,Aves,833632,182684,46565,37,0,6,6
+23,Turdus philomelos,Дрізд співочий,0.100,native,,Aves,875538,179258,24083,7,2,6,8
+106,Strix uralensis,Сова довгохвоста,0.100,native,data_deficient,Aves,934501,57520,2816,61,226,46,56
+12,Strix aluco,Сова сіра,0.100,native,,Aves,976914,305476,103364,35,84,21,31
+57,Cuculus canorus,Зозуля,0.100,native,,Aves,992468,195855,42301,15,4,15,19
+17,Phylloscopus collybita,Вівчарик-ковалик,0.100,native,,Aves,1010708,393052,105185,22,0,22,22
+275,Accipiter gentilis,Яструб великий,0.100,native,,Aves,1060216,23579,3848,8,33,6,6
+69,Ficedula parva,Мухоловка мала,0.100,native,,Aves,1430159,173896,37793,2,4,2,2
+24,Erithacus rubecula,Вільшанка,0.100,native,,Aves,1599346,472531,84070,31,2,17,17
+65,Turdus merula,Дрізд чорний,0.100,native,,Aves,1602637,415794,88475,3,1,1,1

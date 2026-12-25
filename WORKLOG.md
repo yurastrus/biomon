@@ -8922,3 +8922,8 @@ The test run was then removed completely (rows and files), at the owner's reques
 - Deployed 2026-12-25 to biomon and myproject (pull + HUP, log `logs/deploy_report_orders_20261225.log`), pages answer 200/302.
 - Four species that entered the table after the first fill (Calidris melanotos, Pluvialis fulva, Poecile lugubris, Psittacula krameri) lacked a Ukrainian name; both fill scripts were run again, nothing is empty now.
 - Open: new species are inserted by `audio_worker._resolve_species` and `pam_import_utils._upsert_species` with the Latin and English names only, so gaps will come back. Re-run both fill scripts, or fill on insert.
+
+## 2026-12-25 New species: names and taxonomy stay a manual step
+
+- Automatic filling on insert (a pam_db trigger) was drafted and dropped before any deploy: the user prefers to run `fill_pam_species_uk_names` and `fill_pam_species_taxonomy` by hand from time to time, it is rarely needed. Nothing of it is in pam_db or in the repo.
+- Import thresholds: the user keeps `audio_min_confidence` 0.1 for species common in western Ukraine and 0.9 for vagrants and rare ones, and wants 0.1 raised where detections are very few or most listened segments got "no". `scripts/audit_pam_species_thresholds.py` (read only) lists detections and majority verdicts per species, output in `logs/pam_species_thresholds_20261225.csv`. A first list of 20 species was proposed; no threshold changed yet.
