@@ -8,8 +8,7 @@
 - 18,230,370 of 32.1 M rows deleted in two parts: below 0.25 (17,972,992), then below `species.audio_min_confidence`
   (257,378). Kept: rows linked to a segment, a verification or bat details, and eight species whose low scores are proven
   by verified segments (4 birds, 4 frogs). All eight have the threshold 0.1 now. The frogs were found
-  by FrogNET (version not recorded): of their verified segments 113 of 121 below 0.25 and 97 of 104 at 0.25-0.5 are right.
-  To check in spring: whether FrogNET 3 on the server is as good at low scores.
+  by FrogNET 3, the model the server runs (owner; recorded for the 120,208 old frog detections, classifier 4): of their verified segments 113 of 121 below 0.25 and 97 of 104 at 0.25-0.5 are right.
 - Copies, never to be deleted (owner's request): `/mnt/HC_Volume_104588395/backups/manual/pam_detections_below_*.csv.gz`
   with a README. `scripts/purge_low_detections.py restore <file> ["Species name"]` puts them back; tested on 20,000 rows in a
   rolled-back transaction.
