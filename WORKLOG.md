@@ -7,7 +7,8 @@
 
 - 18,230,370 of 32.1 M rows deleted in two parts: below 0.25 (17,972,992), then below `species.audio_min_confidence`
   (257,378). Kept: rows linked to a segment, a verification or bat details, and eight species whose low scores are proven
-  by verified segments; the owner set their threshold to 0.1 (4 birds, 4 frogs; BirdNET 2.4 evaluation, FrogNET not checked).
+  by verified segments (4 birds, 4 frogs). The birds' threshold is now 0.1; the frogs' is back at 0.5 (owner), because FrogNET
+  was not checked at low scores. Their old rows below 0.5 stay: running the purge again would remove them.
 - Copies, never to be deleted (owner's request): `/mnt/HC_Volume_104588395/backups/manual/pam_detections_below_*.csv.gz`
   with a README. `scripts/purge_low_detections.py restore <file> ["Species name"]` puts them back; tested on 20,000 rows in a
   rolled-back transaction.

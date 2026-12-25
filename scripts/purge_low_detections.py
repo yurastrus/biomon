@@ -9,7 +9,9 @@ Remove PAM detections with a score below the threshold of their species
     python -m scripts.purge_low_detections rebuild                         # give the space back
 
 Kept: every detection linked to a segment, a verification or bat details, and rows added after `dump`.
-Eight species whose low scores are proven reliable have the threshold 0.1 in the table.
+Four birds whose low scores are proven reliable have the threshold 0.1 in the table. WARNING: four frogs
+(Pelophylax ridibundus, Rana temporaria, Rana arvalis, Hyla orientalis) were kept in 2026-12 but have 0.5
+in the table: a new run would delete their old low rows too.
 The first run (2026-12-25) used 0.25 for all but those eight; the second one the species thresholds.
 
     python -m scripts.purge_low_detections restore /big/disk/file.csv.gz ["Bubo bubo"]   # all or one species
