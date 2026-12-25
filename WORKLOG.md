@@ -8958,3 +8958,18 @@ The test run was then removed completely (rows and files), at the owner's reques
 - Read-only count on prod: 416 completed unflagged segments, all older than a day, 29.6 MB; they go on the first night.
 - Deployed 2026-12-25 to biomon (pull + HUP, log `logs/deploy_pam_segment_cleanup_20261225.log`), cron `50 20 * * *` added (old crontab saved in `/home/yura/logs/crontab_before_pam_cleanup_20261225.txt`). First real run: the night of 2026-12-25, log `/home/yura/logs/pam_segment_cleanup.log`.
 - Mistake: the shared-pam commit db1d68d (`commit -a`) also took unfinished edits of a parallel session (weekly metric recalculation: `analytics_job.py`, `recalculate_all_metrics(only_new_votes)`), so they were deployed too. Their tests pass; that session was told. In a shared checkout, stage files by name and read the staged diff first.
+
+## 2026-12-25 Weekly refresh of the BirdNET accuracy metrics
+
+- Until now `evaluation` (precision, logistic fit, p0.95 thresholds) changed only by the admin button, last on 2026-12-11, while the weekly
+  analytics reads the p0.95 thresholds from it. User's choice: refresh weekly, but only species with new votes.
+- `python -m app.pam.analytics_job` (existing cron, Tuesday 02:05 UTC) now first calls `recalculate_all_metrics(None, only_new_votes=True)`.
+  Chained rather than a second cron line: the order is guaranteed and the crontab stays as it was. A metric failure does not stop the analytics
+  (old thresholds), the job exits with 1. The admin buttons behave as before.
+- New = `MAX(verified_at)` of the pair's random segments is later than its last `calculated_at`, or never calculated. A changed vote counts;
+  a deleted vote or a new BirdNET score of a segment does not.
+- Dry run on production (`scripts/probe_pam_metrics_new_votes.py`, read only): 21 pairs, 51 s through the tunnel, no usable p0.95 threshold
+  changed. Sample sizes of some species drop, because the metrics of 2026-12-11 predate the "random segments only" rule of 2026-12-24.
+  Species without new votes keep metrics from before that rule until the admin recalculates all.
+- The code went live inside shared-pam commit db1d68d (see the entry above), workers reloaded 17:46 UTC. First scheduled run: 2026-12-29.
+- Tests: `tests/test_pam_metrics_new_votes.py` (real SQL on pgserver).
