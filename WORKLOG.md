@@ -8983,4 +8983,4 @@ The test run was then removed completely (rows and files), at the owner's reques
   A button with nothing to do is disabled; if the query fails, no numbers are shown and the buttons stay enabled.
 - The species list is split into "enough data" and "too little data" instead of the tick and warning signs.
 - Routes and what the actions do did not change. Styles: `.padm-*` in `pam_style.css` (v76).
-- Checked: page in uk and en, 1280 and 390 px, real pam_db read only (`hub-ui` harness); no action button was pressed.
+- Checked: page in uk and en, 1280 and 390 px, real pam_db read only (`hub-ui` harness); no action button was pressed. Deployed 2026-12-25 18:05 UTC (HUP, 25 of 25 probes 200, page rendered as admin on production).
