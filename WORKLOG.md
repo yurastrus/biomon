@@ -8973,3 +8973,14 @@ The test run was then removed completely (rows and files), at the owner's reques
   Species without new votes keep metrics from before that rule until the admin recalculates all.
 - The code went live inside shared-pam commit db1d68d (see the entry above), workers reloaded 17:46 UTC. First scheduled run: 2026-12-29.
 - Tests: `tests/test_pam_metrics_new_votes.py` (real SQL on pgserver).
+
+## 2026-12-25 PAM administration page redesigned
+
+- `/pam/admin` was a row of oversized buttons and unlabelled forms. Now: four cards (re-review, comments, weights, server audio)
+  with counters, then rows "what it does, when it runs by itself, last run | button". Destructive actions are red and last.
+- Texts say what an action changes for a person; actions covered by cron carry a tag (every Tuesday, every night).
+- New numbers from one query (`segment_counts` in `pam_admin`): WAV segments, segments with files, segments waiting for deletion.
+  A button with nothing to do is disabled; if the query fails, no numbers are shown and the buttons stay enabled.
+- The species list is split into "enough data" and "too little data" instead of the tick and warning signs.
+- Routes and what the actions do did not change. Styles: `.padm-*` in `pam_style.css` (v76).
+- Checked: page in uk and en, 1280 and 390 px, real pam_db read only (`hub-ui` harness); no action button was pressed.

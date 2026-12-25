@@ -90,7 +90,7 @@ def test_admin_list_shows_author_and_note(auth_client, make_user):
 def test_admin_hub_shows_flagged_badge(auth_client):
     with patch('app.pam.routes.get_pam_db_connection', return_value=_conn(rows=[{}, {}])):
         html = auth_client(role='admin').get('/uk/pam/admin').get_data(as_text=True)
-    assert '/uk/pam/admin/flagged' in html and ': 2' in html
+    assert '/uk/pam/admin/flagged' in html and 'id="padm-flagged-count">2<' in html
 
 
 def test_cleanup_skips_flagged_segments(app):
