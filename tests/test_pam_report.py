@@ -301,3 +301,12 @@ def test_kit_copy_has_chronicle_layout_and_word_numbering(tmp_path):
     assert [r['latin'] for r in sorted(
         [{'latin': 'B', 'class': 'Aves', 'order': 'Passeriformes'},
          {'latin': 'A', 'class': 'Aves', 'order': 'Strigiformes'}], key=rk.systematic_key)] == ['A', 'B']
+
+
+def test_order_sequence_places_bustards_gannets_and_parrots():
+    """These orders must not fall behind the passerines at the end of the birds."""
+    seq = rk.ORDER_SEQUENCE
+    assert len(seq) == len(set(seq))
+    assert seq.index('Pelecaniformes') < seq.index('Suliformes') < seq.index('Ciconiiformes')
+    assert seq.index('Gruiformes') < seq.index('Otidiformes') < seq.index('Charadriiformes')
+    assert seq.index('Columbiformes') < seq.index('Psittaciformes') < seq.index('Passeriformes')

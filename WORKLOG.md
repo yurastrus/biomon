@@ -8914,3 +8914,8 @@ The test run was then removed completely (rows and files), at the owner's reques
 - Placement: Tetrax tetrax -> Otidiformes/Otididae, Remiz pendulinus -> Remizidae, Plectrophenax nivalis -> Calcariidae, Arenaria interpres -> Scolopacidae.
 - No genus is now split between families and no family between orders. The order list in both `report_kit.py` already knows Upupiformes; the old spelling there is harmless.
 - `establishment_means` is still empty for 105 species.
+
+## 2026-12-25 DOCX report: three bird orders added to the sequence
+
+- After the taxonomy fix, `ORDER_SEQUENCE` in both `report_kit.py` lacked Otidiformes, Suliformes and Psittaciformes, so those species sorted after the passerines. Added (Suliformes after Pelecaniformes, Otidiformes after Gruiformes, Psittaciformes after Columbiformes). Tests in `test_ct_report.py` and `test_pam_report.py`.
+- myproject gets only the `shared-ct` bump: its `shared-pam` is pinned to a much older version and was left there.

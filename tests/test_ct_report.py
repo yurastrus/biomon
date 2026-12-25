@@ -527,3 +527,12 @@ def test_rate_uses_decimal_comma_in_ukrainian():
     assert report_ct._fmt_rate(20.24, 'uk') == '20,2'
     assert report_ct._fmt_rate(0.0712, 'en') == '0.07'
     assert report_ct._fmt_rate(None, 'uk') == ''
+
+
+def test_order_sequence_places_bustards_gannets_and_parrots():
+    """These orders must not fall behind the passerines at the end of the birds."""
+    seq = rk.ORDER_SEQUENCE
+    assert len(seq) == len(set(seq))
+    assert seq.index('Pelecaniformes') < seq.index('Suliformes') < seq.index('Ciconiiformes')
+    assert seq.index('Gruiformes') < seq.index('Otidiformes') < seq.index('Charadriiformes')
+    assert seq.index('Columbiformes') < seq.index('Psittaciformes') < seq.index('Passeriformes')
