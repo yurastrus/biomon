@@ -3,7 +3,7 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
-## 2026-12-25: BirdNET 3.0, classifier versions, FrogNET on the server (NOT deployed yet)
+## 2026-12-25: BirdNET 3.0, classifier versions, FrogNET on the server (deployed 2026-12-25)
 
 - Compared on 3708 verified segments (all drawn from 2.4 detections): at confidence >= 0.5 BirdNET 3.0 keeps 2125 of 2381 true and
   117 of 1327 false ones, 2.4 keeps 1979 and 499 (precision 0.95 against 0.80). Better in 14 of 18 species; Otus scops and
@@ -17,6 +17,8 @@
 - Local GPU program: BirdNET 3.0 only. ONNX Runtime with TF32 changes 3.0 scores by up to 0.46; `NVIDIA_TF32_OVERRIDE=0` makes them
   equal to the server's (1248 of 1248).
 - Checked: tests, migration on a copy of the production schema, both models on the server without writing to the database.
+- Deployed 2026-12-25 14:14 UTC: migration 37 s, site answered 200 throughout. Real recordings processed on production in a rolled-back
+  transaction (old scores to history, unmatched rows kept). Pages behind the login not opened after the deploy. First real upload not seen yet.
 
 ## 2026-12-25: First full round trip by a manager; download folders with coordinates
 
