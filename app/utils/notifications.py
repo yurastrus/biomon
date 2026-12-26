@@ -67,6 +67,7 @@ def _send_telegram(token, chat_id, text):
         current_app.logger.warning(
             "Telegram notify failed: HTTP %s %s", resp.status_code, resp.text[:300]
         )
+    return resp.status_code == 200
 
 
 def _send_discord(webhook_url, text):
@@ -80,33 +81,32 @@ def _send_discord(webhook_url, text):
         current_app.logger.warning(
             "Discord notify failed: HTTP %s %s", resp.status_code, resp.text[:300]
         )
+    return resp.status_code in (200, 204)
 
 
 def _deliver(app, text, telegram, webhook_url):
-    """Run both deliveries in one background thread; never raise into the request.
+    """Run both deliveries; never raise into the caller. True if any messenger took the text.
 
     Each target is guarded separately so a failing Telegram does not cancel the
     Discord copy (that redundancy is the whole point of sending to both).
     """
+    delivered = False
     with app.app_context():
         if telegram:
             try:
-                _send_telegram(telegram[0], telegram[1], text)
+                delivered = _send_telegram(telegram[0], telegram[1], text) or delivered
             except Exception as e:  # network/DNS/timeout
                 current_app.logger.warning("Telegram notify error: %s", e)
         if webhook_url:
             try:
-                _send_discord(webhook_url, text)
+                delivered = _send_discord(webhook_url, text) or delivered
             except Exception as e:
                 current_app.logger.warning("Discord notify error: %s", e)
+    return delivered
 
 
-def send_notification(text, channel=CH_SERVER):
-    """Fire-and-forget one notification to Telegram and to a Discord channel.
-
-    `channel` selects the Discord target (CH_SERVER / CH_BIOMON). Unconfigured
-    targets are skipped, so a missing webhook never breaks the request path.
-    """
+def _targets(channel):
+    """(app, telegram, webhook URL) for the channel, or None when nothing is configured."""
     app = current_app._get_current_object()
 
     token = app.config.get("TELEGRAM_BOT_TOKEN")
@@ -122,10 +122,33 @@ def send_notification(text, channel=CH_SERVER):
 
     if not telegram and not webhook_url:
         app.logger.info("No notification target configured — skipping")
-        return
+        return None
     if not telegram:
         app.logger.info("Telegram not configured — sending to Discord only")
     if not webhook_url:
         app.logger.info("Discord webhook %s not configured — sending to Telegram only", key)
 
-    Thread(target=_deliver, args=(app, text, telegram, webhook_url), daemon=True).start()
+    return app, telegram, webhook_url
+
+
+def send_notification(text, channel=CH_SERVER):
+    """Fire-and-forget one notification to Telegram and to a Discord channel.
+
+    `channel` selects the Discord target (CH_SERVER / CH_BIOMON). Unconfigured
+    targets are skipped, so a missing webhook never breaks the request path.
+    """
+    targets = _targets(channel)
+    if targets:
+        app, telegram, webhook_url = targets
+        Thread(target=_deliver, args=(app, text, telegram, webhook_url), daemon=True).start()
+
+
+def send_notification_now(text, channel=CH_SERVER):
+    """The same, but wait for the result: for commands, whose process ends right after.
+
+    True if at least one messenger accepted the text."""
+    targets = _targets(channel)
+    if not targets:
+        return False
+    app, telegram, webhook_url = targets
+    return _deliver(app, text, telegram, webhook_url)

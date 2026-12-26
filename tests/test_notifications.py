@@ -146,3 +146,16 @@ def test_unknown_channel_falls_back_to_server(configured):
 
 def test_to_discord_drops_unknown_tags():
     assert _to_discord("<u>x</u> <i>y</i> <code>z</code>") == "x *y* `z`"
+
+
+def test_send_now_reports_whether_anyone_took_it(configured):
+    from app.utils.notifications import send_notification_now
+    calls, patcher = _capture()
+    with configured.test_request_context():
+        with patcher:
+            assert send_notification_now("x") is True
+        assert len(calls) == 2
+        with patch("app.utils.notifications.requests.post", side_effect=OSError("down")):
+            assert send_notification_now("x") is False
+        with patch("app.utils.notifications.requests.post", side_effect=[OSError("down"), FakeResp(204)]):
+            assert send_notification_now("x") is True

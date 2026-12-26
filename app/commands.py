@@ -78,6 +78,24 @@ def register_commands(app):
                    f"{summary['failed']} failed"
                    f"{', skipped: ' + summary['skipped_reason'] if summary['skipped_reason'] else ''}")
 
+    @app.cli.command('upload-notices')
+    @click.option('--dry-run', is_flag=True, help='Print the messages, send and remember nothing.')
+    @click.option('--since-hours', type=click.IntRange(min=1), default=None,
+                  help='With --dry-run: uploads of the last hours, reported or not.')
+    def upload_notices(dry_run, since_hours):
+        """Tell the admin (Telegram, Discord) about finished photo and audio uploads.
+
+        Cron:
+            */5 * * * * cd /var/www/biomon && venv/bin/flask upload-notices >> /home/yura/logs/upload_notices.log 2>&1
+        """
+        if since_hours and not dry_run:
+            raise click.UsageError('--since-hours works only with --dry-run')
+        from app.camera_traps.database import get_ct_engine
+        from app.pam.utils import get_pam_db_connection
+        from app.utils import upload_notices as notices
+        notices.run(lambda: get_ct_engine().connect(), get_pam_db_connection,
+                    dry_run=dry_run, since_hours=since_hours, echo=click.echo)
+
     @app.cli.command('pam-cleanup-segments')
     @click.option('--dry-run', is_flag=True, help='Count, delete nothing.')
     @click.option('--days', type=click.IntRange(min=0), default=None,

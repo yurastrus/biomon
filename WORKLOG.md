@@ -3,6 +3,20 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-26: Telegram/Discord notices about finished uploads
+
+- Owner's request: a message with who, when, where, institution, count, size and outcome after a photo batch and after new audio.
+- `flask upload-notices` (`app/utils/upload_notices.py`), meant for cron every 5 min; Discord channel #biomon. It reads ct_db and pam_db
+  instead of hooking the upload routes: batches closed by myproject or scripts are seen too, and audio has no "end of set"
+  event. A set of audio = no new file for the location for 15 min; after a longer pause the rest comes as a second notice.
+- One message per person and kind per run (a script closing 20 batches makes one message, problems listed first).
+- State in `instance/upload_notices.json`; the first run only notes the current state. It moves on only after a messenger
+  accepted the text (`send_notification_now`). A damaged state file raises instead of announcing everything again.
+- Limits: the size of photos is what is stored on the server (the original size is not recorded); an abandoned photo batch is
+  reported when the nightly cleanup marks it failed; for audio the server knows only the files it received.
+- Preview: `flask upload-notices --dry-run --since-hours 80`. Tests: `tests/test_upload_notices.py` (pgserver).
+- NOT deployed yet: `git pull`, one manual run (creates the state), then the cron line from the command's docstring. No DDL, no HUP needed.
+
 ## 2026-12-26: Server cutter: 3 s before the detection, the detection, 3 s after
 
 - The owner had asked for 3 + 3 + 3 s; stage 3 (2026-12-24) cut 9 s from the detection on (shift 0). Now `audio_cut.clip_window`:
