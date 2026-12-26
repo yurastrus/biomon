@@ -17,6 +17,11 @@
   e.g. at 204 s, the link says 189 s); 2 toad clips of 10 s cut 3.5 s after the detection; 1 at the right place but
   correlation 0.991 (reason unknown); 5 whose old FLAC is damaged; 4 without a detection. Ids of the first 21 are in
   `logs/recut_pam_segments_20261226.log`.
+- Then 21 of those 25 were fixed (owner's decision, `scripts/fix_pam_segments_left_by_recut.py`, 10:05 UTC): 12 relinked to the
+  detection whose sound they hold (same species, recording and score; audio exact) and recut; 9 recut at their linked
+  detection. 5456 (mallard) could not be relinked: no mallard detection at 210 s, so it now shows its linked one, 93 s.
+  All 7 votes kept; the 4 on the toad clips 29066 and 29142 were given on audio starting 3.5 s later. Old files:
+  `/home/yura/backups/manual/pam_segments_left_by_recut_20261226`. Only the 4 clips without a detection remain old.
 - Checked: 30,202 pending, no file missing, window = min(3, start) everywhere, 60 random clips identical to the archive
   (`logs/verify_recut_...`, `logs/spot_recut_...`). Disk 162 GB, 57 GB free. Old clips were not kept: they are inside the new ones.
 - The location field on the verification page got the border of the other filters (style.css forces #ccc on single selects only).

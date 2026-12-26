@@ -1,0 +1,69 @@
+/home/yura/backups/manual
+Sat Dec 26 10:03:47 AM UTC 2026
+4713 relink 779366 -> 779369 | start 189.0 -> 204.0 | audio: exact | ok
+4738 relink 1404444 -> 1404510 | start 72.0 -> 195.0 | audio: exact | ok
+4792 relink 1828747 -> 1828768 | start 105.0 -> 165.0 | audio: exact | ok
+4825 relink 1200749 -> 1200756 | start 9.0 -> 54.0 | audio: exact | ok
+4883 relink 4682998 -> 4682999 | start 150.0 -> 153.0 | audio: exact | ok
+4925 relink 1463556 -> 1463557 | start 165.0 -> 168.0 | audio: exact | ok
+4932 relink 1516665 -> 1516666 | start 141.0 -> 144.0 | audio: exact | ok
+5017 relink 1305010 -> 1305012 | start 150.0 -> 156.0 | audio: exact | ok
+5421 relink 1813325 -> 1813326 | start 87.0 -> 90.0 | audio: exact | ok
+5426 relink 1845909 -> 1845916 | start 150.0 -> 171.0 | audio: exact | ok
+5467 relink 1941330 -> 1941353 | start 246.0 -> 291.0 | audio: exact | ok
+5843 relink 4919235 -> 4919242 | start 21.0 -> 93.0 | audio: exact | ok
+5456 sound from 210 s, where no detection of the species exists | start 93.0 -> 93.0 | audio: differs | ok
+29066 cut 3.5 s late | start 225.0 -> 225.0 | audio: differs | ok
+29142 cut 3.5 s late | start 0.0 -> 0.0 | audio: differs | ok
+32515 correlation 0.991 | start None -> 0.0 | audio: differs | ok
+20742 damaged | start 219.0 -> 219.0 | audio: unreadable old | ok
+20709 damaged | start 111.0 -> 111.0 | audio: unreadable old | ok
+20708 damaged | start 237.0 -> 237.0 | audio: unreadable old | ok
+21269 damaged | start 120.0 -> 120.0 | audio: unreadable old | ok
+20743 damaged | start 84.0 -> 84.0 | audio: unreadable old | ok
+Sat Dec 26 10:04:01 AM UTC 2026
+4713 relink 779366 -> 779369 | start 189.0 -> 204.0 | audio: exact | ok
+  done
+4738 relink 1404444 -> 1404510 | start 72.0 -> 195.0 | audio: exact | ok
+  done
+4792 relink 1828747 -> 1828768 | start 105.0 -> 165.0 | audio: exact | ok
+  done
+4825 relink 1200749 -> 1200756 | start 9.0 -> 54.0 | audio: exact | ok
+  done
+4883 relink 4682998 -> 4682999 | start 150.0 -> 153.0 | audio: exact | ok
+  done
+4925 relink 1463556 -> 1463557 | start 165.0 -> 168.0 | audio: exact | ok
+  done
+4932 relink 1516665 -> 1516666 | start 141.0 -> 144.0 | audio: exact | ok
+  done
+5017 relink 1305010 -> 1305012 | start 150.0 -> 156.0 | audio: exact | ok
+  done
+5421 relink 1813325 -> 1813326 | start 87.0 -> 90.0 | audio: exact | ok
+  done
+5426 relink 1845909 -> 1845916 | start 150.0 -> 171.0 | audio: exact | ok
+  done
+5467 relink 1941330 -> 1941353 | start 246.0 -> 291.0 | audio: exact | ok
+  done
+5843 relink 4919235 -> 4919242 | start 21.0 -> 93.0 | audio: exact | ok
+  done
+5456 sound from 210 s, where no detection of the species exists | start 93.0 -> 93.0 | audio: differs | ok
+  done
+29066 cut 3.5 s late | start 225.0 -> 225.0 | audio: differs | ok
+  done
+29142 cut 3.5 s late | start 0.0 -> 0.0 | audio: differs | ok
+  done
+32515 correlation 0.991 | start None -> 0.0 | audio: differs | ok
+  done
+20742 damaged | start 219.0 -> 219.0 | audio: unreadable old | ok
+  done
+20709 damaged | start 111.0 -> 111.0 | audio: unreadable old | ok
+  done
+20708 damaged | start 237.0 -> 237.0 | audio: unreadable old | ok
+  done
+21269 damaged | start 120.0 -> 120.0 | audio: unreadable old | ok
+  done
+20743 damaged | start 84.0 -> 84.0 | audio: unreadable old | ok
+  done
+21
+pending without a window: (4, 0)
+correct file, link, window, votes, no old sonogram: 21 of 21 | votes 7
