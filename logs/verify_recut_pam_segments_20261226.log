@@ -1,0 +1,10 @@
+Sat Dec 26 09:56:54 AM UTC 2026
+R pending 30202 window NULL 25 file missing 0
+R lengths by window [((9.0, 3.0), 29401), ((6.0, 0.0), 369), ((7.0, 3.0), 275), ((6.0, 3.0), 124), ((4.0, 3.0), 7), ((8.0, 3.0), 1)]
+R window != min(3,start) 0 window != plan 0
+R not recut lengths Counter({3.0: 22, 10.0: 2, 'LibsndfileError': 1})
+R sonograms existing 0 older than the clip 0
+Sat Dec 26 09:57:10 AM UTC 2026
+/dev/sdb        162G  103G   52G  67% /mnt/HC_Volume_104588395
+81481dc Recut script: unreadable clips are counted and kept
+baaf6c3 Verification page: the location field has the same border as the other filters

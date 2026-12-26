@@ -1,0 +1,43 @@
+Sat Dec 26 08:58:33 AM UTC 2026
+{'would replace': 1568} of 1568
+/dev/sdb        162G  102G   52G  67% /mnt/HC_Volume_104588395
+Sat Dec 26 08:59:30 AM UTC 2026
+{'replaced': 1568} of 1568
+Submodule path 'app/pam': checked out 'baaf6c3f794ecc47929b03d341f56da5a797b813'
+Sat Dec 26 09:40:37 AM UTC 2026
+    raise LibsndfileError(err, prefix=prefix)
+soundfile.LibsndfileError: Error : flac decoder lost sync.
+2
+differs 29066 /mnt/HC_Volume_104588395/pam_data_import/segments/Bufotes viridis/0.979_CHORNIOZERA_20250521_205802_sec225_part2.flac
+differs 29142 /mnt/HC_Volume_104588395/pam_data_import/segments/Bufotes viridis/1.000_CHORNIOZERA_20250606_031800_sec0_part4.flac
+Sat Dec 26 09:42:10 AM UTC 2026
+Sat Dec 26 09:42:36 AM UTC 2026
+{'would replace (close)': 5500, 'would replace (exact)': 23093, 'audio differs, kept': 16, 'unreadable old, kept': 5, 'no longer pending or already recut': 1} of 28615
+differs 29066 /mnt/HC_Volume_104588395/pam_data_import/segments/Bufotes viridis/0.979_CHORNIOZERA_20250521_205802_sec225_part2.flac
+differs 29142 /mnt/HC_Volume_104588395/pam_data_import/segments/Bufotes viridis/1.000_CHORNIOZERA_20250606_031800_sec0_part4.flac
+unreadable old 20742 /mnt/HC_Volume_104588395/pam_data_import/segments/Dryobates minor/0.120_FRANKO_20250418_055702_sec219_part1.flac
+differs 4713 /mnt/HC_Volume_104588395/pam_data_import/segments/Ardea cinerea/0.500_S6_20240909_045402.flac
+differs 4825 /mnt/HC_Volume_104588395/pam_data_import/segments/Ardea cinerea/0.747_DAY_20240831_100902.flac
+differs 5017 /mnt/HC_Volume_104588395/pam_data_import/segments/Anser anser/0.993_ROZTOCH-POND_20230906_064202.flac
+differs 4738 /mnt/HC_Volume_104588395/pam_data_import/segments/Ardea cinerea/0.979_ROZTOCH-POND_20230927_040102.flac
+differs 4925 /mnt/HC_Volume_104588395/pam_data_import/segments/Anser anser/0.997_ROZTOCH-POND_20231006_215902.flac
+differs 5456 /mnt/HC_Volume_104588395/pam_data_import/segments/Anas platyrhynchos/0.145_ROZTOCH-POND_20231017_190602.flac
+unreadable old 20709 /mnt/HC_Volume_104588395/pam_data_import/segments/Coturnix coturnix/0.124_ROZTOCH-POND_20231019_040402_sec111_part1.flac
+differs 4932 /mnt/HC_Volume_104588395/pam_data_import/segments/Anser anser/0.998_ROZTOCH-POND_20231021_074002.flac
+differs 5421 /mnt/HC_Volume_104588395/pam_data_import/segments/Anas platyrhynchos/0.953_K1_20240711_052202.flac
+differs 4792 /mnt/HC_Volume_104588395/pam_data_import/segments/Ardea cinerea/0.977_K1_20240814_210502.flac
+differs 5426 /mnt/HC_Volume_104588395/pam_data_import/segments/Anas platyrhynchos/0.818_K1_20240820_040002.flac
+differs 5467 /mnt/HC_Volume_104588395/pam_data_import/segments/Anas platyrhynchos/0.815_K1_20240813_062802.flac
+differs 4883 /mnt/HC_Volume_104588395/pam_data_import/segments/Anser anser/0.977_ROZTOCH-FEN_20230706_203500.flac
+differs 5843 /mnt/HC_Volume_104588395/pam_data_import/segments/Actitis hypoleucos/0.251_S1_20240820_200302.flac
+differs 32515 /mnt/HC_Volume_104588395/pam_data_import/segments/Numenius phaeopus/0.944_LYPYNSKOHO_20260825_022904_sec0_part1.flac
+unreadable old 20708 /mnt/HC_Volume_104588395/pam_data_import/segments/Coturnix coturnix/0.112_S3_20241003_043102_sec237_part1.flac
+unreadable old 21269 /mnt/HC_Volume_104588395/pam_data_import/segments/Columba oenas/0.363_STEZHKATVAR_20250703_051202_sec120_part1.flac
+unreadable old 20743 /mnt/HC_Volume_104588395/pam_data_import/segments/Strix aluco/0.253_VERPRALIS2_20250724_034400_sec84_part1.flac
+Sat Dec 26 09:48:31 AM UTC 2026
+29066 rates 24000 24000 old s 10.0 new s 9.0 new starts in old at 0.636 corr 0.0369
+29142 rates 24000 24000 old s 10.0 new s 6.0 new starts in old at -3.5 corr 1.0
+Sat Dec 26 09:48:55 AM UTC 2026
+{'spectrograms dropped': 23033, 'replaced': 28593, 'audio differs, kept': 16, 'unreadable old, kept': 5, 'no longer pending or already recut': 1} of 28615
+Sat Dec 26 09:56:32 AM UTC 2026
+/dev/sdb        162G  103G   51G  67% /mnt/HC_Volume_104588395

@@ -1,0 +1,27 @@
+Sat Dec 26 09:57:50 AM UTC 2026
+/uk/ 200
+/uk/pam 200
+/uk/pam/soundscape 200
+/uk/pam/verification/verify 302
+pam_style.css?v=79
+R ['/<lang_code>/audio/segments/<int:segment_id>', '/<lang_code>/audio/spectrograms/<int:segment_id>', '/<lang_code>/admin/evaluation/build-spectrograms', '/<lang_code>/audio/spectrograms/<int:segment_id>/view', '/<lang_code>/api/pam/spectrogram-presets', '/<lang_code>/api/pam/spectrogram-presets', '/<lang_code>/api/pam/spectrogram-presets/<int:preset_id>', '/<lang_code>/api/pam/spectrogram-settings', '/<lang_code>/api/pam/spectrogram-settings']
+R page 302 False
+R next 404 {"code":"http_404","error":"\u0421\u0442\u043e\u0440\u0456\u043d\u043a\u0443 \u043d\u0435 \u0437\u043d\u0430\u0439\u0434\u0435\u043d\u043e.","request_id":"f142b0662daa"}
+R page 302 /uk/login?next=https://biomon.app/uk/pam/verification/verify False
+R 36492 302 None s; sonogram 302 text/html 309 0.0 s
+R 20074 302 None s; sonogram 302 text/html 309 0.0 s
+R 18829 302 None s; sonogram 302 text/html 309 0.0 s
+pam_recut_20261226
+pam_recut2_20261226
+pam_recut_20261226:
+plan.csv
+
+pam_recut2_20261226:
+plan.csv
+/dev/sdb        162G   97G   57G  63% /mnt/HC_Volume_104588395
+09:45:49 segments: 1 cut, 0 failed (24 file(s) closed)
+09:48:43 segments: 1 cut, 0 failed (24 file(s) closed)
+R page 200 css v79 True
+R 36492 200 9.0 s; sonogram 200 image/png 332143 2.1 s
+R 20074 200 9.0 s; sonogram 200 image/png 357098 1.21 s
+R 18829 200 9.0 s; sonogram 200 image/png 339361 1.16 s

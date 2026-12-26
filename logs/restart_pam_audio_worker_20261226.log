@@ -1,0 +1,16 @@
+Sat Dec 26 08:51:27 AM UTC 2026
+Submodule path 'app/pam': checked out '6f500dfae8352cdf542b2716cded41c84213ca37'
+30:CONTEXT_SECONDS = 3.0         # kept before and after the detection, as far as the recording reaches
+worker: 1576082
+worker stopped
+    PID COMMAND
+1592141 /mnt/HC_Volume_104588395/birdnet-bench/venv/bin/python -c from multiprocessing.resource_tracker import main;main(5)
+1592145 /mnt/HC_Volume_104588395/birdnet-bench/venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=6, pipe_handle=39) --multiprocessing-fork
+1592146 /mnt/HC_Volume_104588395/birdnet-bench/venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=6, pipe_handle=41) --multiprocessing-fork
+1592147 /mnt/HC_Volume_104588395/birdnet-bench/venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=6, pipe_handle=43) --multiprocessing-fork
+1592151 /mnt/HC_Volume_104588395/birdnet-bench/venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=6, pipe_handle=45) --multiprocessing-fork
+left in its group: 0
+Sat Dec 26 08:51:36 AM UTC 2026
+08:51:29 segments: 1 cut, 0 failed (24 file(s) closed)
+
+Aborted!

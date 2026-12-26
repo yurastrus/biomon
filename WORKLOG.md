@@ -7,8 +7,19 @@
 
 - The owner had asked for 3 + 3 + 3 s; stage 3 (2026-12-24) cut 9 s from the detection on (shift 0). Now `audio_cut.clip_window`:
   shorter only at the edges of a recording. `segments.window_start_s` stores where the detection begins (3, less at the start).
-- Already cut this way: 1,566 pending clips from nine locations, no votes yet, source audio no longer on the server
-  (originals in the F: archive). They stay correct for verification (the window is 0-3 s), but have no context before it.
+- The audio worker was restarted on the new code at 08:51 UTC (`logs/restart_pam_audio_worker_20261226.log`); its clips are 9 s, window 3.
+- Then all pending clips were recut once from the F: archive (owner's request, no site feature):
+  `scripts/recut_pam_segments_from_archive.py`, `cut` locally, `apply` on the server. 1,568 server clips and 28,593 older ones,
+  mostly bare 3 s. A clip was replaced only if its audio equals the new clip from the detection on (24,661 exact, 5,500 with
+  correlation > 0.999: browser rounding or one channel of two). Votes, species and status untouched; 23,033 cached
+  sonograms deleted, they are drawn again on first view.
+- Left as they were, 25: 13 legacy clips linked to ANOTHER detection of the same species in the same recording (the sound is
+  e.g. at 204 s, the link says 189 s); 2 toad clips of 10 s cut 3.5 s after the detection; 1 at the right place but
+  correlation 0.991 (reason unknown); 5 whose old FLAC is damaged; 4 without a detection. Ids of the first 21 are in
+  `logs/recut_pam_segments_20261226.log`.
+- Checked: 30,202 pending, no file missing, window = min(3, start) everywhere, 60 random clips identical to the archive
+  (`logs/verify_recut_...`, `logs/spot_recut_...`). Disk 162 GB, 57 GB free. Old clips were not kept: they are inside the new ones.
+- The location field on the verification page got the border of the other filters (style.css forces #ccc on single selects only).
 
 ## 2026-12-26: PAM verification: faster filter lists, only the 3 s window plays
 
