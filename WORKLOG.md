@@ -15,6 +15,10 @@
 - The screenshot showed unreadable chips in the dark theme; styled for both themes (`pam_style.css` v77).
 - Checked on the real pam_db read only (`scripts/pam_verify_filters_ui_harness.py`), real SQL in
   `tests/test_pam_verification_location_filter.py` (pgserver). No new strings to translate, no DB change.
+- Deployed 2026-12-26 07:58 UTC (pull + HUP, 25 of 25 probes 200, checked on production as an admin and as a verifier;
+  `logs/deploy_pam_location_filter_20261226.log`). A verifier's filter lists take 2.5-4.3 s there, as before the change.
+- `sqlite:///:memory:` loses its tables after 300 s (pool recycle): a full PAM test run over 5 min fails one random test
+  with "no such table: user", and a UI harness dies. The new harness uses a temporary file; the test config is unchanged.
 
 ## 2026-12-26: Verification segments drawn at random with local thresholds; audio leaves as a stream
 

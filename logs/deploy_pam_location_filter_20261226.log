@@ -1,0 +1,39 @@
+Sat Dec 26 07:58:27 AM UTC 2026
+79ab37a PAM verification: location filter; bump shared-pam, tests, read-only UI harness
+45c639f Verification page: location filter (several at once) that follows the institution
+probes 200: 25/25
+    PID                  STARTED CMD
+1583932 Sat Dec 26 07:58:28 2026 /var/www/biomon/venv/bin/python3 /var/www/biomon/venv/bin
+1583933 Sat Dec 26 07:58:28 2026 /var/www/biomon/venv/bin/python3 /var/www/biomon/venv/bin
+1583934 Sat Dec 26 07:58:28 2026 /var/www/biomon/venv/bin/python3 /var/www/biomon/venv/bin
+1
+TypeError: 'NoneType' object is not subscriptable
+admin 302 0.00s /uk/pam/verification/verify
+admin filter on page: False
+admin 302 0.00s /uk/api/verification/filter-options
+Dec 26 07:58:28 ubuntu-4gb-nbg1-2 gunicorn[1575102]: [2026-12-26 07:58:28 +0000] [1575102] [ERROR] Worker (pid:1575107) was sent SIGTERM!
+Dec 26 07:58:28 ubuntu-4gb-nbg1-2 gunicorn[1575102]: [2026-12-26 07:58:28 +0000] [1575102] [ERROR] Worker (pid:1575105) was sent SIGTERM!
+Dec 26 07:58:28 ubuntu-4gb-nbg1-2 gunicorn[1575102]: [2026-12-26 07:58:28 +0000] [1575102] [ERROR] Worker (pid:1575109) was sent SIGTERM!
+Sat Dec 26 07:58:43 AM UTC 2026
+admin 200 0.38s /uk/pam/verification/verify
+admin filter on page: True css v77: True
+admin 200 0.22s /uk/api/verification/filter-options
+admin 200 0.45s /uk/api/verification/filter-options?institution_ids=7
+admin locations 161 -> institution 8
+admin 200 0.03s /uk/api/verification/next-segment?institution_ids=7&filter_location_ids=429,430
+admin served from a picked location: True
+admin 200 0.05s /uk/api/verification/next-segment?institution_ids=7&filter_location_ids=429,430&sort_by=benefit
+admin served from a picked location: True
+admin 200 0.03s /uk/api/verification/stats?institution_ids=7&filter_location_ids=429,430
+admin remaining 280
+verifier 200 2.03s /uk/pam/verification/verify
+verifier filter on page: True css v77: True
+verifier 200 4.34s /uk/api/verification/filter-options
+verifier 200 2.54s /uk/api/verification/filter-options?institution_ids=7
+verifier locations 151 -> institution 8
+verifier 200 0.04s /uk/api/verification/next-segment?institution_ids=7&filter_location_ids=429,430
+verifier served from a picked location: True
+verifier 200 0.05s /uk/api/verification/next-segment?institution_ids=7&filter_location_ids=429,430&sort_by=benefit
+verifier served from a picked location: True
+verifier 200 0.06s /uk/api/verification/stats?institution_ids=7&filter_location_ids=429,430
+verifier remaining 280
