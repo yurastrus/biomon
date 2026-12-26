@@ -15,7 +15,7 @@
 - Limits: the size of photos is what is stored on the server (the original size is not recorded); an abandoned photo batch is
   reported when the nightly cleanup marks it failed; for audio the server knows only the files it received.
 - Preview: `flask upload-notices --dry-run --since-hours 80`. Tests: `tests/test_upload_notices.py` (pgserver).
-- NOT deployed yet: `git pull`, one manual run (creates the state), then the cron line from the command's docstring. No DDL, no HUP needed.
+- Deployed 2026-12-26 10:11 UTC: `git pull`, one manual run (created the state), cron line `*/5` added (old crontab in `/home/yura/crontab-before-upload-notices-*.bak`). No DDL, no HUP.
 
 ## 2026-12-26: Server cutter: 3 s before the detection, the detection, 3 s after
 
