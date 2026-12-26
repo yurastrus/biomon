@@ -14,6 +14,8 @@
   recording do not take the whole budget.
 - Preview on the 8,616 waiting files (read only): 390 segments (VERBA 224, BEECH 125, MIXED 41 so far), 0.6-2 s per portion.
 - The existing pending queue and its order are unchanged. Tests: all PAM test files pass (1,293).
+- Deployed 05:37 UTC (worker stopped 05:36, migration 0023, HUP; 12 of 12 probes 200). First run of the new worker 05:45-05:47:
+  353 segments cut from 8,736 files, all files gone, free space 4.4 -> 57.5 GB. All five locations' files were marked "no copy".
 
 ## 2026-12-26: Five-location upload stopped by disk space; marked "no copy needed"
 
