@@ -3,6 +3,20 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-26: PAM verification: faster filter lists, only the 3 s window plays
+
+- Filter lists for verifiers were slow: every query's access condition was "public OR own institution" with two EXISTS,
+  so Postgres read all 811 k recordings twice. Now one EXISTS over a location set (`segment_access_sql_for`). Same rows:
+  0 segments differ for 19 institution sets on the real pam_db. Used by all PAM segment endpoints and the reminders.
+- Only the 3 s to be verified play by default; the ↔ tick plays the whole clip and is cleared with every segment (owner's
+  request: people confirmed what they heard outside the window). Icons with tooltips instead of text, one row.
+- Found: the yellow lines marked the MIDDLE 3 s of every clip over 4 s, but all long clips start with the detection
+  (9 s server clips since 2026-12-24; the 30 pending 10 s manual ones: 5 compared with the F: archive, offset 0.0 s).
+  So the marked window was wrong. Fixed; votes given meanwhile were not changed.
+- `segments.window_start_s` (migration 0024, `scripts.init_pam_segment_window`), NULL = 0, because the manual cutter has a shift.
+- Tests: `tests/test_pam_segment_play_window.py`; full PAM run 2,360 passed, 2 failed: the species list count 493, which
+  the parallel "Pavo cristatus" commit made 492 (not from this change). Playback checked in the browser, windows at 0 and 3 s.
+
 ## 2026-12-26: Location filter on the PAM verification page
 
 - Request: after picking an institution, verify only chosen locations; several at once (added mid-task).

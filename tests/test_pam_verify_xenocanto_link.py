@@ -37,6 +37,7 @@ SEGMENT_ROW = (
     'Розточчя',                      # 10 location_name_uk
     'Roztochia',                     # 11 location_name_en
     'Природний заповідник «Розточчя»',  # 12 rights_holder
+    None,                            # 13 window_start_s
 )
 
 

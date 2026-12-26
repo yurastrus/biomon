@@ -25,7 +25,7 @@ CREATE TABLE detections (detection_id int PRIMARY KEY, recording_id int, species
 CREATE TABLE segments (id bigint PRIMARY KEY, species_id int, recording_id int, detection_id int,
     status text DEFAULT 'pending', filename text, file_path text, confidence_level real DEFAULT 0.9,
     location_name text, recorded_date date DEFAULT '2026-05-01', recorded_time time DEFAULT '05:00',
-    verification_count int DEFAULT 0, positive_verifications int DEFAULT 0);
+    verification_count int DEFAULT 0, positive_verifications int DEFAULT 0, window_start_s real);
 CREATE TABLE segment_verifications (segment_id bigint, user_id int, verification_result int);
 
 INSERT INTO species VALUES (1, 'Parus major', 'Синиця велика', 'Great tit', 'Aves', 'Passeriformes', 'Paridae'),
@@ -156,6 +156,24 @@ def test_location_filter_does_not_widen_access(api):
     assert _ids(body, 'locations') == [11]
     assert api('next-segment', role='pam_verifier', filter_location_ids=21)[0] == 404
     assert api('next-segment', role='pam_verifier', filter_location_ids=11)[0] == 200
+
+
+@pytest.mark.parametrize('own, visible', [
+    ([], {101, 102, 106}),                        # the public pool only
+    ([1], {101, 102, 103, 105, 106}),             # public + own, shared location included
+    ([2], {101, 102, 104, 105, 106}),
+    ([1, 2], {101, 102, 103, 104, 105, 106}),     # 107 has no recording: never visible
+])
+def test_access_is_public_plus_own_institutions(engine, app, own, visible):
+    from types import SimpleNamespace
+
+    from app.pam import routes
+    with patch.object(routes.pam_access, 'is_admin', return_value=False), \
+            patch.object(routes.pam_access, 'allowed_institution_ids', return_value=own):
+        sql, params = routes.segment_access_sql_for(SimpleNamespace(), 'x')
+    with engine.connect() as c:
+        got = set(c.execute(text(f"SELECT x.id FROM segments x WHERE {sql}"), params).scalars())
+    assert got == visible
 
 
 def test_page_lists_locations(engine, auth_client):

@@ -34,6 +34,7 @@ FAKE_ROW = (
     'Локація з реєстру',    # 10 l.location_name      (loc_name_uk)
     'Registry location',    # 11 l.location_name_en   (loc_name_en)
     'Установа-власник',     # 12 rights_holder (institutions of the location)
+    None,                   # 13 seg.window_start_s
 )
 
 

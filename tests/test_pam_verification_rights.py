@@ -28,6 +28,7 @@ ROW = (
     'Parus major', 'Синиця велика', 'Great Tit',
     'Розточчя', 'Roztochia',
     'Природний заповідник «Розточчя»',   # rights_holder
+    None,                                # window_start_s
 )
 
 
@@ -60,7 +61,7 @@ def test_next_segment_names_the_owning_institution(auth_client):
 def test_rights_holder_is_none_when_location_has_no_institution(auth_client):
     """No owner recorded -> None, so the page shows the generic notice."""
     cl = auth_client(role='admin')
-    row = ROW[:12] + (None,)
+    row = ROW[:12] + (None, None)
     with patch('app.pam.routes.get_pam_db_connection', return_value=_conn(row)):
         resp = cl.get(NEXT_URL)
 

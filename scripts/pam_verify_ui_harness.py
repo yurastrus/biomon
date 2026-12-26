@@ -66,7 +66,8 @@ def fake_segment(lang_code):
         'segment_id': 7, 'scientific_name': 'Erithacus rubecula',
         'species_display_name': SPECIES[lang_code][0],
         'location_name': 'PAM-05', 'recorded_date': '17.08.2026', 'recorded_time': '05:14:05',
-        'rights_holder': None, 'audio_url': '/__audio', 'sample_rate': _sample_rate(),
+        'rights_holder': None, 'audio_url': '/__audio',
+        'window_start_s': float(os.environ.get('HARNESS_WINDOW_START') or 0), 'sample_rate': _sample_rate(),
         'my_comment': COMMENTS.get(7),
     })
 

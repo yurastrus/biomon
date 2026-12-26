@@ -66,7 +66,7 @@ def env(app, pg_engine, tmp_path, monkeypatch):
     sql = ''.join(open(os.path.join(os.path.dirname(__file__), '..', 'app', 'pam', 'migrations', name),
                        encoding='utf-8').read() for name in ('0020_audio_ingest.sql', '0021_audio_no_copy.sql',
                                                      '0022_classifier_versions.sql',
-                                                     '0023_segment_rates.sql'))
+                                                     '0023_segment_rates.sql', '0024_segment_window.sql'))
     with pg_engine.begin() as c:
         c.exec_driver_sql('DROP SCHEMA public CASCADE; CREATE SCHEMA public;' + SCHEMA)
         c.exec_driver_sql(sql.replace('BEGIN;', '').replace('COMMIT;', ''))

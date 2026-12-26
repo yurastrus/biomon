@@ -61,7 +61,7 @@ CREATE TABLE species (species_id serial PRIMARY KEY, scientific_name text NOT NU
 CREATE TABLE segments (id serial PRIMARY KEY, species_id int, model_id int, filename text,
     confidence_level real, location_name text, recorded_date date, recorded_time time,
     file_path text, upload_date timestamp, status text, recording_id bigint, detection_id bigint,
-    classifier_id smallint);
+    classifier_id smallint, window_start_s real);
 CREATE TABLE detections (detection_id bigint, classifier_id smallint);
 CREATE TABLE segment_verifications (id serial PRIMARY KEY, segment_id int, user_id int,
     verification_result int, verified_at timestamp DEFAULT now());

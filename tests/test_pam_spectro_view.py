@@ -464,7 +464,7 @@ def test_page_has_settings_and_preset_saving(auth_client, role, can_edit):
 def test_next_segment_reports_the_sample_rate(auth_client, app, wav_dir):
     from datetime import date, datetime
     row = (11, 'seg.wav', 0.9, 'Rozt_01', date(2026, 6, 1), datetime(2026, 6, 1, 5, 30),
-           os.path.join(wav_dir, 'seg.wav'), 'Parus major', None, None, 'Розточчя', None, None)
+           os.path.join(wav_dir, 'seg.wav'), 'Parus major', None, None, 'Розточчя', None, None, None)
     conn = MagicMock()
     res = MagicMock()
     res.fetchone.return_value = row

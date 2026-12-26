@@ -116,7 +116,7 @@ def test_region_line_logic_preserved(auth_client):
         html = cl.get('/uk/pam/verification/verify').get_data(as_text=True)
     assert 'region-start-line' in html
     assert 'region-end-line' in html
-    assert 'duration > 4' in html  # condition for the central 3s
+    assert 'duration > WINDOW_SECONDS + 0.25' in html  # only clips longer than the 3 s window
 
 
 def test_verification_grid_right_column_is_flexible():
