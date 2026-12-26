@@ -3,6 +3,19 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-26: Location filter on the PAM verification page
+
+- Request: after picking an institution, verify only chosen locations; several at once (added mid-task).
+- `filter_location_ids` in next-segment, stats and filter-options (`_verification_location_filter`). The map links'
+  `location_ids` was not reused: it goes through the detection and is fixed for the visit.
+- Choosing another institution clears the picked locations: otherwise the impossible pair empties the species list and
+  the species choice is lost. Locations do not narrow the institution list, so switching needs no clearing first.
+- Institutions and locations come from one query (`_verification_places`). A separate one would have added about 1 s for
+  non-admins, whose access condition already makes filter-options take 4.5-5.5 s through the tunnel (existing, not changed).
+- The screenshot showed unreadable chips in the dark theme; styled for both themes (`pam_style.css` v77).
+- Checked on the real pam_db read only (`scripts/pam_verify_filters_ui_harness.py`), real SQL in
+  `tests/test_pam_verification_location_filter.py` (pgserver). No new strings to translate, no DB change.
+
 ## 2026-12-26: Verification segments drawn at random with local thresholds; audio leaves as a stream
 
 - Why: files could leave the disk only after cutting, and cutting waited for an empty queue, so uploads stood on HTTP 507.

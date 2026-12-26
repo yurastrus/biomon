@@ -53,7 +53,8 @@ def fake_page(lang_code):
     return render_template(
         'pam_verification_interface.html',
         available_species=[{'id': i + 1, 'name': n} for i, n in enumerate(SPECIES[lang_code])],
-        institutions=[{'id': 1, 'name': 'ПЗ "Розточчя"' if lang_code == 'uk' else 'Roztochya Nature Reserve'}],
+        locations=[{'id': 5, 'text': 'PAM-05'}],
+        institutions=[{'id': 1, 'text': 'ПЗ "Розточчя"' if lang_code == 'uk' else 'Roztochya Nature Reserve'}],
         max_queue_skips=50, classes=['Aves', 'Amphibia'], orders=['Passeriformes'],
         families=['Muscicapidae', 'Fringillidae', 'Paridae', 'Turdidae'],
         spectro_settings=SETTINGS.get('saved'),

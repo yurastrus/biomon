@@ -316,7 +316,8 @@ def test_filter_options_returns_species_and_institutions(auth_client):
         if 'FROM segments seg' in s and 'JOIN species s' in s:
             return _mapping_result([{'species_id': 5, 'scientific_name': 'Bufo bufo',
                                      'common_name_uk': 'Ропуха', 'common_name_en': 'Toad'}])
-        return _mapping_result([{'id': 3, 'name_uk': 'Установа А', 'name_en': 'Inst A'}])
+        return _mapping_result([{'id': 3, 'name_uk': 'Установа А', 'name_en': 'Inst A',
+                                 'location_id': 9, 'location_name': 'A1', 'location_name_en': None}])
     conn.execute.side_effect = _ex
 
     with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
@@ -357,7 +358,8 @@ def test_filter_options_institutions_public_for_verifier_without_institution(aut
         seen.append((str(sql), params))
         if 'JOIN species s' in str(sql):
             return _mapping_result([])
-        return _mapping_result([{'id': 1, 'name_uk': 'ПЗ Розточчя', 'name_en': 'RSNR'}])
+        return _mapping_result([{'id': 1, 'name_uk': 'ПЗ Розточчя', 'name_en': 'RSNR',
+                                 'location_id': 9, 'location_name': 'A1', 'location_name_en': None}])
     conn.execute.side_effect = _ex
 
     with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
