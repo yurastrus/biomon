@@ -106,6 +106,21 @@ def same_audio(old, new, window):
     return ''
 
 
+def readable(path):
+    try:
+        sf.read(path, dtype='int16')
+        return True
+    except sf.LibsndfileError:
+        return False
+
+
+def compare(old, new, window):
+    try:
+        return same_audio(old, new, window)
+    except sf.LibsndfileError:
+        return 'unreadable old' if readable(new) else 'unreadable new'
+
+
 def replace(engine, out, apply, spectrogram_of):
     with open(os.path.join(out, 'plan.csv'), encoding='utf-8') as f:
         plan = {int(r['id']): float(r['window_start_s']) for r in csv.DictReader(f)}
@@ -118,7 +133,10 @@ def replace(engine, out, apply, spectrogram_of):
             stats['no longer pending or already recut'] += 1
         elif not (os.path.exists(r.file_path) and os.path.exists(new)):
             stats['file missing'] += 1
-        elif not (same := same_audio(r.file_path, new, window)):
+        elif (same := compare(r.file_path, new, window)).startswith('unreadable'):
+            stats[f'{same}, kept'] += 1
+            print(same, sid, r.file_path)
+        elif not same:
             stats['audio differs, kept'] += 1
             print('differs', sid, r.file_path)
         elif not apply:
