@@ -86,7 +86,7 @@ def register_commands(app):
         """Tell the admin (Telegram, Discord) about finished photo and audio uploads.
 
         Cron:
-            */5 * * * * cd /var/www/biomon && venv/bin/flask upload-notices >> /home/yura/logs/upload_notices.log 2>&1
+            7-59/15 * * * * cd /var/www/biomon && venv/bin/flask upload-notices >> /home/yura/logs/upload_notices.log 2>&1
         """
         if since_hours and not dry_run:
             raise click.UsageError('--since-hours works only with --dry-run')
