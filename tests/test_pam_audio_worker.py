@@ -48,7 +48,7 @@ def _no_cutting(monkeypatch):
     from app.pam import audio_cut, audio_retention
     monkeypatch.setattr(aw, 'analyzer_version', lambda app: '3.0.0')
     monkeypatch.setattr(audio_cut, 'cut_pending',
-                        lambda app, conn, log=print, rng=None: {'cut': 0, 'failed': 0, 'files': 0})
+                        lambda app, conn, log=print, rng=None, **kw: {'cut': 0, 'failed': 0, 'files': 0})
     monkeypatch.setattr(audio_retention, 'cleanup',
                         lambda app, conn, log=print: {'deleted': 0, 'freed': 0, 'parts': 0})
 

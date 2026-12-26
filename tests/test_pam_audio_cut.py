@@ -14,11 +14,13 @@ from app.pam import audio_cut as ac
 from app.pam import audio_ingest as ai
 from app.pam import audio_retention as ar
 from app.pam import audio_worker as aw
+from app.pam import segment_rates
 
 sf = pytest.importorskip('soundfile')
 
 SCHEMA = """
-CREATE TABLE locations (location_id serial PRIMARY KEY, location_name text);
+CREATE TABLE locations (location_id serial PRIMARY KEY, location_name text, lat real, lon real);
+CREATE TABLE segment_verifications (segment_id int, user_id int, verified_at timestamp DEFAULT now());
 CREATE TABLE location_institutions (location_id int, institution_id int);
 CREATE TABLE species (species_id serial PRIMARY KEY, scientific_name varchar UNIQUE NOT NULL,
     common_name_en varchar, redbook2021 varchar,
@@ -58,17 +60,20 @@ def pg_engine():
 
 
 @pytest.fixture
-def env(app, pg_engine, tmp_path):
+def env(app, pg_engine, tmp_path, monkeypatch):
+    monkeypatch.setattr(segment_rates, 'TIME_ZONE', 'EET-2EEST,M3.5.0/3,M10.5.0/4')    # pgserver has no zone files
     from app.pam import pam_settings
     sql = ''.join(open(os.path.join(os.path.dirname(__file__), '..', 'app', 'pam', 'migrations', name),
                        encoding='utf-8').read() for name in ('0020_audio_ingest.sql', '0021_audio_no_copy.sql',
-                                                     '0022_classifier_versions.sql'))
+                                                     '0022_classifier_versions.sql',
+                                                     '0023_segment_rates.sql'))
     with pg_engine.begin() as c:
         c.exec_driver_sql('DROP SCHEMA public CASCADE; CREATE SCHEMA public;' + SCHEMA)
         c.exec_driver_sql(sql.replace('BEGIN;', '').replace('COMMIT;', ''))
     app.config['PAM_AUDIO_PATH'] = str(tmp_path / 'audio')
     app.config['PAM_UPLOAD_PATH'] = str(tmp_path / 'segments')
     pam_settings.forget()
+    segment_rates._history.clear()
     yield pg_engine
     pam_settings.forget()
 
@@ -110,45 +115,56 @@ def segments(engine):
 
 
 @pytest.mark.integration
-def test_quota_per_species_and_files_are_cut_losslessly(app, env):
+def test_drawn_detections_are_registered_and_files_are_cut_losslessly(app, env):
     uid, stored, path = add_done_file(app, env, detections=[
         ('Parus major', 5, 0.95), ('Parus major', 20, 0.9), ('Strix aluco', 30, 0.8),
         ('Turdus merula', 40, 0.99),          # species switched off (0 %)
         ('Parus major', 50, 0.3)])            # below the species threshold: not a candidate
     s = cut(app, env)
-    assert s == {'cut': 2, 'failed': 0, 'files': 1}   # priority picks one per species and recording
+    assert s == {'cut': 3, 'failed': 0, 'files': 1}   # fixed 100 % for both species
     rows = segments(env)
     assert {r['scientific_name'] for r in rows} == {'Parus major', 'Strix aluco'}
-    assert all(r['selection_method'] == 'priority' and r['status'] == 'pending' and r['model_id'] == 1
+    assert all(r['selection_method'] == 'random' and r['selection_probability'] == 1 and r['status'] == 'pending' and r['model_id'] == 1
                for r in rows)
     assert all(r['file_path'].startswith(app.config['PAM_UPLOAD_PATH']) for r in rows)
     parus = next(r for r in rows if r['scientific_name'] == 'Parus major')
     assert parus['filename'].endswith('_part1.flac') and '_sec' in parus['filename']
     data, rate = sf.read(parus['file_path'], dtype='int16')
     start = int(parus['filename'].split('_sec')[1].split('_')[0])    # the detection's second
-    assert start == 5                                                 # the most plausible Parus detection
+    assert start == 5                                                 # drawn rows are numbered in time order
     source, _ = sf.read(path, dtype='int16')
     assert rate == RATE and len(data) == int(ac.SEGMENT_SECONDS * RATE)
     assert np.array_equal(data, source[start * RATE:start * RATE + len(data)])    # lossless slice
     with env.connect() as c:
-        assert c.execute(text('SELECT cut_at IS NOT NULL, segments_cut FROM audio_uploads')).one() == (True, 2)
+        assert c.execute(text('SELECT cut_at IS NOT NULL, segments_cut FROM audio_uploads')).one() == (True, 3)
 
 
 @pytest.mark.integration
-def test_random_share_marks_segments_random(app, env):
-    with env.begin() as c:
-        c.exec_driver_sql("INSERT INTO pam_settings (key, value) VALUES ('auto_segment_priority_percent', '0')")
-    add_done_file(app, env, detections=[('Parus major', 5 * i, 0.9) for i in range(1, 8)])
-    assert cut(app, env)['cut'] == 7                   # 100 % of 7, all drawn at random
-    assert {r['selection_method'] for r in segments(env)} == {'random'}
+def test_portion_is_cut_while_the_queue_is_still_full(app, env):
+    """A stream: a classified file leaves without waiting for the others."""
+    done, _, _ = add_done_file(app, env, detections=[('Parus major', 5, 0.9)])
+    add_done_file(app, env, minute=5, status='queued', detections=[('Parus major', 5, 0.9)])
+    assert cut(app, env) == {'cut': 1, 'failed': 0, 'files': 1}
+    with env.connect() as c:
+        assert c.execute(text('SELECT id FROM audio_uploads WHERE cut_at IS NOT NULL')).scalars().all() == [done]
 
 
 @pytest.mark.integration
-def test_one_percent_still_gives_a_segment(app, env):
+def test_automatic_threshold_follows_the_settings(app, env):
+    from app.pam import pam_settings
     with env.begin() as c:
-        c.exec_driver_sql("UPDATE species SET audio_verify_percent = 1")
-    add_done_file(app, env, detections=[('Parus major', 2 * i, 0.9) for i in range(1, 26)])
-    assert cut(app, env)['cut'] == 1
+        c.exec_driver_sql("UPDATE species SET audio_verify_percent = NULL")
+        c.exec_driver_sql("INSERT INTO pam_settings (key, value) VALUES ('auto_segment_budget_min', '2'), "
+                          "('auto_segment_min_hours', '1')")
+    pam_settings.forget()
+    add_done_file(app, env, detections=[('Parus major', i / 2, 0.9) for i in range(100)])
+    s = cut(app, env)
+    assert s['files'] == 1 and s['cut'] <= 6                   # budget 2, at most three shares
+    with env.connect() as conn:
+        rates = segment_rates.place(conn, 1, 10)
+    assert rates['budget'] == 2 and rates['cut_recently'] == s['cut']
+    probabilities = {round(r['selection_probability'], 4) for r in segments(env)}
+    assert probabilities <= {0.02}                             # 2 of 100
 
 
 @pytest.mark.integration
@@ -276,9 +292,6 @@ def test_worker_run_classifies_cuts_and_reports(app, env, monkeypatch):
         return [(stored, 3.0, 6.0, 'Parus major', 'Great Tit', 0.97)]
     with env.connect() as conn:
         s = aw.run_once(app, conn, runner=runner, use_locks=False, log=lambda m: None)
-        assert s['cut']['files'] == 0 and not segments(env)      # the upload may still be going on
-        s2 = aw.run_once(app, conn, runner=runner, use_locks=False, log=lambda m: None, cut_now=True)
-        s['cut'] = s2['cut']
     assert (s['done'], s['failed']) == (1, 0)
     assert s['cut'] == {'cut': 1, 'failed': 0, 'files': 1}
     assert s['retention']['deleted'] == 0
@@ -302,7 +315,9 @@ def test_one_bad_clip_does_not_pile_up_segments(app, env):
 def test_existing_segment_file_is_never_overwritten(app, env):
     add_done_file(app, env, detections=[('Parus major', 5, 0.9)])
     with env.connect() as conn:
-        name = ac.plan(conn)[0][0]['segment_filename']
+        (key, files), = ac.waiting_files(conn)
+        drawn = ac.plan(conn, *key, [f[0] for f in files], random.Random(1))
+        name = drawn[files[0][1]][0][0]['segment_filename']
     folder = os.path.join(app.config['PAM_UPLOAD_PATH'], 'Parus major')
     os.makedirs(folder)
     with open(os.path.join(folder, name), 'wb') as f:
@@ -310,25 +325,3 @@ def test_existing_segment_file_is_never_overwritten(app, env):
     assert cut(app, env)['cut'] == 0
     with open(os.path.join(folder, name), 'rb') as f:
         assert f.read() == b'mine'
-
-
-@pytest.mark.integration
-def test_batch_is_ready_when_the_upload_ended(app, env, monkeypatch):
-    def ready():
-        with env.connect() as conn:
-            return ac.batch_ready(app, conn)
-    monkeypatch.setattr(ai, 'free_bytes', lambda p: 90 * ai.GB)
-    assert not ready()                                                 # nothing to cut
-    add_done_file(app, env)
-    assert not ready()                                                 # uploaded just now
-    monkeypatch.setattr(ai, 'free_bytes', lambda p: 12 * ai.GB)
-    assert ready()                                                     # space is running out
-    monkeypatch.setattr(ai, 'free_bytes', lambda p: 90 * ai.GB)
-    with env.begin() as c:
-        c.exec_driver_sql("UPDATE audio_uploads SET uploaded_at = now() - interval '3 hours'")
-    assert ready()
-    add_done_file(app, env, minute=5, status='queued')
-    assert not ready()                                                 # the queue is not empty
-    with env.begin() as c:
-        c.exec_driver_sql("UPDATE audio_uploads SET finished_at = now() - interval '25 hours'")
-    assert ready()                                                     # but a day is enough

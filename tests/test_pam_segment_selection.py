@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """How segments are selected, and that the accuracy metrics use random ones only."""
-import random
 import shutil
 import tempfile
 from datetime import datetime
@@ -11,47 +10,7 @@ from sqlalchemy import create_engine, text
 from werkzeug.datastructures import MultiDict
 
 from app.pam import species_admin
-from app.pam.segment_selection import choose_segments, clean_method, species_quota
-
-
-# ── planner ─────────────────────────────────────────────────────────────────
-
-@pytest.mark.parametrize('n,percent,expected', [
-    (10, 1, 1), (100, 1, 1), (101, 1, 2), (10000, 1, 100), (700, 1.1, 8),
-    (3, 100, 3), (50, 0, 0), (0, 1, 0)])
-def test_quota_rounds_up_so_rare_species_get_one(n, percent, expected):
-    assert species_quota(n, percent) == expected
-
-
-def _rows(species, n):
-    return [{'species_id': species, 'detection_id': species * 10000 + i,
-             'recording_id': species * 10000 + i, 'institution_ids': (1,),
-             'recorded_month': 5, 'confidence': 0.9 + i / (10 * n), 'is_redbook': False}
-            for i in range(n)]
-
-
-@pytest.mark.parametrize('percent,priority,rand', [(100, 10, 0), (70, 7, 3), (0, 0, 10)])
-def test_split_between_priority_and_random(percent, priority, rand):
-    chosen = choose_segments(_rows(1, 1000), [], {1: 1}, percent, random.Random(1))
-    methods = [r['selection_method'] for r in chosen]
-    assert (methods.count('priority'), methods.count('random')) == (priority, rand)
-    assert len({r['detection_id'] for r in chosen}) == 10
-
-
-def test_default_is_all_priority_and_every_species_is_covered():
-    chosen = choose_segments(_rows(1, 500) + _rows(2, 3), [], {1: 1, 2: 1})
-    assert [r['species_id'] for r in chosen] == [1] * 5 + [2]
-    assert {r['selection_method'] for r in chosen} == {'priority'}
-
-
-def test_random_part_is_drawn_from_all_detections():
-    """The best detection (priority's first pick) must be able to come up at random."""
-    rows = _rows(1, 20)
-    best = rows[-1]['detection_id']
-    hits = sum(any(r['detection_id'] == best and r['selection_method'] == 'random'
-                   for r in choose_segments(rows, [], {1: 10}, 50, random.Random(i)))
-               for i in range(400))
-    assert 5 <= hits <= 40      # expected 400 / 20 = 20
+from app.pam.segment_selection import clean_method
 
 
 def test_unknown_method_is_dropped():
@@ -66,7 +25,7 @@ def test_species_numbers_default_comma_and_range():
         return species_admin.parse_form(MultiDict({'scientific_name': 'X y', **kw}), roles=[])
     values, errors = parse()
     assert not errors
-    assert (values['audio_min_confidence'], values['audio_verify_percent']) == (0.9, 1)
+    assert (values['audio_min_confidence'], values['audio_verify_percent']) == (0.9, None)
     values, errors = parse(audio_min_confidence='0,85', audio_verify_percent='2.5')
     assert not errors
     assert (values['audio_min_confidence'], values['audio_verify_percent']) == (0.85, 2.5)

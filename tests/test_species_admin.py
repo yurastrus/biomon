@@ -45,7 +45,7 @@ def pam_engine():
             'audio_min_confidence REAL NOT NULL DEFAULT 0.9, '
             "audio_season_from CHAR(5) NOT NULL DEFAULT '01-01', "
             "audio_season_to CHAR(5) NOT NULL DEFAULT '12-31', "
-            'audio_verify_percent REAL NOT NULL DEFAULT 1)'))
+            'audio_verify_percent REAL)'))
         c.execute(text(
             "INSERT INTO species (species_id, scientific_name, common_name_uk, \"class\", "
             "order_rank, family, genus, kingdom, phylum) VALUES "

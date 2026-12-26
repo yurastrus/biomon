@@ -3,6 +3,18 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-26: Verification segments drawn at random with local thresholds; audio leaves as a stream
+
+- Why: files could leave the disk only after cutting, and cutting waited for an empty queue, so uploads stood on HTTP 507.
+- Now: per detection a random draw against a threshold of species, 25 km neighbourhood and month (`app/pam/segment_rates.py`,
+  README section). Cutting and deletion after every 24 files. All coefficients on `/pam/admin/segment-selection` (owner's request).
+- Discussed and rejected: 24-hour or calendar-day batches with a counter; "3 best" clips per rare species (needs the end of
+  the upload); database-wide thresholds (a corncrake gives 0.4 or 0.002 depending on month and place).
+- Added while coding: species out of season take no budget; audio below 720 h a month counts as 720 h, so a few hours of
+  recording do not take the whole budget.
+- Preview on the 8,616 waiting files (read only): 390 segments (VERBA 224, BEECH 125, MIXED 41 so far), 0.6-2 s per portion.
+- The existing pending queue and its order are unchanged. Tests: all PAM test files pass (1,293).
+
 ## 2026-12-26: Five-location upload stopped by disk space; marked "no copy needed"
 
 - Upload of VF1_VERBA, VL1_BEECH, VL2_MIXED, VL3_YAR, VL5_SOSNSHYL waits on HTTP 507 since 02:36 UTC: 4.4 GB free,
