@@ -16,6 +16,9 @@
 - `segments.window_start_s` (migration 0024, `scripts.init_pam_segment_window`), NULL = 0, because the manual cutter has a shift.
 - Tests: `tests/test_pam_segment_play_window.py`; full PAM run 2,360 passed, 2 failed: the species list count 493, which
   the parallel "Pavo cristatus" commit made 492 (not from this change). Playback checked in the browser, windows at 0 and 3 s.
+- Deployed 2026-12-26 08:43 UTC (migration 0024, HUP, 25 of 25 probes 200; `logs/deploy_pam_segment_window_20261226.log`).
+  Filter lists for a verifier on production: 1.2 s (2.5-4.3 s before), admin 0.2 s. No votes had been given on the
+  server-cut 9 s clips, so the wrong lines affected no answer there.
 
 ## 2026-12-26: Location filter on the PAM verification page
 

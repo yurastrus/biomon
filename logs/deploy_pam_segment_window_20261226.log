@@ -1,0 +1,24 @@
+Sat Dec 26 08:43:50 AM UTC 2026
+1576077 /bin/sh -c cd /var/www/biomon && venv/bin/flask pam-audio-worker >> /home/yura/logs/pam_audio_worker.log 2>&1
+1576082 /var/www/biomon/venv/bin/python3 venv/bin/flask pam-audio-worker
+Submodule path 'app/pam': checked out 'c6be692a1657a21b409ab8a649897d7438729f08'
+d77adec PAM verification: only the 3 s window plays, faster filter lists; bump shared-pam, tests
+c6be692 Verification page: only the 3 s window plays by default (migration 0024), correct window lines, faster access condition
+  migration 0024: not applied
+  migration 0024: applied
+Done.
+probes 200: 25/25
+1590998 Sat Dec 26 08:43:54 2026
+1590999 Sat Dec 26 08:43:54 2026
+1591000 Sat Dec 26 08:43:54 2026
+R votes on server clips cut since 24.12 / segments / completed: (0, 0, 0)
+R admin 200 toggle True css78 True
+R admin filter-options 200 0.23 None 161
+R admin filter-options 200 0.22 None 161
+R admin stats 200 0.03 None 0
+R admin next-segment 200 0.03 0 0
+R verifier 200 toggle True css78 True
+R verifier filter-options 200 1.18 None 151
+R verifier filter-options 200 1.22 None 151
+R verifier stats 200 0.24 None 0
+R verifier next-segment 200 0.42 0 0
