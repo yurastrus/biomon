@@ -133,10 +133,17 @@ def test_drawn_detections_are_registered_and_files_are_cut_losslessly(app, env):
     start = int(parus['filename'].split('_sec')[1].split('_')[0])    # the detection's second
     assert start == 5                                                 # drawn rows are numbered in time order
     source, _ = sf.read(path, dtype='int16')
-    assert rate == RATE and len(data) == int(ac.SEGMENT_SECONDS * RATE)
-    assert np.array_equal(data, source[start * RATE:start * RATE + len(data)])    # lossless slice
+    assert rate == RATE and len(data) == 9 * RATE and parus['window_start_s'] == 3    # 3 s before + detection + 3 s after
+    assert np.array_equal(data, source[(start - 3) * RATE:(start + 6) * RATE])    # lossless slice
     with env.connect() as c:
         assert c.execute(text('SELECT cut_at IS NOT NULL, segments_cut FROM audio_uploads')).one() == (True, 3)
+
+
+@pytest.mark.parametrize('start, expected', [
+    (0, (0, 6, 0)), (1.5, (0, 7.5, 1.5)), (3, (0, 9, 3)), (120, (117, 9, 3)), (None, (0, 6, 0))])
+def test_clip_window(start, expected):
+    """At the start of a recording there is less before the detection, still 3 s after it."""
+    assert ac.clip_window(start) == expected
 
 
 @pytest.mark.integration
@@ -180,7 +187,8 @@ def test_window_past_the_end_is_shorter_and_total_failure_keeps_the_audio(app, e
     add_done_file(app, env, seconds=30, detections=[('Parus major', 27, 0.9)])
     assert cut(app, env)['cut'] == 1
     data, rate = sf.read(segments(env)[0]['file_path'])
-    assert len(data) == 3 * RATE                      # only 3 s were left
+    assert len(data) == 6 * RATE                      # 3 s before + the detection, nothing after it
+    assert segments(env)[0]['window_start_s'] == 3
     _uid, _stored, path = add_done_file(app, env, minute=10, seconds=10,
                                         detections=[('Strix aluco', 500, 0.9)])
     s = cut(app, env)

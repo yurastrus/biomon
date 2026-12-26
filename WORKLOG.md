@@ -3,6 +3,13 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-26: Server cutter: 3 s before the detection, the detection, 3 s after
+
+- The owner had asked for 3 + 3 + 3 s; stage 3 (2026-12-24) cut 9 s from the detection on (shift 0). Now `audio_cut.clip_window`:
+  shorter only at the edges of a recording. `segments.window_start_s` stores where the detection begins (3, less at the start).
+- Already cut this way: 1,566 pending clips from nine locations, no votes yet, source audio no longer on the server
+  (originals in the F: archive). They stay correct for verification (the window is 0-3 s), but have no context before it.
+
 ## 2026-12-26: PAM verification: faster filter lists, only the 3 s window plays
 
 - Filter lists for verifiers were slow: every query's access condition was "public OR own institution" with two EXISTS,
