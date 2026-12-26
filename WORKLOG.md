@@ -3,6 +3,17 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-26: Five-location upload stopped by disk space; marked "no copy needed"
+
+- Upload of VF1_VERBA, VL1_BEECH, VL2_MIXED, VL3_YAR, VL5_SOSNSHYL waits on HTTP 507 since 02:36 UTC: 4.4 GB free,
+  limit 5 GB. The uploader retries every 15 min by itself.
+- Cause: files can be replaced only after cutting, and the worker cuts only when its queue is empty (`run_once`
+  loops first, `batch_ready` is asked after the loop). Its "disk is filling up" rule therefore never fires while
+  files are queued. Not fixed, the queue empties in about 9 h.
+- The uploader's "no copy" tick reached none of the five folders. On the owner's request 14,668 files were marked
+  `no_copy`; every one has its original on F: (compared by name). The rest is marked as it arrives by a one-off on the
+  server, `/home/yura/logs/pam_mark_no_copy_20261226.py` (every 5 min, ends when complete or after 72 h; a reboot stops it).
+
 ## 2026-12-25: PAM detections below the species thresholds removed
 
 - 18,230,370 of 32.1 M rows deleted in two parts: below 0.25 (17,972,992), then below `species.audio_min_confidence`
