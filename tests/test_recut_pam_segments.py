@@ -18,5 +18,10 @@ def test_same_audio_compares_from_the_detection_on(tmp_path):
         audio_cut.cut_flac(src, start, 9, old)             # how clips were cut until 2026-12-26
         audio_cut.cut_flac(src, begin, seconds, new)
         audio_cut.cut_flac(src, begin + 0.5, seconds, other)
-        assert same_audio(old, new, window)
-        assert not same_audio(old, other, window)
+        assert same_audio(old, new, window) == 'exact'
+        assert same_audio(old, other, window) == ''
+        audio_cut.cut_flac(src, start, 3, old)             # a bare 3 s clip, as cut by hand
+        assert same_audio(old, new, window) == 'exact'
+        y, _ = sf.read(old, dtype='int16')
+        sf.write(old, y + 1, RATE)                         # a browser's rounding
+        assert same_audio(old, new, window) == 'close'
