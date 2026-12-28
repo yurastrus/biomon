@@ -3,6 +3,22 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-28: CT gallery of all series; flag in the gallery; returning a series for identification
+
+- `/camera-traps/gallery` has a switch "favourite photos / all series". "All" = closed series whose photos are still on
+  disk (`photos.status = 'completed'`), so it grows from today's rule that only empty/human series are deleted. Filters:
+  species (with counts), institution / ecoregion, dates; they stay in the address. Series are loaded 24 at a time.
+- Access as elsewhere (`get_institution_filter`). People who manage nothing do not see empty/vehicle/human series, nor a
+  series where a person was identified next to an animal. SQL in `app/camera_traps/gallery.py`; the old route computed
+  the consensus in Python and ran two queries per photo.
+- Flag button in the gallery (ct_verifier and up). The flag endpoint now checks that the user may see the series.
+- ↻ on `/admin/flagged`: `observations.min_voters` = voters + leader's voters + 1. Alternatives rejected: dropping the old
+  votes (loses people's work and skews verifier records) and raising the weighted lead (statistics rank by head count, so
+  the old species could still win). Limitation: at an institution with few verifiers the series waits until enough new
+  people vote.
+- Deploy: `scripts.init_return_for_identification --apply` BEFORE the code (the model declares the column), then
+  shared-ct -> pointers in biomon and myproject. Harness `scripts/ct_gallery_ui_harness.py` (port 5094).
+
 ## 2026-12-28: Nightly CT cleanup deletes only empty and human series
 
 - Owner's decision: thumbnails of meaningful series stay on the server for good; originals are still deleted.

@@ -22,6 +22,13 @@ def ct_route_session(ct_session):
         yield ct_session
 
 
+@pytest.fixture
+def make_ct_observation(make_ct_observation, make_ct_location):
+    """Series on public locations: a verifier may flag only what they can see."""
+    return lambda **kw: make_ct_observation(
+        location=kw.pop('location', None) or make_ct_location(visibility_level=0), **kw)
+
+
 def test_model_has_flag_columns():
     from app.camera_traps.models import Observation
     cols = Observation.__table__.columns.keys()
@@ -259,3 +266,24 @@ def test_next_observation_api_accepts_start_obs_id(auth_client, db_session,
     assert data['observation_id'] == obs.id, (
         f"Очікується observation_id={obs.id}, отримано {data.get('observation_id')}"
     )
+
+
+def test_flag_refused_on_a_series_the_verifier_cannot_see(
+        auth_client, ct_route_session, make_ct_observation, make_ct_location):
+    obs = make_ct_observation(location=make_ct_location(visibility_level=1))
+    cl = auth_client(role='ct_verifier')
+    url = f'/uk/camera-traps/observation/{obs.id}/flag'
+    assert cl.post(url, data={}, headers={'Accept': 'application/json'}).status_code == 404
+    cl.post(url, data={})
+    ct_route_session.refresh(obs)
+    assert obs.flagged is False
+
+
+def test_flag_answers_json_when_asked(auth_client, ct_route_session, make_ct_observation):
+    obs = make_ct_observation()
+    cl = auth_client(role='ct_verifier')
+    resp = cl.post(f'/uk/camera-traps/observation/{obs.id}/flag', data={'note': 'це куниця'},
+                   headers={'Accept': 'application/json'})
+    assert resp.status_code == 200 and resp.get_json()['success'] is True
+    ct_route_session.refresh(obs)
+    assert _split_flag_note(obs.flag_note) == ('test_ct_verifier', 'це куниця')

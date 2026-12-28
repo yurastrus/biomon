@@ -67,7 +67,8 @@ class TestCleanupOldPhotos:
                     uploaded_by_id INTEGER NOT NULL,
                     created_at TIMESTAMP DEFAULT NOW(),
                     flagged BOOLEAN NOT NULL DEFAULT FALSE,
-                    flag_note TEXT
+                    flag_note TEXT,
+                    min_voters INTEGER
                 )"""))
             conn.execute(text(f"""
                 CREATE TABLE {self.schema}.upload_batches (
