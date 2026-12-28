@@ -18,6 +18,7 @@
   people vote.
 - Deploy: `scripts.init_return_for_identification --apply` BEFORE the code (the model declares the column), then
   shared-ct -> pointers in biomon and myproject. Harness `scripts/ct_gallery_ui_harness.py` (port 5094).
+- **Deployed 2026-12-28 on biomon and myproject:** column added, both hosts smoke-tested before the reload, 200 after.
 
 ## 2026-12-28: Nightly CT cleanup deletes only empty and human series
 
