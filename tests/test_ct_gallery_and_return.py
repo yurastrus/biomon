@@ -166,6 +166,7 @@ def test_return_selected_flagged(app, auth_client, ct_session, make_ct_observati
         html = admin.get('/uk/camera-traps/admin/flagged').get_data(as_text=True)
         boxes = {int(part.split('"')[0]) for part in html.split('name="obs_ids" value="')[1:]}
         assert boxes == {two.id, one.id, left.id}      # nothing to tick on an archived one
+        assert 'id="flagged-search"' in html
         assert admin.post(url, data=data).status_code == 302
         assert admin.post(url).status_code == 302          # nothing sent: nothing done
         ct_session.expire_all()

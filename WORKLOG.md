@@ -21,7 +21,9 @@
 - **Deployed 2026-12-28 on biomon and myproject:** column added, both hosts smoke-tested before the reload, 200 after.
 - Later the same day: gallery species list shows counts in their own column (deployed); `/admin/flagged` got tick boxes,
   "select all" and "return selected to the queue" (`POST /admin/flagged/return-selected`; unticked series keep their flag;
-  the comments of returned ones stay in the log). No database change.
+  the comments of returned ones stay in the log). No database change. Deployed.
+- Then a text filter on the same page (login, place, species, comment, date; every word must match). It only hides cards:
+  ticks stay, "select all" works on the shown cards, the bar and the confirm say how many ticked cards are hidden.
 
 ## 2026-12-28: Nightly CT cleanup deletes only empty and human series
 
