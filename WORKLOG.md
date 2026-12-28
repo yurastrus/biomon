@@ -18,6 +18,8 @@
 - Kept series stay `completed`; the night job removes only their originals (`_delete_kept_originals`).
   Favourites, flagged series, "Other species" and "not identifiable" with < 5 voters are protected as before.
 - The admin estimate uses the same rule.
+- Deployed 2026-12-28 09:49 UTC on biomon and myproject (column first). Read-only check from myproject: tonight 94 series,
+  1,093 photos (empty/human only); 530 other completed series are kept.
 - Open: terms-of-use and data-user-agreement still say images are deleted after verification; already archived
   series are not restored (needs a script matching the local archive to existing rows).
 
