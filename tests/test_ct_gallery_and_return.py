@@ -139,6 +139,41 @@ def test_return_route_is_admin_only(app, auth_client, ct_session, series, make_c
         assert (series.obs.status, series.obs.min_voters, series.obs.flagged) == ('pending', 5, False)
 
 
+def test_return_selected_flagged(app, auth_client, ct_session, make_ct_observation, make_ct_photo,
+                            make_ct_location, make_ct_species):
+    make_ct_species(id=FOX)
+    loc = make_ct_location(visibility_level=0)
+
+    def flagged(status, people, flag=True):
+        obs = make_ct_observation(location=loc, status=status)
+        photo = make_ct_photo(observation=obs, status='completed')
+        for u in range(1, people + 1):
+            ct_session.add(Identification(photo_id=photo.id, user_id=u, species_id=FOX, quantity=1))
+        obs.flagged = flag
+        return obs
+    two, one, archived = flagged('completed', 2), flagged('completed', 1), flagged('archived', 2)
+    plain, left = flagged('completed', 2, flag=False), flagged('completed', 2)
+    ct_session.commit()
+    url = '/uk/camera-traps/admin/flagged/return-selected'
+    # `left` is not ticked: it stays in the list with its flag.
+    data = {'obs_ids': [str(o.id) for o in (two, one, archived, plain)] + ['x', '']}
+    with patch('app.camera_traps.routes.get_ct_session', return_value=ct_session), \
+         patch('app.camera_traps.routes.close_ct_session'):
+        auth_client(role='manager').post(url, data=data)
+        assert two.status == 'completed'
+        g.pop('_login_user', None)
+        admin = auth_client(role='admin')
+        html = admin.get('/uk/camera-traps/admin/flagged').get_data(as_text=True)
+        boxes = {int(part.split('"')[0]) for part in html.split('name="obs_ids" value="')[1:]}
+        assert boxes == {two.id, one.id, left.id}      # nothing to tick on an archived one
+        assert admin.post(url, data=data).status_code == 302
+        assert admin.post(url).status_code == 302          # nothing sent: nothing done
+        ct_session.expire_all()
+        state = [(o.status, o.min_voters, o.flagged) for o in (two, one, archived, plain, left)]
+        assert state == [('pending', 5, False), ('pending', 3, False), ('archived', None, True),
+                         ('completed', None, False), ('completed', None, True)]
+
+
 # ── gallery ──────────────────────────────────────────────────────────────────
 
 @pytest.fixture(scope='module')

@@ -19,6 +19,9 @@
 - Deploy: `scripts.init_return_for_identification --apply` BEFORE the code (the model declares the column), then
   shared-ct -> pointers in biomon and myproject. Harness `scripts/ct_gallery_ui_harness.py` (port 5094).
 - **Deployed 2026-12-28 on biomon and myproject:** column added, both hosts smoke-tested before the reload, 200 after.
+- Later the same day: gallery species list shows counts in their own column (deployed); `/admin/flagged` got tick boxes,
+  "select all" and "return selected to the queue" (`POST /admin/flagged/return-selected`; unticked series keep their flag;
+  the comments of returned ones stay in the log). No database change.
 
 ## 2026-12-28: Nightly CT cleanup deletes only empty and human series
 
