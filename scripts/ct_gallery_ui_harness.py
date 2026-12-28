@@ -37,7 +37,7 @@ app = create_app('testing')
 assert app.config['SQLALCHEMY_DATABASE_URI'].startswith('sqlite'), 'refusing: not SQLite'
 
 SPECIES = [(1, 'Vulpes vulpes', 'Лисиця', 'Red fox'), (2, 'Capreolus capreolus', 'Козуля', 'Roe deer'),
-           (3, 'Meles meles', 'Борсук', 'Badger'), (-1, 'empty', 'Пусто', 'Empty')]
+           (3, 'Meles meles', 'Борсук європейський дуже довга назва виду', 'Badger'), (-1, 'empty', 'Пусто', 'Empty')]
 with app.app_context():
     from app.models import Institution, Role, User
     db.create_all()
