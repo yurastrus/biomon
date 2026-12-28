@@ -1,9 +1,9 @@
 ---
 title: Data User Agreement
-note: Version 1
+note: Version 2: how long images are kept
 ---
 
-Version 1 of 14 December 2026. This agreement is signed by biomon analysts and managers. It records your obligations towards each institution for which you sign it (the "data owner") and towards the platform administrator. It supplements the [Terms of Use](doc:terms-of-use).
+Version 2 of 28 December 2026. This agreement is signed by biomon analysts and managers. It records your obligations towards each institution for which you sign it (the "data owner") and towards the platform administrator. It supplements the [Terms of Use](doc:terms-of-use).
 
 ## 1. Terms
 
@@ -74,7 +74,7 @@ If the data owner has agreed to the use of the data in a publication:
 ## 9. Additionally for managers
 
 1. You upload data only on behalf of an institution that has authorised you to do so, and you are responsible for correct locations, dates and metadata.
-2. The institution keeps the originals of images and recordings itself. The platform deletes them after verification (section 5 of the [Terms of Use](doc:terms-of-use)).
+2. The institution keeps the originals of images and recordings itself. The platform deletes the originals after verification and keeps only reduced copies of some of the images (section 5 of the [Terms of Use](doc:terms-of-use)).
 3. You see the exact coordinates of your institution's locations. Do not pass them to people who are not entitled to see them.
 4. Give access to the institution's data only to those who need it for their work, and withdraw it when the need has passed.
 5. Do not share images in which people appear by chance, and mark them with the appropriate category.

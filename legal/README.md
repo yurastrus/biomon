@@ -1,6 +1,7 @@
 # legal/: terms, privacy policy and per-institution agreements
 
-Status: **version 1 of 14.12.2026, mechanism built (`app/agreements/`), deployed 14.12.2026.**
+Status: **version 2 of 28.12.2026 (terms, privacy, data user agreement; the volunteer agreement is still
+version 1), mechanism built (`app/agreements/`), deployed 14.12.2026.**
 The folder is still called `drafts/`; these are the texts imported on the site.
 
 ## What is here
@@ -40,6 +41,13 @@ legal texts need a reviewable history. On the site they become **locked** pages 
   4. A new text version does not invalidate signatures; the admin asks for re-signing.
   5. Terms of use and privacy policy are done now, together with the agreements.
   6. Ukrainian text prevails.
+
+## Version 2 (28.12.2026): what happens to images
+
+Since 28.12.2026 the nightly cleanup deletes only empty and human-only series; thumbnails of the rest stay
+(`species.keep_photos`, WORKLOG 2026-12-28). Changed: terms 5.1, privacy policy section on people in images, data
+user agreement 9.2, guide `data-access-and-security`. Nobody was asked to sign again; the owner will send the new
+version for signature later. If the admin ever ticks "keep photos" for people, the privacy policy must change first.
 
 ## Mechanism as built (app/agreements/, 14.12.2026)
 

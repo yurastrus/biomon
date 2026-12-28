@@ -1,9 +1,9 @@
 ---
 title: biomon Terms of Use
-note: Version 1
+note: Version 2: how long images are kept
 ---
 
-Version 1 of 14 December 2026. These terms apply to everyone who has an account on biomon.app. By registering, or by continuing to use the platform after a new version is published, you accept them.
+Version 2 of 28 December 2026. These terms apply to everyone who has an account on biomon.app. By registering, or by continuing to use the platform after a new version is published, you accept them.
 
 ## 1. Who provides the service
 
@@ -32,7 +32,9 @@ Biomon is a free, non-commercial platform for processing biodiversity monitoring
 
 ## 5. Data storage
 
-1. Biomon is not an archive of primary data. Original images and audio fragments are kept temporarily, for the time of verification, and are then deleted automatically, except those marked as favourites. What is kept permanently are the results of processing: identifications, metadata, analytics.
+1. Biomon is not an archive of primary data. Original images and audio fragments are kept temporarily, for the time of verification, and are then deleted automatically, except images marked as favourites. After verification the platform keeps:
+   - the results of processing: identifications, metadata, analytics;
+   - reduced copies (thumbnails) of images in which animals or other objects were identified. Thumbnails of empty series and of series in which only people were identified are deleted automatically. The administrator may add other categories to these, and may also delete thumbnails when storage space runs short.
 2. The data owner therefore **keeps the originals itself** and does not use biomon as their only storage.
 3. The administrator makes regular backups of the database but does not guarantee that they are complete, how far back they go, or that data can be restored from them.
 

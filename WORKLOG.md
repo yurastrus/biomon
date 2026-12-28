@@ -20,8 +20,10 @@
 - The admin estimate uses the same rule.
 - Deployed 2026-12-28 09:49 UTC on biomon and myproject (column first). Read-only check from myproject: tonight 94 series,
   1,093 photos (empty/human only); 530 other completed series are kept.
-- Open: terms-of-use and data-user-agreement still say images are deleted after verification; already archived
-  series are not restored (needs a script matching the local archive to existing rows).
+- Texts updated and published the same day: terms, privacy policy, data user agreement (version 2 of 28.12.2026) and the
+  guide `data-access-and-security`, uk + en. Nobody was asked to sign again: the owner will send version 2 for
+  signature later. The texts promise a notice on the site and consent at the next login for substantial changes.
+- Not done on purpose: already archived series are not restored (needs a script matching the local archive to rows).
 
 ## 2026-12-28: Estimate, keeping CT thumbnails of non-empty series forever (no code change)
 

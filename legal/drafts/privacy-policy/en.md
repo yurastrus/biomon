@@ -1,9 +1,9 @@
 ---
 title: biomon Privacy Policy
-note: Version 1
+note: Version 2: how long images are kept
 ---
 
-Version 1 of 14 December 2026. This page describes what personal data biomon.app collects, why, who sees it and how long it is kept. Monitoring data (images, recordings, species identifications) are covered by the [Terms of Use](doc:terms-of-use).
+Version 2 of 28 December 2026. This page describes what personal data biomon.app collects, why, who sees it and how long it is kept. Monitoring data (images, recordings, species identifications) are covered by the [Terms of Use](doc:terms-of-use).
 
 ## 1. Who is responsible for your data
 
@@ -22,7 +22,7 @@ The controller of your personal data is the platform administrator, Iurii Strus 
 | Name, email address, message text, IP address | Contact form |
 | IP address, browser, time of requests | Server logs |
 
-Separately: people sometimes appear by chance in camera-trap images. We do not use such images to recognise people. They are deleted together with other originals after verification. If you see yourself in an image and want it deleted sooner, write to us.
+Separately: people sometimes appear by chance in camera-trap images. We do not use such images to recognise people. Series in which only people were identified are deleted automatically after verification, except images marked as favourites or waiting for a second review. If an animal or a vehicle was identified in the same series as well, reduced copies of its images may be kept longer. If you see yourself in an image and want it deleted, write to us.
 
 ## 3. Why we use it
 
