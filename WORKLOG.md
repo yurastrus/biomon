@@ -3,6 +3,16 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-28: Estimate, keeping CT thumbnails of non-empty series forever (no code change)
+
+Question: nightly cleanup would remove only series finished as empty; other finished photos keep the thumbnail only.
+Measured on prod (read-only): 924,541 photo rows; finished 788,326, of which empty 547,012 and non-empty 241,314;
+pending 136,215. Thumbnails: mean 211 KB (189 KB on finished non-empty ones).
+Result: thumbnails of all finished non-empty photos = about 47-55 GB, about 31k of them already on disk, so
+re-uploading adds about 40-47 GB. Volume: 97 GB free. Growth about 50 GB/year at the 2026 upload volume.
+Note: restoring from a local archive needs a matching script (original_filename + captured_at + location);
+a normal re-upload would create new unverified series.
+
 ## 2026-12-26: Telegram/Discord notices about finished uploads
 
 - Owner's request: a message with who, when, where, institution, count, size and outcome after a photo batch and after new audio.
