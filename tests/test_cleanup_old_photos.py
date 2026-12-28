@@ -105,7 +105,8 @@ class TestCleanupOldPhotos:
                     kingdom VARCHAR(100), phylum VARCHAR(100),
                     class VARCHAR(100), order_rank VARCHAR(100),
                     family VARCHAR(100), genus VARCHAR(100),
-                    establishment_means VARCHAR(100)
+                    establishment_means VARCHAR(100),
+                    keep_photos BOOLEAN NOT NULL DEFAULT TRUE
                 )"""))
             conn.execute(text(f"""
                 CREATE TABLE {self.schema}.identifications (
@@ -208,14 +209,14 @@ class TestCleanupOldPhotos:
                     f.write(b'X' * 1024)
         return pid, fn
 
-    def _mk_identification(self, photo_id, species_id=1, created_days_ago=10):
+    def _mk_identification(self, photo_id, species_id=-1, created_days_ago=10):
         from sqlalchemy import text
         with self.engine.begin() as c:
             c.execute(text(f"SET search_path TO {self.schema}, public"))
             # Create species if it doesn't exist
             c.execute(text(f"""
-                INSERT INTO {self.schema}.species (id, scientific_name, category)
-                VALUES (:id, 'Sp' || :id, 'mammal')
+                INSERT INTO {self.schema}.species (id, scientific_name, category, keep_photos)
+                VALUES (:id, 'Sp' || :id, 'mammal', :id <> -1)
                 ON CONFLICT (id) DO NOTHING
             """), {"id": species_id})
             c.execute(text(f"""
@@ -249,7 +250,7 @@ class TestCleanupOldPhotos:
         loc = self._mk_location()
         obs = self._mk_obs(loc)
         pid, fn = self._mk_photo(obs)
-        self._mk_identification(pid, species_id=1)
+        self._mk_identification(pid, species_id=-1)
 
         result = cleanup_old_photos()
         assert result['success'] is True
@@ -273,8 +274,8 @@ class TestCleanupOldPhotos:
         obs = self._mk_obs(loc)
         pid_fav, fn_fav = self._mk_photo(obs, is_favorite=True)
         pid_normal, fn_normal = self._mk_photo(obs)
-        self._mk_identification(pid_fav, species_id=1)
-        self._mk_identification(pid_normal, species_id=1)
+        self._mk_identification(pid_fav, species_id=-1)
+        self._mk_identification(pid_normal, species_id=-1)
 
         cleanup_old_photos()
         # FAVORITE photo — completely untouched: status 'completed', files intact
@@ -308,8 +309,8 @@ class TestCleanupOldPhotos:
         obs = self._mk_obs(loc)
         pid_a, _ = self._mk_photo(obs)
         pid_b, _ = self._mk_photo(obs)
-        self._mk_identification(pid_a, species_id=1)
-        self._mk_identification(pid_b, species_id=1)
+        self._mk_identification(pid_a, species_id=-1)
+        self._mk_identification(pid_b, species_id=-1)
 
         cleanup_old_photos()
         # Both archived → the series too
@@ -329,8 +330,8 @@ class TestCleanupOldPhotos:
         obs_new = self._mk_obs(loc)
         pid_old, _ = self._mk_photo(obs_old)
         pid_new, _ = self._mk_photo(obs_new)
-        self._mk_identification(pid_old, species_id=1, created_days_ago=30)
-        self._mk_identification(pid_new, species_id=1, created_days_ago=2)
+        self._mk_identification(pid_old, species_id=-1, created_days_ago=30)
+        self._mk_identification(pid_new, species_id=-1, created_days_ago=2)
 
         cleanup_old_photos()
         assert self._photo_status(pid_old) == 'archived'
@@ -345,7 +346,7 @@ class TestCleanupOldPhotos:
         for i in range(120):
             obs = self._mk_obs(loc)
             pid, _ = self._mk_photo(obs)
-            self._mk_identification(pid, species_id=1)
+            self._mk_identification(pid, species_id=-1)
             pids.append(pid)
 
         result = cleanup_old_photos()
@@ -363,7 +364,7 @@ class TestCleanupOldPhotos:
         loc = self._mk_location()
         obs = self._mk_obs(loc)
         pid, fn = self._mk_photo(obs)
-        self._mk_identification(pid, species_id=1)
+        self._mk_identification(pid, species_id=-1)
 
         original_remove = os.remove
         def flaky_remove(p):
@@ -396,7 +397,7 @@ class TestCleanupOldPhotos:
         loc = self._mk_location()
         obs = self._mk_obs(loc)
         pid_fav, fn_fav = self._mk_photo(obs, is_favorite=True)
-        self._mk_identification(pid_fav, species_id=1)
+        self._mk_identification(pid_fav, species_id=-1)
 
         # Not counted as ready-to-archive (the whole point of the fix).
         stats = get_cleanup_statistics()
@@ -423,8 +424,8 @@ class TestCleanupOldPhotos:
         obs = self._mk_obs(loc)
         pid_fav, _ = self._mk_photo(obs, is_favorite=True)
         pid_normal, _ = self._mk_photo(obs)
-        self._mk_identification(pid_fav, species_id=1)
-        self._mk_identification(pid_normal, species_id=1)
+        self._mk_identification(pid_fav, species_id=-1)
+        self._mk_identification(pid_normal, species_id=-1)
 
         stats = get_cleanup_statistics()
         assert stats['observations_count'] == 1
@@ -441,7 +442,7 @@ class TestCleanupOldPhotos:
         for i in range(60):
             obs = self._mk_obs(loc)
             pid, _ = self._mk_photo(obs)
-            self._mk_identification(pid, species_id=1)
+            self._mk_identification(pid, species_id=-1)
 
         # Simulate an error in session.commit on the SECOND call
         from app.camera_traps import background_tasks as bt

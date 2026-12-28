@@ -51,7 +51,8 @@ def test_nightly_cleanup_keeps_flagged_series(env, ct_session, make_ct_observati
                                               make_ct_photo, make_ct_species):
     from app.camera_traps.background_tasks import cleanup_old_photos
     raw, thumb = env
-    sp = make_ct_species()
+    sp = make_ct_species(id=-1, scientific_name='empty', category='other',
+                         keep_photos=False)
     flagged, fphoto = _old_series(ct_session, make_ct_observation, make_ct_photo, sp, 'f.jpg', True)
     plain, pphoto = _old_series(ct_session, make_ct_observation, make_ct_photo, sp, 'p.jpg', False)
     _files(raw, thumb, 'f.jpg')
@@ -152,7 +153,8 @@ def test_lone_other_vote_no_longer_keeps_a_roe_deer_series(
     cleanup_old_photos()
 
     ct_session.expire_all()
-    assert minority.status == 'archived' and not (raw / 'm.jpg').exists()
+    assert minority.status == 'completed' and (thumb / 'm.jpg').exists()
+    assert not (raw / 'm.jpg').exists()
     assert consensus.status == 'completed' and (raw / 'c.jpg').exists()
 
 
@@ -167,7 +169,7 @@ def test_estimate_follows_the_same_other_rule(
                        [(1, other), (2, other), (3, roe)])
     _files(raw, thumb, 'm.jpg')
     _files(raw, thumb, 'c.jpg')
-    assert get_cleanup_statistics()['observations_count'] == 1
+    assert get_cleanup_statistics()['observations_count'] == 0
 
 
 def test_unidentifiable_with_few_verifiers_is_kept(env, ct_session, make_ct_observation,
@@ -187,4 +189,102 @@ def test_unidentifiable_with_few_verifiers_is_kept(env, ct_session, make_ct_obse
     cleanup_old_photos()
     ct_session.expire_all()
     assert few.status == 'completed' and (raw / 'few.jpg').exists()
-    assert five.status == 'archived' and not (raw / 'five.jpg').exists()
+    # kept series: thumbnail for good, original deleted
+    assert five.status == 'completed' and (thumb / 'five.jpg').exists()
+    assert not (raw / 'five.jpg').exists()
+
+
+@pytest.mark.parametrize('votes,archived', [
+    ([(1, -1)], True),                     # empty
+    ([(1, -5), (2, -5)], True),            # human
+    ([(1, 4), (2, 4)], False),             # roe deer
+    ([(1, -3), (2, -3)], False),           # vehicle
+    ([(1, -1), (2, 4)], False),            # tie resolves to the animal or both
+])
+def test_only_empty_and_human_series_lose_their_thumbnails(
+        env, ct_session, make_ct_observation, make_ct_photo, other_species, votes, archived):
+    from app.camera_traps.models import Species
+    from app.camera_traps.background_tasks import cleanup_old_photos
+    raw, thumb = env
+    ct_session.add_all([Species(id=i, scientific_name=n, category='other', keep_photos=i == -3)
+                        for i, n in ((-1, 'empty'), (-3, 'vehicle'), (-5, 'Homo sapiens'))])
+    ct_session.commit()
+    obs = _series_with_votes(ct_session, make_ct_observation, make_ct_photo, 's.jpg', votes)
+    _files(raw, thumb, 's.jpg')
+    cleanup_old_photos()
+    ct_session.expire_all()
+    assert (obs.status == 'archived') is archived
+    assert (thumb / 's.jpg').exists() is not archived
+    assert not (raw / 's.jpg').exists()
+
+
+@pytest.mark.parametrize('unticked,votes,archived', [
+    ((-1, -5, -10), [(1, -10), (2, -10)], True),   # cow unticked
+    ((-1, -5), [(1, -10), (2, -10)], False),       # cow ticked
+    ((-1,), [(1, -5), (2, -5)], False),            # human ticked again
+    ((), [(1, -1)], False),                        # everything ticked
+    ((-1, -2), [(1, -2), (2, -2)], False),         # "Other species" is protected anyway
+])
+def test_deleted_species_come_from_the_species_table(
+        env, ct_session, make_ct_observation, make_ct_photo, other_species,
+        unticked, votes, archived):
+    from app.camera_traps.models import Species
+    from app.camera_traps.background_tasks import cleanup_old_photos, get_cleanup_statistics
+    raw, thumb = env
+    ct_session.add_all([Species(id=i, scientific_name=n, category='other')
+                        for i, n in ((-1, 'empty'), (-5, 'Homo sapiens'), (-10, 'cow'))])
+    ct_session.commit()
+    for i in unticked:
+        ct_session.get(Species, i).keep_photos = False
+    ct_session.commit()
+    _series_with_votes(ct_session, make_ct_observation, make_ct_photo, 's.jpg', votes)
+    _files(raw, thumb, 's.jpg')
+    assert get_cleanup_statistics()['observations_count'] == int(archived)
+    cleanup_old_photos()
+    assert (thumb / 's.jpg').exists() is not archived
+
+
+def _edit_form(**kw):
+    return dict({'scientific_name': 'cow', 'common_name_ua': 'Корова', 'category': 'other',
+                 'is_active': '1'}, **kw)
+
+
+def test_keep_photos_is_changed_in_the_edit_form(
+        env, auth_client, db_session, ct_session, make_ct_observation, make_ct_photo,
+        other_species):
+    from app.camera_traps.models import Species
+    cow = Species(id=-10, scientific_name='cow', category='other', common_name_ua='Корова')
+    ct_session.add(cow)
+    ct_session.commit()
+    _series_with_votes(ct_session, make_ct_observation, make_ct_photo, 'k.jpg', [(1, -10), (2, -10)])
+    admin = auth_client(role='admin')
+    url = '/uk/camera-traps/admin/species/-10'      # category ids are negative
+    kept = lambda: ct_session.query(Species.keep_photos).filter_by(id=-10).scalar()  # noqa: E731
+    with patch('app.camera_traps.database.get_ct_session', return_value=ct_session), \
+         patch('app.camera_traps.database.close_ct_session'), \
+         patch('app.camera_traps.species_admin.get_ct_engine', return_value=ct_session.get_bind()):
+        assert 'name="keep_photos" value="1" checked' in admin.get(url).get_data(as_text=True)
+        assert 'серій: 1, фото: 1' in admin.get(url + '/deletion-warning').get_json()['message']
+        # a form without the marker (opened before the field existed) changes nothing
+        assert admin.post(url, data=_edit_form()).status_code == 302 and kept() is True
+        # unticking is refused until confirmed, and the page says what it costs
+        r = admin.post(url, data=_edit_form(keep_photos__shown='1'))
+        html = r.get_data(as_text=True)
+        assert r.status_code == 400 and 'серій: 1, фото: 1' in html and kept() is True
+        assert 'name="keep_photos__confirm" value="1"' in html
+        r = admin.post(url, data=_edit_form(keep_photos__shown='1', keep_photos__confirm='1'))
+        assert r.status_code == 302 and kept() is False
+        # ticking back needs no confirmation
+        r = admin.post(url, data=_edit_form(keep_photos__shown='1', keep_photos='1'))
+        assert r.status_code == 302 and kept() is True
+        # "Other species" cannot be unticked, the list has no control at all
+        admin.post('/uk/camera-traps/admin/species/-2',
+                   data=_edit_form(scientific_name='other', keep_photos__shown='1',
+                                   keep_photos__confirm='1'))
+        assert ct_session.query(Species.keep_photos).filter_by(id=-2).scalar() is True
+        assert 'type="checkbox"' not in admin.get('/uk/camera-traps/admin/species').get_data(as_text=True)
+
+
+def test_deletion_warning_is_admin_only(auth_client, db_session):
+    r = auth_client(role='manager').get('/uk/camera-traps/admin/species/-1/deletion-warning')
+    assert r.status_code in (302, 403)

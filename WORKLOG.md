@@ -3,6 +3,24 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-28: Nightly CT cleanup deletes only empty and human series
+
+- Owner's decision: thumbnails of meaningful series stay on the server for good; originals are still deleted.
+- `background_tasks._disposable_ids`: a series is archived only if ALL accepted species have
+  `species.keep_photos = FALSE` (new ct_db column, now -1 empty and -5 human). A config list was tried first and
+  dropped: two hosts would each need a copy, and the owner wanted to change it on the site.
+- "Keep photos" is a column (read only) in the table on `/admin/species` and a checkbox in the edit form (owner: one
+  click in the table is too easy to do by accident). Saving without the tick first shows how many completed series
+  and photos will go. A form without the hidden marker never changes the value. The edit page now also opens for
+  negative ids (empty, cow, ...), which `<int:>` rejected with 404.
+- `scripts/init_species_keep_photos.py --apply` BEFORE the code (the model declares the column).
+- Human is unticked because the published privacy policy promises deletion after verification.
+- Kept series stay `completed`; the night job removes only their originals (`_delete_kept_originals`).
+  Favourites, flagged series, "Other species" and "not identifiable" with < 5 voters are protected as before.
+- The admin estimate uses the same rule.
+- Open: terms-of-use and data-user-agreement still say images are deleted after verification; already archived
+  series are not restored (needs a script matching the local archive to existing rows).
+
 ## 2026-12-28: Estimate, keeping CT thumbnails of non-empty series forever (no code change)
 
 Question: nightly cleanup would remove only series finished as empty; other finished photos keep the thumbnail only.

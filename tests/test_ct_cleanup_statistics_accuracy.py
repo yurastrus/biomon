@@ -40,11 +40,21 @@ def _write(path, directory, size_bytes):
     (directory / path).write_bytes(b'0' * size_bytes)
 
 
+def _empty_species(ct_session):
+    from app.camera_traps.models import Species
+    if not ct_session.get(Species, -1):
+        ct_session.add(Species(id=-1, scientific_name='empty', category='other',
+                               keep_photos=False))
+        ct_session.commit()
+    return -1
+
+
 def _mk_series(ct_session, make_ct_observation, make_ct_photo, make_ct_species,
                *, series_age_days, identified_days_ago, filename, species_id=None):
     from app.camera_traps.models import Identification
 
-    sp = make_ct_species() if species_id is None else None
+    if species_id is None:
+        species_id = _empty_species(ct_session)
     now = datetime.utcnow()
     obs = make_ct_observation(
         status='completed',
@@ -58,7 +68,7 @@ def _mk_series(ct_session, make_ct_observation, make_ct_photo, make_ct_species,
     ident = Identification(
         photo_id=photo.id,
         user_id=1,
-        species_id=species_id if species_id is not None else sp.id,
+        species_id=species_id,
         created_at=now - timedelta(days=identified_days_ago),
     )
     ct_session.add(ident)
