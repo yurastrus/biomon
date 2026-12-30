@@ -11,7 +11,7 @@
   answer, which would run the same query for each series even when nobody looks at the list.
 - The refresh never changes the filter: a selected species that ran out stays with (0). Search text, scroll position and highlighted row
   survive the redraw; if the server cannot compute the counts, the old ones stay.
-- Checked in the `identify-hotkeys-ui` harness (its fake counts now fall with every call). No database change. Not deployed yet.
+- Checked in the `identify-hotkeys-ui` harness (its fake counts now fall with every call). No database change. Deployed 2026-12-30 (pull + HUP; page and list endpoint checked on production).
 
 ## 2026-12-30: PAM verification: "greatest benefit" is the default segment order
 
