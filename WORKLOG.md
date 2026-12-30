@@ -9,7 +9,8 @@
   The label of the other order lost "(звичайний режим)", since it is no longer the usual one.
 - Page only: the API without `sort_by` still serves the consensus order, because the page always sends `sort_by=benefit` itself.
 - Links without `sort_by` (hub, reminder emails, flagged list, comments, map) now get the benefit order; `preferred_segment_id` still comes first.
-- No database change. Not deployed yet.
+- No database change. Deployed 2026-12-30 (pull + HUP); page checked on production in both languages as admin.
+- Cost: the benefit query takes about 1.5 s on production (admin, no filters) against 0.06 s for the consensus order; the page prefetches the next segment.
 
 ## 2026-12-30: PAM sample upload: 9 s clips by default, several species by tick boxes
 
