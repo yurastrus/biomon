@@ -34,7 +34,7 @@ MODELS = [
 ]
 LOCS = [SimpleNamespace(location_id=i, location_name=f'Локація {i}',
                         location_name_en=f'Location {i}',
-                        institution_id=1 if i <= 2 else 2) for i in range(1, 4)]
+                        institution_id=1 if i <= 2 else 2, ecoregion_code=None) for i in range(1, 4)]
 SPECIES = [
     {'species_id': 5, 'scientific_name': 'Bufo bufo', 'text': 'Ропуха сіра (Bufo bufo)',
      'class_name': 'Amphibia'},
@@ -105,9 +105,11 @@ def _prepare():
                         'segments': segments, 'destination': 'local',
                         'unit': body.get('unit'), 'echo': body,
                         'per_species': [{'species_name': n, 'count': 4} for n in names]})
-    seg = _segment(body.get('species_name'), 1, 1, 1, state=None)
-    return jsonify({'success': True, 'count': 1, 'model_id': body.get('model_id'),
-                    'segments': [seg], 'echo': body})
+    names = body.get('species_names') or [body.get('species_name')]
+    segs = [_segment(name, 1, 1, k + 1, state=None) for k, name in enumerate(names)]
+    return jsonify({'success': True, 'count': len(segs), 'model_id': body.get('model_id'),
+                    'segments': segs, 'echo': body,
+                    'per_species': [{'species_name': n, 'count': 1} for n in names]})
 
 
 def _recording_locations():
@@ -120,7 +122,9 @@ def _recording_locations():
 
 
 FAKES = {
-    '/<lang_code>/api/pam/sample/species': lambda lang_code: jsonify({'species': SPECIES}),
+    '/<lang_code>/api/pam/sample/species': lambda lang_code: jsonify({
+        # Location 3 alone has no Strix aluco: a ticked one must stay, greyed out.
+        'species': SPECIES[:2] if request.args.get('location_ids') == '3' else SPECIES}),
     '/<lang_code>/api/pam/sample/prepare': lambda lang_code: _prepare(),
     '/<lang_code>/api/pam/sample/recording-locations': lambda lang_code: _recording_locations(),
 }

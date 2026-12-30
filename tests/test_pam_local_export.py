@@ -204,14 +204,31 @@ def test_request_without_destination_is_the_server_upload(auth_client):
     cl = auth_client(role='admin')
     db, model, cols, sampler = _patches()
     with db, model, cols, sampler as sample:
-        resp = _prepare(cl, species_names=['Rana temporaria'], unit='files',
-                        verification='full')
+        resp = _prepare(cl, unit='files', verification='full')
     data = resp.get_json()
     assert resp.status_code == 200
     assert sample.call_count == 1 and sample.call_args.args[0] == 'Bufo bufo'
     for key in ('skip_sampled', 'verification', 'verdict', 'per_recording'):
         assert key not in sample.call_args.kwargs
     assert set(data) == {'success', 'count', 'model_id', 'segments'}
+
+
+def test_server_upload_takes_several_species(auth_client):
+    """Same event, same score, two species: the file names must differ, or the
+    second clip is refused as a duplicate on upload."""
+    cl = auth_client(role='admin')
+    db, model, cols, _ = _patches()
+    conn = MagicMock()
+    conn.execute.return_value.mappings.return_value.fetchall.side_effect = [
+        [_row(detection_id=1)], [_row(detection_id=2, species_id=6)]]
+    with patch('app.pam.routes.get_pam_db_connection', return_value=conn), model, cols:
+        resp = _prepare(cl, species_names=['Bufo bufo', 'Rana temporaria'])
+    data = resp.get_json()
+    assert resp.status_code == 200, data
+    assert 'destination' not in data
+    assert [s['species_name'] for s in data['segments']] == ['Bufo bufo', 'Rana temporaria']
+    assert len({s['segment_filename'] for s in data['segments']}) == 2
+    assert [p['count'] for p in data['per_species']] == [1, 1]
 
 
 @pytest.mark.parametrize('body', [
@@ -275,6 +292,18 @@ def test_page_defaults_to_the_server_with_whole_files_locked(auth_client):
     assert 'id="su-unit-segments" value="segments" checked' in html
     assert 'js/local_export.js' in html
     assert 'const MAX_EXPORT_SPECIES = 20;' in html
+
+
+def test_clip_lengths_match_the_server_cutter(auth_client):
+    from app.pam.audio_cut import clip_window
+    html = _render(auth_client(role='admin'))
+    lengths = html.split('id="su-duration"')[1].split('</select>')[0]
+    assert lengths.count('<option') == 2
+    assert '<option value="3" >' in lengths and '<option value="9" selected>' in lengths
+    assert 'id="su-shift" class="form-control form-control-sm" value="-3"' in html
+    begin, seconds, _ = clip_window(100)
+    assert (seconds, begin - 100) == (pss.DEFAULT_SAMPLE_CLIP,
+                                      pss.SAMPLE_CLIP_SHIFTS[pss.DEFAULT_SAMPLE_CLIP])
 
 
 def test_local_controls_start_hidden(auth_client):

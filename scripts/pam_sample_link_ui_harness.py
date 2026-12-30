@@ -27,7 +27,7 @@ SPECIES = [{'value': 'Bufo bufo', 'text': 'Ропуха сіра (Bufo bufo)'}]
 # Locations 1-3 belong to institution 1, 4-5 to institution 2.
 LOCS = [SimpleNamespace(location_id=i, location_name=f'Локація {i}',
                         location_name_en=f'Location {i}',
-                        institution_id=1 if i <= 3 else 2) for i in range(1, 6)]
+                        institution_id=1 if i <= 3 else 2, ecoregion_code=None) for i in range(1, 6)]
 
 
 def _result(rows=()):

@@ -3,6 +3,18 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-30: PAM sample upload: 9 s clips by default, several species by tick boxes
+
+- `/pam/verification/sample-upload`: clip length 3 or 9 s (5 and 10 removed), default 9 s with start shift -3 s, as the server cutter does.
+  Changing the length sets its shift (3 s goes with 0): 3 s with -3 would contain no detection at all. The segment-window page keeps 3/5/10.
+- Species are tick boxes. Ticked ones go above a line and survive search, taxonomy filters and location changes; one without detections at
+  the chosen locations is greyed out and not requested. Up to 20 species, for the server, the local folder and the gap picker.
+- The sample size is now per species (the gap picker keeps it as the total). `_partN` in clip names is shared across the species of a plan:
+  names do not hold the species, so two species in the same second with the same score would have been refused as duplicates.
+- The queue filter for a fresh sample accepts up to 20 species' worth of segment ids (was one species).
+- Harnesses `pam-local-export-ui` and `pam-sample-link-ui` were broken since locations got an ecoregion; fixed. No database change.
+- Checked: tests, page in the harness, gap SQL with two species on pam_db (read only). Not deployed. Next: deploy `shared-pam` + biomon.
+
 ## 2026-12-28: CT gallery of all series; flag in the gallery; returning a series for identification
 
 - `/camera-traps/gallery` has a switch "favourite photos / all series". "All" = closed series whose photos are still on

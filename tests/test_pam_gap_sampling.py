@@ -55,7 +55,7 @@ def test_gap_route_accepts_optional_filters_and_ignores_period(auth_client):
         })
     assert response.status_code == 200
     params = prepare.call_args.kwargs['params']
-    assert params['species_name'] == 'Parus major'
+    assert params['species_names'] == ['Parus major'] and not params['all_species']
     assert params['institution_ids'] == [12] and not params['all_institutions']
     assert params['location_ids'] == [7] and not params['all_locations']
     assert 'date_from' not in params and 'month_start' not in params
@@ -97,10 +97,30 @@ def test_gap_route_preserves_manager_scope_even_without_filters(auth_client):
         assert response.status_code == 200
         params = prepare.call_args.kwargs['params']
         assert not params['is_admin'] and len(params['managed_ids']) == 1
-        assert params['all_institutions'] and params['all_locations']
+        assert params['all_institutions'] and params['all_locations'] and params['all_species']
         prepare.reset_mock()
         response = client.post('/en/api/pam/sample/prepare-gaps', json={
             'institution_ids': [params['managed_ids'][0], params['managed_ids'][0] + 1],
         })
         assert response.status_code == 403
         prepare.assert_not_called()
+
+
+def test_gap_route_takes_several_species(auth_client):
+    client = auth_client(role='admin')
+    connection = MagicMock()
+    connection.__enter__.return_value = connection
+    with (
+        patch('app.pam.routes.get_pam_db_connection', return_value=connection),
+        patch('app.pam.routes._resolve_model_choice', return_value=(1, True)),
+        patch('app.pam.utils.get_model_conf_columns', return_value={1: 'confidence'}),
+        patch('app.pam.pam_gap_sampling.plan_gap_sample', return_value=([], False)) as prepare,
+    ):
+        response = client.post('/uk/api/pam/sample/prepare-gaps', json={
+            'sample_size': 5, 'species_names': ['Parus major', 'Strix aluco', 'Parus major']})
+        assert response.status_code == 200
+        params = prepare.call_args.kwargs['params']
+        assert params['species_names'] == ['Parus major', 'Strix aluco'] and not params['all_species']
+        for bad in ('Parus major', [5], ['x'] * 21):
+            assert client.post('/uk/api/pam/sample/prepare-gaps',
+                               json={'species_names': bad}).status_code == 400

@@ -1109,7 +1109,7 @@ def test_sample_verification_filters_every_query(
 @pytest.mark.parametrize('payload', [{}, {'segment_ids': [True]},
                                      {'segment_ids': ['41']},
                                      {'segment_ids': [0]},
-                                     {'segment_ids': [1] * 5050}])
+                                     {'segment_ids': [1] * 100981}])
 def test_invalid_sample_scope_never_runs_an_unfiltered_query(
         auth_client, mock_pam_conn, endpoint, payload):
     with mock_pam_conn() as conn:
