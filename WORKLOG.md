@@ -3,6 +3,16 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-30: /identify: AI filter counts refresh when the list is opened
+
+- The numbers next to the species were rendered with the page and changed only on reload or on a scope change. Now every opening of the
+  list asks `/api/identify/ai-species` again: the list opens at once with the old numbers and they are replaced when the answer arrives.
+- Cost (speed baseline of 2026-12-10, production): 345 ms for all institutions, 5-255 ms for one. Rejected: refreshing after every
+  answer, which would run the same query for each series even when nobody looks at the list.
+- The refresh never changes the filter: a selected species that ran out stays with (0). Search text, scroll position and highlighted row
+  survive the redraw; if the server cannot compute the counts, the old ones stay.
+- Checked in the `identify-hotkeys-ui` harness (its fake counts now fall with every call). No database change. Not deployed yet.
+
 ## 2026-12-30: PAM verification: "greatest benefit" is the default segment order
 
 - `/pam/verification/verify` opens with "Найбільша користь (за пріоритетами)", listed first; `?sort_by=consensus` opens the other order.

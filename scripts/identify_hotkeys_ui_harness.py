@@ -90,8 +90,20 @@ AI_SPECIES = [{'id': i, 'text': f'{n} ({c})'} for i, n, c in [
     (-1, 'Пусто', 530), (3, 'Кабан (Sus scrofa)', 140), (9, 'Рись (Lynx lynx)', 2), (10, 'Заєць (Lepus europaeus)', 31),
 ]]
 patch('app.camera_traps.ai_runner.is_ai_available', return_value=True).start()
-patch('app.camera_traps.ai_runner.get_ai_filter_options', return_value={
-    'items': AI_SPECIES, 'group_counts': {'': 1200, 'not_empty': 535, 'animals': 495}}).start()
+AI_LIST_CALLS = itertools.count()
+
+
+def fake_ai_options(**_):
+    """Every call returns smaller counts, so a refresh of the open list shows;
+    from the 3rd call on the lynx is gone (its last series answered)."""
+    import re
+    n = next(AI_LIST_CALLS)
+    items = [{'id': s['id'], 'text': re.sub(r'\((\d+)\)$', lambda c: f'({int(c[1]) - n})', s['text'])}
+             for s in AI_SPECIES if not (s['id'] == 9 and n >= 2)]
+    return {'items': items, 'group_counts': {'': 1200 - n, 'not_empty': 535 - n, 'animals': 495 - n}}
+
+
+patch('app.camera_traps.ai_runner.get_ai_filter_options', side_effect=fake_ai_options).start()
 
 from app import create_app  # noqa: E402
 from app.extensions import db  # noqa: E402

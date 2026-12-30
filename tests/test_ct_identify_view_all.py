@@ -87,3 +87,17 @@ def test_filter_lists_give_keys_back_after_choosing():
     hook = html[html.index("on('select2:close'"):][:400]
     assert "$('#scope-select, #ai-species-select').on('select2:close'" in html
     assert "closest('.select2-container')" in hook and 'active.blur()' in hook
+
+
+def test_ai_filter_counts_refresh_when_the_list_opens():
+    """30.12.2026: the numbers used to change only after a page reload."""
+    html = _html()
+    assert "on('select2:open', () => refreshAiSpeciesList({onOpen: true}))" in html
+    body = _function_body(html, 'refreshAiSpeciesList')
+    # select2 closes a disabled list, so an open one must stay enabled.
+    assert "if (!onOpen) $sel.prop('disabled', true)" in body
+    # The filter picked while the request ran wins over the one before it.
+    assert body.index('.then(data') < body.index('const prevVal = $sel.val()')
+    # A species that ran out stays selected with (0).
+    assert 'items = keepSelectedSpecies($sel, items)' in body
+    assert 'redrawOpenAiList($sel)' in body
