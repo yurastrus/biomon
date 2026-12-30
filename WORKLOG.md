@@ -11,6 +11,8 @@
   answer, which would run the same query for each series even when nobody looks at the list.
 - The refresh never changes the filter: a selected species that ran out stays with (0). Search text, scroll position and highlighted row
   survive the redraw; if the server cannot compute the counts, the old ones stay.
+- The number of the selected filter also goes down with "Залишилось" after every answer (same browser counter, no extra request).
+  Both numbers agreed on production for 30 filters, all institutions and institution 18 (read only). Deployed the same day.
 - Checked in the `identify-hotkeys-ui` harness (its fake counts now fall with every call). No database change. Deployed 2026-12-30 (pull + HUP; page and list endpoint checked on production).
 
 ## 2026-12-30: PAM verification: "greatest benefit" is the default segment order

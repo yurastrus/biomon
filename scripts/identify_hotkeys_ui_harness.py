@@ -212,6 +212,15 @@ app.view_functions['camera_traps.next_observation_for_identification'] = fake_ne
 app.view_functions['camera_traps.submit_identification'] = fake_submit
 
 
+def fake_stats(lang_code):
+    from flask import jsonify
+    return jsonify({'remaining_count': 40 - len(SUBMITTED), 'already_identified_count': 8,
+                    'identified_today': len(SUBMITTED)})
+
+
+app.view_functions['camera_traps.api_get_identification_stats'] = fake_stats
+
+
 @app.route('/__img/<int:obs>/<int:i>')
 def _img(obs, i):
     from flask import Response

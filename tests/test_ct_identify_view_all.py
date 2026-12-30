@@ -101,3 +101,14 @@ def test_ai_filter_counts_refresh_when_the_list_opens():
     # A species that ran out stays selected with (0).
     assert 'items = keepSelectedSpecies($sel, items)' in body
     assert 'redrawOpenAiList($sel)' in body
+
+
+def test_selected_ai_filter_count_follows_the_remaining_counter():
+    """30.12.2026: "Борсук (8)" stayed at 8 while "Залишилось" went down."""
+    html = _html()
+    submit = html[html.index('remainingIdentificationsCount--;'):][:700]
+    assert 'updateSelectedAiCount(n => n - 1)' in submit
+    assert 'updateSelectedAiCount(() => remainingIdentificationsCount)' in _function_body(
+        html, 'loadAndDisplayCounter')
+    # Without this select2 keeps showing the cached text.
+    assert 'RemoveData($opt[0])' in _function_body(html, 'updateSelectedAiCount')
