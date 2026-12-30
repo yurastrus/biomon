@@ -13,7 +13,7 @@
   names do not hold the species, so two species in the same second with the same score would have been refused as duplicates.
 - The queue filter for a fresh sample accepts up to 20 species' worth of segment ids (was one species).
 - Harnesses `pam-local-export-ui` and `pam-sample-link-ui` were broken since locations got an ecoregion; fixed. No database change.
-- Checked: tests, page in the harness, gap SQL with two species on pam_db (read only). Not deployed. Next: deploy `shared-pam` + biomon.
+- Checked: tests, page in the harness, gap SQL with two species on pam_db (read only). Deployed 2026-12-30 (pull + HUP; page and a two-species plan checked on production).
 
 ## 2026-12-28: CT gallery of all series; flag in the gallery; returning a series for identification
 
