@@ -3,6 +3,14 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-30: PAM verification: "greatest benefit" is the default segment order
+
+- `/pam/verification/verify` opens with "Найбільша користь (за пріоритетами)", listed first; `?sort_by=consensus` opens the other order.
+  The label of the other order lost "(звичайний режим)", since it is no longer the usual one.
+- Page only: the API without `sort_by` still serves the consensus order, because the page always sends `sort_by=benefit` itself.
+- Links without `sort_by` (hub, reminder emails, flagged list, comments, map) now get the benefit order; `preferred_segment_id` still comes first.
+- No database change. Not deployed yet.
+
 ## 2026-12-30: PAM sample upload: 9 s clips by default, several species by tick boxes
 
 - `/pam/verification/sample-upload`: clip length 3 or 9 s (5 and 10 removed), default 9 s with start shift -3 s, as the server cutter does.
