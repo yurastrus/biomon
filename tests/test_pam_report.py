@@ -69,7 +69,7 @@ def test_write_docx(tmp_path, lang):
     t = report_pam.T[lang]
     for key in ('h_summary', 'h_effort', 'h_species', 'h_redbook', 'h_distribution', 'h_activity'):
         assert t[key] in text
-    assert '0.70' in text
+    assert ('0,70' if lang == 'uk' else '0.70') in text
     cells = '\n'.join(c.text for tb in doc.tables for row in tb.rows for c in row.cells)
     assert 'Strix aluco' in cells
 

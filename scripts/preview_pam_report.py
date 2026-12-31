@@ -51,6 +51,13 @@ def main():
                               end=end, boundary=boundary, boundary_name=name, tiles=tiles,
                               threshold=threshold)
         print('docx: %.1fs ->' % (time.time() - t1), out)
+        from app.pam import report_todo
+        t2 = time.time()
+        with get_pam_engine().connect() as conn:
+            todo = report_todo.collect(conn, report, *report_pam._inst_condition(inst_id), start, end)
+        todo_out = out.replace('pam_report_', 'pam_todo_')
+        report_todo.write_docx(todo, todo_out, lang=lang, institution_name=inst.name_uk, start=start, end=end)
+        print('to do: %.1fs ->' % (time.time() - t2), todo_out)
 
 
 if __name__ == '__main__':

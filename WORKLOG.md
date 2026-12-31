@@ -3,6 +3,23 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-31: PAM report, stage 2: own thresholds, arrival dates, text per species, "Що доробити" file
+
+- New in shared-pam: `report_thresholds.py`, `report_phenology.py`, `report_todo.py`. Rules in `app/pam/README.md`.
+- Own thresholds: verification gives 0.10 for five species (corncrake, great reed warbler, three frogs). The votes come from a few places;
+  at 0.10 the reed warbler "occurs" at forest recorders, so the floor is 0.50. Yearly numbers stay comparable: these species are stored from 0.10 in every year.
+- Arrival: "first detection" was rejected, single false detections precede the real arrival by weeks; the rule needs sustained activity.
+  First activity after 31 May is not called an arrival (swift 20.06, pied flycatcher 30.06 on RSNR 2026).
+- The to-do file is separate and ordered by three levels, no score. If it fails the report is still delivered.
+- RSNR 2026 now has FrogNET 3 detections (another session imported them the same day); the note of stage 1 below is outdated for RSNR.
+- Mostly rejected by verifiers at the score in use, marked in the report: Pelobates fuscus 0/619, Pelophylax lessonae 15/460, Bufotes viridis 30/461, Bufo bufo 17/55.
+- Noticed, not changed: `pam_analytics_calculator._get_species_confidence_thresholds` also reads superseded evaluations; Ardea cinerea (0.18) and
+  Rana arvalis (0.78) keep a threshold that a newer calculation withdrew.
+- Checked: RSNR 2026 automatic and verified with comparison, Apr-Jul 2026 in English with shifted points, all with to-do files, rendered by Word. pam_db was only read.
+  Run through the page in the harness (port 5084): the to-do link appears next to the report.
+- Tests: `tests/test_pam_report_stage2.py` (42). PAM set: 1433 passed, 2 failed (`test_pam_audio_worker` species list, failing before); one more failure (decimal comma in `test_pam_report`) fixed and the report tests rerun.
+- Not deployed (with stage 1 and the minimum-detections change). No tables, no packages.
+
 ## 2026-12-31: PAM report, stage 1: common layout, distances, share of locations, comparison with earlier years
 
 - User's task (relayed by the monitoring-programme session, PAM only). New `report_metrics.py` (pure rules) and `report_compare.py` (SQL + tables),
