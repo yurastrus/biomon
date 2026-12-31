@@ -29,10 +29,14 @@
 - Checked: 7 reports on real data (RSNR with and without comparison, SHNNP, YNNP), every page looked at; both merge orders in Word, 64 pages,
   numbering and references right; long names, 24 months, no network. Databases were only read for this.
 - Tests: whole suite 4146 passed, 5 failed, all known before: two in `test_pam_audio_worker` (species list), three PAM hub tests that need `.env` in a worktree.
-- Not run in myproject; the check for a host without a role hierarchy is a unit test only.
 - Noticed, not changed: the hour-of-day charts of PAM look 2-3 h late (day birds active about 7-23 h). File-name time is read as UTC; the owner must
   confirm whether the recorders run on UTC or on local time.
-- State: committed locally, not merged, pushed or deployed. No tables, no packages.
+- Deployed 2026-12-31 about 21:00 UTC on the owner's request, HUP only, no tables, no packages: biomon ff8c784 (shared-ct 75cffa4, shared-pam a3e7787),
+  myproject 58334af (shared-ct only; its shared-pam stays at f5bd0a2, which has no report). Rollback: biomon 96b73bd, myproject fa7198e.
+- Checked on the servers with read-only databases: page and card per role, 403 for a foreign institution, full RSNR 2026 reports built on both
+  sites (CT 20 s, PAM 34 s), the Overpass background works from the server.
+- myproject: hubs and export previews answered 500 for managers and analysts since `can_export` was replaced here on 2026-09-03; fixed and
+  deployed the same evening (fa7198e). A column change in `user_institutions` needs myproject's foreign table and model in the same deploy.
 
 ## 2026-12-31: PAM report, stage 2: own thresholds, arrival dates, text per species, "Що доробити" file
 
