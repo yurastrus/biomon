@@ -12,6 +12,7 @@
   equal the dump, 32 foreign keys, sequences and grants are back; pages answer 200, no errors in the log afterwards.
 - **Possibly lost:** changes in this database between 02:38 and 18:54 UTC (accounts, roles, signatures, instructions). None seen in the application log,
   but it does not record everything, and the nginx log needs sudo. No WAL archive exists.
+- myproject reads five tables of this database through `biomon_server` (postgres_fdw), pam_db reads `institutions`: all answer with the restored row counts.
 - Copies kept in `/home/yura/backups/manual/biomon_main_incident_20261231` on the server.
 - **Guard:** `tests/conftest.py` now assigns the in-memory address and stops the run when any `create_all`/`drop_all` would reach another database
   (`tests/test_conftest_guard.py`). Branches and checkouts without this commit are not protected yet.
