@@ -9,7 +9,9 @@
   red, each with a halo) they chose red: `MARKER` #D62839, opaque, thin black outline, 1.3 pt white halo; it prints as a dark grey (level about 96
   against 217 of the ponds). Charts stay grey. Map PNGs now carry a palette (greys and tints of the red), built without Pillow's `quantize`, which
   turned the white of the page into 252.
-- Tests: 182 passed (figures, CT and PAM reports). Reports rendered from saved data and looked at page by page. Committed locally, not deployed.
+- Tests: 182 passed (figures, CT and PAM reports). Reports rendered from saved data and looked at page by page.
+- Deployed 2026-12-31 21:05 UTC with the owner's approval, HUP only, databases untouched: biomon 0c189fe (shared-ct 51de865, shared-pam 12b6b18),
+  myproject 6fd3097. Rollback: biomon ff8c784, myproject 58334af. Full RSNR reports built on both sites afterwards, read-only.
 - Open: Roztochya recorders run on Kyiv winter time (UTC+2) while file-name time is read as UTC, so hours in the PAM report are 2 h late there;
   the clocks of the other institutions are unknown. Waits for the owner's go-ahead.
 
