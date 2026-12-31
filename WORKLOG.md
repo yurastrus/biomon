@@ -3,6 +3,19 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-31: CT report, second stage: non-native, groups, lost days, species not found, "to do" file
+
+- Approved by the owner after the first stage. Rules: `app/camera_traps/REPORT_FORMAT.md`, section "Second stage".
+- New code: `report_extra.py`, `report_todo.py`; the page offers a second link when the job is done.
+- RSNR has no deployment with dates in ct_db for 2026, so its report cannot name causes of lost days. SHNNP 2025: 220 of 2965 days lost,
+  all "data not handed over".
+- Rejected: a network-wide detection probability (it would assume the species lives at every camera); a probability from fewer than
+  10 locations (fallow deer would get 68 % per week from a few places with dense herds).
+- Exact places of people are still not printed: the owner has not answered.
+- Checked: 94 report tests and the other camera-trap tests (1453 passed, 26 skipped); PAM and the rest of the suite not run. Real data
+  read only: RSNR, SHNNP, institution 11 (English). DOCX opened in Word, page in the browser with both downloads.
+- No database change, no new package. Not pushed, not deployed.
+
 ## 2026-12-31: CT report: past years, distances between locations, layout that merges with the PAM report
 
 - First stage of the owner's request. Rules and reasons: `app/camera_traps/REPORT_FORMAT.md`, section "Decisions (2026-12-31)".
@@ -23,8 +36,7 @@
   old headings, so its sections became separate chapters until PAM takes the same layout.
 - `scripts/preview_ct_report.py` takes `single | multi | <first year>` as the last argument.
 - No database change. Branches `report-multiyear` (shared-ct) and `claude/ct-report-multiyear-c271f3` (biomon). Not pushed, not deployed.
-- Next: owner's answer on the second stage (non-native species, detectability of species not found, group size, lost camera-days,
-  paragraph per species, "to do" file).
+- Next: second stage (entry above).
 
 ## 2026-12-31: PAM report: minimum detections, open to analysts and managers, Red Data Book species first
 

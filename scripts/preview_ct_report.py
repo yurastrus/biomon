@@ -23,7 +23,7 @@ def main():
     mode = sys.argv[6] if len(sys.argv) > 6 else 'multi'
     app = create_app()
     with app.app_context():
-        from app.camera_traps import report_ct, report_kit as rk
+        from app.camera_traps import report_ct, report_kit as rk, report_todo
         from app.camera_traps.database import get_ct_engine
         from app.camera_traps.routes import DOMESTIC_SPECIES_IDS
         from app.models import Institution
@@ -47,6 +47,9 @@ def main():
                     conn, inst_id, start, end, report, exclude_species_ids=DOMESTIC_SPECIES_IDS,
                     first_year=int(mode) if mode.isdigit() else None)
                 print('comparison: %.1fs' % (time.time() - t0), 'yes' if comparison else 'nothing to compare')
+            t0 = time.time()
+            report_ct.collect_not_found(conn, report, comparison, DOMESTIC_SPECIES_IDS)
+            print('species not found: %.1fs, %d' % (time.time() - t0, len(report['not_found'])))
         os.makedirs('logs', exist_ok=True)
         out = f"logs/ct_report_{inst.code}_{start}_{end}_{'multiyear' if comparison else 'single'}_{lang}.docx"
         tiles = rk.TileFetcher(os.path.join(app.instance_path, 'report_tiles'),
@@ -56,6 +59,10 @@ def main():
                              start=start, end=end, boundary=boundary, boundary_name=name,
                              tiles=tiles, comparison=comparison, compare_requested=mode != 'single')
         print('docx: %.1fs, tiles failed: %s ->' % (time.time() - t1, tiles.failed), out)
+        todo = f"logs/ct_todo_{inst.code}_{start}_{end}_{'multiyear' if comparison else 'single'}_{lang}.docx"
+        report_todo.write_docx(report, todo, lang=lang, institution_name=inst.name_uk, start=start, end=end,
+                               boundary=boundary, comparison=comparison)
+        print('to do ->', todo)
 
 
 if __name__ == '__main__':
