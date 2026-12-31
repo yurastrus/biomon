@@ -57,7 +57,11 @@ def test_style_is_grey_and_readable_in_black_and_white():
         return r
     source = (_root() / CT / 'report_figures.py').read_text(encoding='utf-8')
     for color in re.findall(r"'(#[0-9A-Fa-f]{6})'", source):
-        level(color)
+        if color != rf.MARKER:      # the circles on maps are the only colour
+            level(color)
+    r, g, b = (int(rf.MARKER[i:i + 2], 16) for i in (1, 3, 5))
+    printed = 0.299 * r + 0.587 * g + 0.114 * b
+    assert level(rf.WATER_FILL) - printed > 100         # clear of the ponds without colour too
     assert level(rf.PAST) - level(rf.SPECIES) > 80      # report year against earlier years
 
 
@@ -130,6 +134,27 @@ def test_map_without_network_still_has_boundary_and_points(tmp_path, lang):
          patch('requests.get', side_effect=AssertionError('network')):
         img = _open(_map(rk.TileFetcher(str(tmp_path), 't', enabled=False), lang=lang))
     assert min(img.tobytes()) < 40
+
+
+def test_only_map_circles_are_coloured_and_have_a_halo(tmp_path):
+    def coloured(picture):
+        rgb = Image.open(picture).convert('RGB')
+        return sum(n for n, (r, g, b) in rgb.getcolors(1 << 24) if max(r, g, b) - min(r, g, b) > 40)
+    off = rk.TileFetcher(str(tmp_path), 't', enabled=False)
+    assert coloured(_map(off)) > 1000
+    page = Image.open(_map(off)).convert('RGB')
+    assert page.getpixel((3, page.height - 3)) == (255, 255, 255)      # as white as the paper
+    assert tuple(int(rf.MARKER[i:i + 2], 16) for i in (1, 3, 5)) in {c for _n, c in page.getcolors(1 << 24)}
+    assert coloured(rf.bars_by_name(['Вовк'], [3], 'Реєстрацій')) == 0
+    # A circle on the boundary line: walking left from its centre, white follows the circle before the line.
+    lon, lat = PARK.bounds[0], (PARK.bounds[1] + PARK.bounds[3]) / 2
+    img = Image.open(rf.draw_map(13, _extent(), tiles=off, boundary=PARK, points=[(lon, lat, 50)])).convert('RGB')
+    red = [(x, y) for y in range(int(img.height * .8)) for x in range(img.width)
+           if img.getpixel((x, y))[0] > 180 and img.getpixel((x, y))[1] < 80]
+    cx = sum(x for x, _y in red) // len(red)
+    top = min(y for _x, y in red)
+    column = [img.getpixel((cx, y))[1] for y in range(top - 12, top)]
+    assert max(column) > 240 and min(column) < 60
 
 
 ELEMENTS = [

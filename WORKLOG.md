@@ -3,6 +3,16 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-31: report maps, red circles with a white halo (CT and PAM)
+
+- The owner could not make out the grey circles among the grey ponds and the black boundary. Of four trials (current, black, grey with outline,
+  red, each with a halo) they chose red: `MARKER` #D62839, opaque, thin black outline, 1.3 pt white halo; it prints as a dark grey (level about 96
+  against 217 of the ponds). Charts stay grey. Map PNGs now carry a palette (greys and tints of the red), built without Pillow's `quantize`, which
+  turned the white of the page into 252.
+- Tests: 182 passed (figures, CT and PAM reports). Reports rendered from saved data and looked at page by page. Committed locally, not deployed.
+- Open: Roztochya recorders run on Kyiv winter time (UTC+2) while file-name time is read as UTC, so hours in the PAM report are 2 h late there;
+  the clocks of the other institutions are unknown. Waits for the owner's go-ahead.
+
 ## 2026-12-31: agreement signing windows extended by 14 days (data change, no code)
 
 - On the owner's request `agreement_deadlines.deadline` was moved by 14 days for the 53 people whose window closed on 01.01.2027: 471 rows to
