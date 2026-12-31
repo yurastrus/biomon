@@ -67,7 +67,7 @@ def test_write_docx(tmp_path, lang):
     doc = Document(str(out))
     text = '\n'.join(p.text for p in doc.paragraphs)
     t = report_pam.T[lang]
-    for key in ('h_summary', 'h_effort', 'h_species', 'h_redbook', 'h_maps', 'h_season', 'h_diel'):
+    for key in ('h_summary', 'h_effort', 'h_species', 'h_redbook', 'h_distribution', 'h_activity'):
         assert t[key] in text
     assert '0.70' in text
     cells = '\n'.join(c.text for tb in doc.tables for row in tb.rows for c in row.cells)
@@ -216,7 +216,7 @@ def test_job_passes_threshold_and_species_rule(app, auth_client, insts, store):
             assert cl.get(f'{BASE}/api/report/status/{job}').get_json()['status'] == 'done'
             dl = cl.get(f'{BASE}/api/report/download/{job}')
             assert dl.status_code == 200
-            assert 'PAM_report_TST_2026-04-01_2026-06-30.docx' in dl.headers['Content-Disposition']
+            assert 'PAM_report_TST_2026-04-01_2026-06-30_single_period.docx' in dl.headers['Content-Disposition']
     finally:
         app.config.pop('REPORT_BASEMAP', None)
     assert seen['threshold'] == 1.0           # clamped to the slider range
@@ -331,7 +331,7 @@ def test_start_verified_only(app, auth_client, insts, store):
             assert seen['min_detections'] == 5 and seen['exact_coords'] is True
             job = r.get_json()['job_id']
             dl = cl.get(f'{BASE}/api/report/download/{job}')
-            assert '_verified.docx' in dl.headers['Content-Disposition']
+            assert '_verified_single_period.docx' in dl.headers['Content-Disposition']
     finally:
         app.config.pop('REPORT_BASEMAP', None)
 
@@ -411,7 +411,7 @@ def test_docx_red_book_section_first_and_minimum_named(tmp_path):
                           tiles=rk.TileFetcher(str(tmp_path), 't', enabled=False))
     paras = [p.text for p in Document(str(out)).paragraphs]
     t = report_pam.T['uk']
-    assert paras.index(t['h_redbook']) < paras.index(t['h_species']) < paras.index(t['h_maps'])
+    assert paras.index(t['h_redbook']) < paras.index(t['h_species']) < paras.index(t['h_distribution'])
     assert t['rule_min'].format(n=7) in paras and t['rule_blur'].format(m=100) in paras
     maps = [p for p in paras if 'детекційні доби по локаціях' in p]
     assert 'Strix aluco' in maps[0]

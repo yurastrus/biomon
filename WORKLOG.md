@@ -3,6 +3,21 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-31: PAM report, stage 1: common layout, distances, share of locations, comparison with earlier years
+
+- User's task (relayed by the monitoring-programme session, PAM only). New `report_metrics.py` (pure rules) and `report_compare.py` (SQL + tables),
+  DOCX restructured under one Heading 1, column order agreed with the camera-trap report session. Rules in `app/pam/README.md` and `REPORT_FORMAT.md`.
+- User's decisions: a verified-only report lists confirmed species but takes yearly numbers from automatic detections; Red Data Book species
+  need a confirmed detection even in the automatic mode; the minimum has to be reached in one year only.
+- Found on real data: RSNR 2026 was never run through FrogNET (6,352 / 35,220 / 76,524 amphibian detections in 2023 / 2024 / 2025, none in 2026).
+  A plain comparison printed "0, lower" for every frog. Such years now show a dash and the report names the missing classifier.
+- A bootstrap of zero detections gives the interval [0, 0], which made any absence "lower"; the upper bound is now 3 / effort.
+- Checked: samples RSNR 2026 (verified and automatic, with comparison) and Jun-Sep 2026 in English with shifted points, rendered by Word;
+  a run through the page as an analyst; merge of the PAM report into a camera-trap report in Word (range copied without the title page, fields
+  updated): tables 6-11, figures 21-29, references follow. pam_db was only read.
+- Tests: `tests/test_pam_report_compare.py` (33). PAM set with manager-scope and CT report tests: 1471 passed, 2 failed (`test_pam_audio_worker` species list, failing before this work).
+- Not deployed. Next: stage 2 (per-species threshold, arrival and vocal-activity dates, short text per species, separate "Що доробити" file).
+
 ## 2026-12-31: PAM report: minimum detections, open to analysts and managers, Red Data Book species first
 
 - `/pam/report` has a slider "Мінімум детекцій виду", 1 to 100, default 5 (user's request). The unit is a detection, not a detection day:
