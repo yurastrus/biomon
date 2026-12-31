@@ -3,6 +3,17 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-31: CT report deployed to biomon and myproject
+
+- Approved by the owner. shared-ct 8c0e876, biomon 3409dd5, myproject 30ab207; both apps reloaded with HUP at 18:14 UTC. No init script.
+- **shared-pam was left at c9ab0e9 on the biomon server on purpose** (`git status` there shows `M app/pam`): the approval covered the CT
+  report, while the newer PAM code also opens the PAM report to analysts and managers. To deploy it: `git submodule update app/pam` and HUP.
+- myproject also received two earlier shared-ct commits (/identify: AI filter counters), already live on biomon.
+- Checked on the server as admin before the reload: page, /identify and its API, a real RSNR 2026 report and the to-do file downloaded in
+  both apps (16 s each); a manager and an anonymous visitor are redirected. After the reload both sites answer, no errors in the journal.
+- Full biomon suite after the merge: 4059 passed, 5 failed, none in CT. Two (`test_pam_audio_worker.py`, BirdNET species list, 492 against
+  493) also fail on master; three PAM hub tests fail only in a worktree without `.env`. myproject: 235 passed.
+
 ## 2026-12-31: CT report, second stage: non-native, groups, lost days, species not found, "to do" file
 
 - Approved by the owner after the first stage. Rules: `app/camera_traps/REPORT_FORMAT.md`, section "Second stage".
