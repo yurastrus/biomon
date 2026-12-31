@@ -16,7 +16,12 @@
   BirdNET-type scores. BirdNET and FrogNET both write `confidence` and are covered, also through Raven tables (species by English name).
 - Rows without a confidence are kept in both modes, as before. The season of a species is not applied (owner's decision).
 - Checked in a browser with real imports into a throwaway PostgreSQL (`scripts/pam_import_ui_harness.py`, port 5095), 1200 and 375 px, uk and en.
-- Not deployed. Deploy: `shared-pam`, then the pointer in biomon; no database change.
+- Same day, owner's request: "Версія BirdNET" is preselected as BirdNET 3.0, analyzer 3.0.0, on the page and in the API when the form sends
+  no version (`classifier_versions.IMPORT_DEFAULT`). The class default for scripts stays 2.4. Files with `model` and `analyzer_version`
+  columns keep their own version (FrogNET CSVs, tested); a file with `model` alone takes the choice of the form, as before. The hint now
+  says to choose 2.4 for files made by 2.4: labelled 3.0, their scores would replace the existing ones.
+- Full test suite before the merge: only the two failures named below. Three hub tests need a reachable pam_db, and long runs lose the
+  in-memory SQLite (4 random failures); all passed when run again. Deploy: `shared-pam`, then the pointer in biomon; no database change.
 - Seen, not fixed: two tests in `test_pam_audio_worker.py` expect 493 species in the server list, which has 492 since Pavo cristatus was removed.
 
 ## 2026-12-30: /identify: AI filter counts refresh when the list is opened

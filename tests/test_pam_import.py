@@ -1180,6 +1180,19 @@ class TestPAMImportPage(PamImportRouteBase):
         self.assertIn('value="1" data-species-thresholds="1"', html)
         self.assertIn('value="2" data-species-thresholds="0"', html)
 
+    def test_birdnet_3_is_the_preselected_version(self):
+        self._login(self.manager.id)
+        rows = [(1, 'BirdNET', '2.4', ''), (2, 'BirdNET', '2.4', '3.0.0'), (3, 'BirdNET', '3.0', '3.0.0'),
+                (4, 'FrogNET', '3', ''), (5, 'BirdNET', '3.1', '3.1.0')]
+        conn = MagicMock()
+        conn.execute.side_effect = lambda sql, *a: (
+            iter(rows) if 'FROM classifiers' in str(sql) else MagicMock(fetchall=lambda: []))
+        with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
+            html = self.client.get('/uk/pam/import').get_data(as_text=True)
+        select = html.split('id="classifier-select"')[1].split('</select>')[0]
+        self.assertEqual(select.count(' selected'), 1)
+        self.assertIn('<option value="3" selected>', select)
+
     def test_model_dropdown_query_excludes_disabled_models(self):
         """The page must not offer a model that cannot store scores.
 
@@ -1350,6 +1363,11 @@ class TestPAMImportAPI(PamImportRouteBase):
             resp, mock_cls = self._post_mode(**fields)
             self.assertEqual(resp.status_code, 200, fields)
             self.assertEqual(mock_cls.call_args.kwargs['threshold_mode'], used, fields)
+
+    def test_without_a_version_the_server_takes_birdnet_3_like_the_page(self):
+        _resp, mock_cls = self._post_mode()
+        self.assertEqual(mock_cls.call_args.kwargs['classifier'], ('BirdNET', '3.0', '3.0.0'))
+        self.assertEqual(_make_processor().classifier, ('BirdNET', '2.4', ''))      # scripts: unchanged
 
     def test_unknown_threshold_mode_returns_400(self):
         resp, mock_cls = self._post_mode(threshold_mode='auto')

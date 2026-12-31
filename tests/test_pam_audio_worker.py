@@ -381,6 +381,13 @@ def test_version_chosen_in_the_form_is_used_only_without_columns(app, env):
     assert sorted(v[1] for v in detections(env).values()) == ['BirdNET 2.4 3.0.0', 'BirdNET 3.0 3.0.0']
 
 
+@pytest.mark.integration
+def test_a_frognet_file_keeps_its_name_when_the_page_default_is_birdnet_3(app, env):
+    imported(env, 'A_20260501_050000.flac', [('Hyla orientalis', 0, .95)], ('FrogNET_v.3_26052025', '3.0.0'),
+             classifier=aw.cv.IMPORT_DEFAULT)
+    assert [v[1] for v in detections(env).values()] == ['FrogNET 3 3.0.0']
+
+
 @pytest.fixture
 def frogs(app, tmp_path):
     folder = tmp_path / 'FrogNET_v.3'
