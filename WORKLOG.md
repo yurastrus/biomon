@@ -14,6 +14,8 @@
 - Exact places of people are still not printed: the owner has not answered.
 - Checked: 94 report tests and the other camera-trap tests (1453 passed, 26 skipped); PAM and the rest of the suite not run. Real data
   read only: RSNR, SHNNP, institution 11 (English). DOCX opened in Word, page in the browser with both downloads.
+- Merge repeated with the new PAM layout (shared-pam e682414), Word Insert File, both orders: 27 tables, 49 figures, 14 references, all
+  right after one field update; each report is one chapter (1.1-1.12 and 2.1-2.7). Clipboard paste still not tried on this side.
 - No database change, no new package. Not pushed, not deployed.
 
 ## 2026-12-31: CT report: past years, distances between locations, layout that merges with the PAM report
