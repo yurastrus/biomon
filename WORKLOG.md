@@ -22,6 +22,9 @@
   says to choose 2.4 for files made by 2.4: labelled 3.0, their scores would replace the existing ones.
 - Full test suite before the merge: only the two failures named below. Three hub tests need a reachable pam_db, and long runs lose the
   in-memory SQLite (4 random failures); all passed when run again. Deploy: `shared-pam`, then the pointer in biomon; no database change.
+- Deployed 2026-12-31 in two steps (pull + HUP): biomon `fab8f0e` / shared-pam `b8a6d5a` (thresholds), then `3fb95e9` / `c9ab0e9` (BirdNET 3.0
+  default, 11:22 UTC). Site answers 200; the server's class accepts `threshold_mode='species'`, its default is `'single'`. The import page behind
+  the login was not opened on production: the test-client login was redirected to the login page.
 - Seen, not fixed: two tests in `test_pam_audio_worker.py` expect 493 species in the server list, which has 492 since Pavo cristatus was removed.
 
 ## 2026-12-30: /identify: AI filter counts refresh when the list is opened
