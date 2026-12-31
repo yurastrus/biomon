@@ -22,8 +22,31 @@ from unittest.mock import MagicMock, patch
 
 
 # ── env vars must be set BEFORE importing app ────────────────────────────────
-os.environ.setdefault('DATABASE_URL', 'sqlite:///:memory:')
+# Assigned, never setdefault: with the real .env exported in the shell setdefault kept the
+# PRODUCTION address, and db.drop_all() below dropped the live tables (2026-12-31).
+os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
 os.environ.setdefault('SECRET_KEY', 'test-secret')
+
+
+def _refuse_real_database(url):
+    """create_all/drop_all may only ever touch the in-memory SQLite database."""
+    if url.get_backend_name() != 'sqlite' or url.database not in (None, '', ':memory:'):
+        pytest.exit(f'Tests must not run on a real database ({url.get_backend_name()}, {url.host})', returncode=3)
+
+
+def _guard_schema_changes():
+    """Check every db.create_all()/db.drop_all(), also of the test files with an app of their own."""
+    from flask_sqlalchemy import SQLAlchemy
+    original = SQLAlchemy._call_for_binds
+
+    def guarded(self, bind_key, op_name):
+        for engine in self.engines.values():
+            _refuse_real_database(engine.url)
+        return original(self, bind_key, op_name)
+    SQLAlchemy._call_for_binds = guarded
+
+
+_guard_schema_changes()
 
 
 @pytest.fixture(scope='session')

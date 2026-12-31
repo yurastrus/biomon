@@ -3,6 +3,36 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-31: INCIDENT: a test run dropped the live main database; restored from the nightly dump
+
+- **What:** about 18:54-19:00 UTC an agent session exported the real `.env` into the shell and started pytest. `DATABASE_URL` is a tunnel to
+  production, `tests/conftest.py` used `setdefault`, so the fixtures ran `create_all`/`drop_all` on `biomon_project_db`. 20 of 21 tables were gone
+  (only `alembic_version` stayed), the site answered 500. ct_db, pam_db, geodata and sdm_db were not touched (no row stamped in that window).
+- **Restored** 19:37 UTC with the owner's approval from `biomon_project_db_backup_20261231_023001.sql.gz` in one transaction. Row counts of all 21 tables
+  equal the dump, 32 foreign keys, sequences and grants are back; pages answer 200, no errors in the log afterwards.
+- **Possibly lost:** changes in this database between 02:38 and 18:54 UTC (accounts, roles, signatures, instructions). None seen in the application log,
+  but it does not record everything, and the nginx log needs sudo. No WAL archive exists.
+- Copies kept in `/home/yura/backups/manual/biomon_main_incident_20261231` on the server.
+- **Guard:** `tests/conftest.py` now assigns the in-memory address and stops the run when any `create_all`/`drop_all` would reach another database
+  (`tests/test_conftest_guard.py`). Branches and checkouts without this commit are not protected yet.
+
+## 2026-12-31: one publication-level look for the CT and PAM reports; CT report open to analysts and managers
+
+- `report_figures.py` draws every map and chart, an identical copy in shared-ct and shared-pam. Rules: `REPORT_FORMAT.md`, "Figures".
+  Black and grey only and maps in the manner of the Roztochya Chronicle generator, both at the owner's request.
+- Rejected: colour per group (lost in black-and-white print), several species in one frame, forest compartments on maps (only RSNR has them in geodata).
+- New external request at build time: OpenStreetMap vectors from Overpass (only the rounded map frame), cached a year; falls back to tiles, then to white.
+- PAM: species texts first, then maps two to a page (36 to 31 pages); long tables repeat their header.
+- Access: the CT report now follows the PAM rule (analyst, manager, admin; own institutions; exact coordinates only for admin and managers of the
+  institution). Page, preview, start, status, both downloads and hub card are tested for allowed, refused and anonymous users in both modules.
+- Checked: 7 reports on real data (RSNR with and without comparison, SHNNP, YNNP), every page looked at; both merge orders in Word, 64 pages,
+  numbering and references right; long names, 24 months, no network. Databases were only read for this.
+- Tests: whole suite 4146 passed, 5 failed, all known before: two in `test_pam_audio_worker` (species list), three PAM hub tests that need `.env` in a worktree.
+- Not run in myproject; the check for a host without a role hierarchy is a unit test only.
+- Noticed, not changed: the hour-of-day charts of PAM look 2-3 h late (day birds active about 7-23 h). File-name time is read as UTC; the owner must
+  confirm whether the recorders run on UTC or on local time.
+- State: committed locally, not merged, pushed or deployed. No tables, no packages.
+
 ## 2026-12-31: PAM report, stage 2: own thresholds, arrival dates, text per species, "Що доробити" file
 
 - New in shared-pam: `report_thresholds.py`, `report_phenology.py`, `report_todo.py`. Rules in `app/pam/README.md`.

@@ -39,7 +39,7 @@ def test_summary_applies_threshold():
     assert f['recorder_days'] == 65 and f['hours'] == round(65 * 360 / 60)
     # robin 4 days, chaffinch 1 (0.95 kept, 0.90 dropped), owl 0.75 dropped
     assert f['n_records'] == 5 and f['n_species'] == 2
-    assert f['threshold'] == '0.95'
+    assert f['threshold'] == 0.95
     low = make_report(0.70)['facts']
     assert low['n_records'] == 7 and low['n_species'] == 3 and low['n_redbook'] == 1
 
@@ -124,6 +124,35 @@ def test_page_closed_below_analyst(auth_client, insts, role):
     assert cl.get(f'{BASE}/api/report/verified-count?institution_id=5&period=year&year=2026'
                   ).status_code == 403
     assert '/pam/report' not in cl.get(BASE).get_data(as_text=True)
+
+
+GETS = ['report', 'api/report/options?institution_id=5', 'api/report/locations?institution_id=5',
+        'api/report/status/' + 'a' * 32, 'api/report/download/' + 'a' * 32,
+        'api/report/download/' + 'a' * 32 + '?file=todo']
+
+
+@pytest.mark.parametrize('role', ['pam_verifier', 'ct_verifier', 'viewer', None])
+def test_everything_closed_below_analyst(client, auth_client, insts, store, role):
+    """The same list of roles as in the CT report; anonymous users go to the login page."""
+    cl = auth_client(role=role) if role else client
+    code = 403 if role else 302
+    for path in GETS:
+        assert cl.get(f'{BASE}/{path}').status_code == code, path
+    with patch.object(report_routes.rk, 'run_job') as run:
+        assert cl.post(f'{BASE}/api/report/start', data={'institution_id': 5, 'period': 'year', 'year': '2026',
+                                                         'boundary_mode': 'none'}).status_code == code
+    run.assert_not_called()
+
+
+@pytest.mark.parametrize('role', ['manager', 'analyst'])
+def test_foreign_institution_is_refused_in_edited_requests(auth_client, insts, store, role):
+    cl = auth_client(role=role)
+    with patch.object(report_routes.rk, 'run_job') as run:
+        assert cl.post(f'{BASE}/api/report/start', data={'institution_id': 6, 'period': 'year', 'year': '2026',
+                                                         'boundary_mode': 'none'}).status_code == 403
+        for path in ('options', 'locations'):
+            assert cl.get(f'{BASE}/api/report/{path}?institution_id=6').status_code == 403
+    run.assert_not_called()
 
 
 def _user(role, seen=(), managed=()):

@@ -4,7 +4,7 @@
 * report_ct.py: the pure summary and the DOCX writer (no network: tiles off);
 * report_compare.py: distances, year windows, matched points, intervals;
 * report_extra.py, report_todo.py: groups, lost days, species not found, the "to do" file;
-* report_routes.py: admin-only access, validation, job lifecycle, ownership.
+* report_routes.py: access from analyst up, own institutions only, validation, job lifecycle, ownership.
 
 The database layer (PostgreSQL-only SQL in gap_analysis.fetch_gap_data) is not
 exercised here; it is checked on the real data with scripts/preview_ct_report.py.
@@ -750,32 +750,135 @@ def sync_jobs(app):
     app.config.pop('REPORT_BASEMAP', None)
 
 
-def test_page_admin_only(auth_client, institution, no_geodata):
-    assert report_routes.REPORT_MIN_ROLE == 'admin'
-    resp = auth_client(role='admin').get(f'{BASE}/report')
-    assert resp.status_code == 200
-    assert b'rep-form' in resp.data
+ALLOWED = ['admin', 'manager', 'analyst']
+REFUSED = ['ct_verifier', 'pam_verifier', 'viewer']
+
+
+@pytest.fixture
+def login(auth_client, db_session, institution):
+    """A client of ``role`` with camera-trap access to ``institution`` (and its management on request)."""
+    from app.models import User, UserInstitution
+
+    def make(role, manage=False):
+        cl = auth_client(role=role, username=f'u_{role}')
+        user = User.query.filter_by(username=f'u_{role}').one()
+        user.institution_links.append(UserInstitution(
+            institution_id=institution.id, can_view_ct=True, can_view_pam=False,
+            can_manage_ct=manage, can_manage_pam=False))
+        db_session.commit()
+        return cl
+    return make
+
+
+@pytest.fixture
+def foreign(db_session):
+    from app.models import Institution
+    inst = Institution(name_uk='Чужий парк', name_en='Foreign park', code='FP')
+    db_session.add(inst)
+    db_session.commit()
+    return inst
+
+
+@pytest.mark.parametrize('role', ALLOWED)
+def test_page_open_from_analyst(login, foreign, no_geodata, role):
+    """The same rule as in the PAM report; below admin only the own institutions are offered."""
+    assert report_routes.REPORT_MIN_ROLE == 'analyst'
+    resp = login(role).get(f'{BASE}/report')
+    assert resp.status_code == 200 and b'rep-form' in resp.data
+    assert 'Тестовий парк'.encode() in resp.data
+    assert ('Чужий парк'.encode() in resp.data) == (role == 'admin')
     # without geodata the list is gone, the KML upload is the default
     assert b'id="rep-ref"' not in resp.data
 
 
-def test_page_closed_to_manager(auth_client, institution):
-    resp = auth_client(role='manager', manages=True).get(f'{BASE}/report')
-    assert resp.status_code == 302
+GETS = ['report', 'api/report/options?institution_id=1', 'api/report/locations?institution_id=1',
+        'api/report/compare-years?institution_id=1&period=year&year=2026', 'api/report/boundaries/search?q=park',
+        'api/report/boundaries/preview?ref=x', 'api/report/status/' + 'a' * 32,
+        'api/report/download/' + 'a' * 32, 'api/report/download/' + 'a' * 32 + '?file=todo']
+
+
+@pytest.mark.parametrize('role', REFUSED)
+def test_everything_closed_below_analyst(login, institution, store, role):
+    cl = login(role)
+    for path in GETS:
+        resp = cl.get(f'{BASE}/{path}')
+        assert resp.status_code == 302, path          # the CT decorator redirects, the PAM one answers 403
+    with patch.object(report_routes.rk, 'run_job') as run:
+        assert _start(cl, institution.id).status_code == 302
+    run.assert_not_called()
+
+
+def test_everything_closed_to_anonymous(client, institution, store):
+    for path in GETS:
+        resp = client.get(f'{BASE}/{path}')
+        assert resp.status_code == 302 and 'login' in resp.headers['Location'], path
+    with patch.object(report_routes.rk, 'run_job') as run:
+        assert _start(client, institution.id).status_code == 302
+    run.assert_not_called()
+
+
+@pytest.mark.parametrize('role', ['manager', 'analyst'])
+def test_foreign_institution_is_refused_in_edited_requests(login, foreign, store, no_geodata, role):
+    cl = login(role, manage=role == 'manager')
+    with patch.object(report_routes, 'get_ct_engine', return_value=MagicMock()) as engine, \
+         patch.object(report_routes.rk, 'run_job') as run:
+        assert _start(cl, foreign.id).status_code == 403
+        for path in ('options', 'locations', 'compare-years'):
+            assert cl.get(f'{BASE}/api/report/{path}?institution_id={foreign.id}').status_code == 403
+    run.assert_not_called()
+    engine.assert_not_called()
+
+
+@pytest.mark.parametrize('role, manage, exact', [('admin', False, True), ('manager', True, True),
+                                                 ('manager', False, False), ('analyst', False, False)])
+def test_whole_way_and_exact_places_only_for_managers(login, institution, store, sync_jobs, no_geodata,
+                                                      role, manage, exact):
+    cl = login(role, manage=manage)
+    # The invented report has no input for the to-do file; its content has tests of its own.
+    with patch.object(report_routes.report_todo, 'write_docx',
+                      side_effect=lambda report, path, **kw: Document().save(path)):
+        resp = _start(cl, institution.id)
+    assert resp.status_code == 202
+    assert report_routes.report_ct.collect.call_args.kwargs['exact'] is exact
+    assert report_routes.report_ct.collect_comparison.call_args.kwargs['exact'] is exact
+    job = resp.get_json()['job_id']
+    assert cl.get(f'{BASE}/api/report/status/{job}').get_json()['status'] == 'done'
+    for file in ('', '?file=todo'):
+        assert cl.get(f'{BASE}/api/report/download/{job}{file}').status_code == 200
+
+
+@pytest.mark.parametrize('role, manage, expected', [('manager', True, (49.0, 24.0)), ('analyst', False, (49.5, 24.5))])
+def test_preview_points_are_shifted_for_non_managers(login, institution, role, manage, expected):
+    row = MagicMock(latitude=49.0, longitude=24.0, latitude_public=49.5, longitude_public=24.5)
+    row.name = 'L1'
+    engine = MagicMock()
+    engine.connect.return_value.__enter__.return_value.execute.return_value.fetchall.return_value = [row]
+    with patch.object(report_routes, 'get_ct_engine', return_value=engine):
+        resp = login(role, manage).get(f'{BASE}/api/report/locations?institution_id={institution.id}')
+    loc = resp.get_json()['locations'][0]
+    assert (loc['lat'], loc['lon']) == expected
+
+
+def _user(*roles, seen=()):
+    """Exact role match, as in a host without a role hierarchy (myproject)."""
+    u = MagicMock(is_authenticated=True)
+    u.has_role.side_effect = lambda *r: bool(set(roles) & set(r))
+    u.allowed_institution_ids.side_effect = lambda m: list(seen)
+    return u
+
+
+def test_hub_card_follows_role_and_institutions():
+    assert report_routes.can_open_report(_user('admin'))
+    assert report_routes.can_open_report(_user('manager', seen=[5]))
+    assert report_routes.can_open_report(_user('analyst', seen=[5]))
+    assert not report_routes.can_open_report(_user('analyst'))
+    assert not report_routes.can_open_report(_user('ct_verifier', seen=[5]))
+    assert not report_routes.can_open_report(MagicMock(is_authenticated=False))
 
 
 def test_page_needs_login(client):
     resp = client.get(f'{BASE}/report')
     assert resp.status_code == 302 and 'login' in resp.headers['Location']
-
-
-def test_manager_sees_only_managed_institutions(auth_client, institution, monkeypatch, no_geodata):
-    """Once the role is lowered, a manager is offered only what they manage."""
-    monkeypatch.setattr(report_routes, 'REPORT_MIN_ROLE', 'manager')
-    resp = auth_client(role='manager', manages=True, username='mgr').get(f'{BASE}/report')
-    assert resp.status_code == 200
-    assert 'Установа mgr'.encode() in resp.data
-    assert 'Тестовий парк'.encode() not in resp.data
 
 
 def _start(cl, inst_id, **extra):
