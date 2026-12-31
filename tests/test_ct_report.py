@@ -2,6 +2,7 @@
 
 * report_kit.py: KML parsing, boundary matching and refs, map extent, jobs;
 * report_ct.py: the pure summary and the DOCX writer (no network: tiles off);
+* report_compare.py: distances, year windows, matched points, intervals;
 * report_routes.py: admin-only access, validation, job lifecycle, ownership.
 
 The database layer (PostgreSQL-only SQL in gap_analysis.fetch_gap_data) is not
@@ -12,13 +13,14 @@ Run:
 """
 import io
 import zipfile
-from datetime import date
+from datetime import date, timedelta
 from unittest.mock import MagicMock, patch
 
 import pytest
 from docx import Document
 from shapely.geometry import Polygon, box
 
+from app.camera_traps import gap_analysis as ga, report_compare as rc
 from app.camera_traps import report_ct, report_kit as rk, report_routes
 from tests.test_ct_gap_analysis import make_data
 
@@ -266,7 +268,7 @@ def test_write_docx(tmp_path, lang):
     doc = Document(str(out))
     text = '\n'.join(p.text for p in doc.paragraphs)
     t = report_ct.T[lang]
-    for key in ('h_summary', 'h_effort', 'h_species', 'h_redbook', 'h_maps', 'h_season', 'h_diel'):
+    for key in ('h_summary', 'h_effort', 'h_species', 'h_redbook', 'h_maps', 'h_activity', 'h_presence', 'h_main'):
         assert t[key] in text
     assert 'Lynx lynx' in '\n'.join(c.text for tb in doc.tables for row in tb.rows for c in row.cells)
     assert len(doc.inline_shapes) >= 5      # effort map, month chart, top chart, maps...
@@ -274,7 +276,6 @@ def test_write_docx(tmp_path, lang):
 
 
 def test_write_docx_empty_period(tmp_path):
-    from app.camera_traps import gap_analysis as ga
     rep = report_ct.summarize(ga.GapData(), {}, {}, 0, 0)
     out = tmp_path / 'e.docx'
     report_ct.write_docx(rep, str(out), lang='uk', institution_name='X', start=date(2026, 1, 1),
@@ -350,12 +351,12 @@ def test_table_and_figure_numbers_are_seq_fields(tmp_path, lang, tab, fig):
 
 def test_species_table_systematic_with_italic_latin_and_red_book_in_red(tmp_path):
     doc = _write(tmp_path)
-    table = next(tb for tb in doc.tables if len(tb.columns) > 2 and tb.rows[0].cells[2].text == 'Латинська назва')
-    latin = [r.cells[2].text for r in table.rows[1:] if r.cells[2].text]
+    table = next(tb for tb in doc.tables if len(tb.columns) == 9 and tb.rows[0].cells[1].text == 'Латинська назва')
+    latin = [r.cells[1].text for r in table.rows[1:] if r.cells[1].text]
     # by records the roe deer comes first; systematically Carnivora precede Artiodactyla
     assert latin == ['Vulpes vulpes', 'Lynx lynx', 'Capreolus capreolus']
     for row in table.rows[1:]:
-        cell = row.cells[2]
+        cell = row.cells[1]
         if cell.text:
             assert all(r.italic for r in cell.paragraphs[0].runs if r.text.strip())
         if cell.text == 'Lynx lynx':
@@ -386,6 +387,323 @@ def test_italic_and_red_names_inside_prose():
     assert ('Lynx lynx', True, True) in runs
     assert ('рись', False, True) in runs
     assert not any(t.startswith('Lynx lynxx') and it for t, it, _ in runs)
+
+
+# ─── Mergeable layout ─────────────────────────────────────────────────────────
+
+def test_one_heading_1_and_title_on_its_own_page(tmp_path):
+    doc = _write(tmp_path)
+    levels = [p.style.name for p in doc.paragraphs if p.style.name.startswith('Heading')]
+    assert levels[0] == 'Heading 1' and levels.count('Heading 1') == 1
+    first = next(i for i, p in enumerate(doc.paragraphs) if p.style.name == 'Heading 1')
+    assert 'w:type="page"' in doc.paragraphs[first - 1]._p.xml
+    assert report_ct.T['uk']['title'] == doc.paragraphs[0].text
+
+
+def test_references_are_fields_to_existing_prefixed_bookmarks(tmp_path):
+    doc = _write(tmp_path)
+    xml = doc.element.xml
+    import re
+    names = re.findall(r'<w:bookmarkStart [^>]*w:name="([^"]+)"', xml)
+    refs = re.findall(r'> REF (\w+) \\h <', xml)
+    assert refs and set(refs) <= set(names)
+    assert len(names) == len(set(names)) and all(n.startswith('ct_') for n in names)
+    text = '\n'.join(p.text for p in doc.paragraphs)
+    assert '?' not in text and '[[' not in text
+
+
+def test_reference_shows_the_number_of_a_later_table_and_unknown_key_fails(tmp_path):
+    w = rk.DocxWriter()
+    p = w.para('див. табл. [[b]]')
+    w.table('A', ['x'], [('1',)], key='a')
+    w.table('B', ['x'], [('1',)], key='b')
+    w.save(str(tmp_path / 'x.docx'))
+    assert p.text == 'див. табл. 2'
+    w.para('[[nope]]')
+    with pytest.raises(ValueError, match='nope'):
+        w.save(str(tmp_path / 'y.docx'))
+    with pytest.raises(ValueError, match='duplicate'):
+        w.table('C', ['x'], [('1',)], key='a')
+
+
+def test_header_row_repeats_and_rows_stay_whole():
+    w = rk.DocxWriter()
+    w.table('A', ['x', 'y'], [('1', '2'), ('3', '4')])
+    rows = w.doc.tables[0].rows
+    assert ['w:tblHeader' in r._tr.xml for r in rows] == [True, False, False]
+    assert all('w:cantSplit' in r._tr.xml for r in rows)
+
+
+def test_species_and_redbook_tables_share_the_leading_columns(tmp_path):
+    doc = _write(tmp_path)
+    lead = report_ct.T['uk']['lead_cols']
+    heads = [[c.text for c in tb.rows[0].cells] for tb in doc.tables]
+    assert sum(h[:7] == lead for h in heads) == 2
+    assert lead[:5] == ['Вид', 'Латинська назва', 'ЧКУ', 'Локацій', 'Частка локацій, %']
+
+
+# ─── Distances ────────────────────────────────────────────────────────────────
+
+LAT_KM = 1 / 111.195          # degrees of latitude in a kilometre on the sphere
+
+
+def _line(*km):
+    return [(50.0 + k * LAT_KM, 24.0) for k in km]
+
+
+def test_distance_stats_nearest_neighbour_and_span():
+    d = rc.distance_stats(_line(0, 1, 4))
+    assert (d['min'], d['max'], d['span']) == pytest.approx((1, 3, 4), abs=0.01)
+    assert d['mean'] == pytest.approx((1 + 1 + 3) / 3, abs=0.01)
+    assert rc.distance_stats(_line(5)) is None and rc.distance_stats([]) is None
+
+
+def test_one_location_is_undefined_in_the_document(tmp_path):
+    rep = make_report()
+    lynx = next(r for r in rep['species'] if r['latin'] == 'Lynx lynx')
+    assert lynx['n_locations'] == 1 and lynx['distances'] is None
+    doc = _write(tmp_path)
+    row = next(r for tb in doc.tables for r in tb.rows if len(r.cells) == 9 and r.cells[1].text == 'Lynx lynx')
+    assert row.cells[5].text == 'не визначається' and row.cells[4].text == '33'
+
+
+def test_imprecise_points_are_left_out_of_distances():
+    data = make_data()
+    before = rc.location_distances(data, [1, 2, 3])
+    data.locations[3]['precise'] = False
+    after = rc.location_distances(data, [1, 2, 3])
+    assert before['n'] == 3 and after['n'] == 2 and after['span'] < before['span']
+
+
+def test_distances_and_coordinates_follow_the_shifted_points():
+    data = make_data()
+    for lid, info in data.locations.items():
+        info.update(lat_pub=50.0 + lid * 0.1, lon_pub=24.0)
+    rep = report_ct.summarize(data, META, {}, 1, 0, exact=False)
+    assert [r['lat'] for r in rep['locations']] == pytest.approx([50.1, 50.2, 50.3])
+    assert rep['network']['span'] == pytest.approx(0.2 * 111.195, rel=1e-3)
+    assert report_ct.summarize(data, META, {}, 1, 0)['network']['span'] != pytest.approx(rep['network']['span'])
+
+
+# ─── Year windows ─────────────────────────────────────────────────────────────
+
+LATER = date(2030, 1, 1)
+
+
+def _spans(windows):
+    return [(w.kind, w.start, w.end, w.label) for w in windows]
+
+
+def test_calendar_year_splits_into_whole_winter_and_summer():
+    assert _spans(rc.base_windows(date(2025, 1, 1), date(2025, 12, 31), LATER)) == [
+        ('cold', date(2024, 11, 1), date(2025, 4, 30), '2024/25'),
+        ('warm', date(2025, 5, 1), date(2025, 10, 31), '2025')]
+
+
+def test_period_inside_one_season_is_kept_as_given():
+    assert _spans(rc.base_windows(date(2025, 12, 1), date(2026, 2, 28), LATER)) == [
+        ('cold', date(2025, 12, 1), date(2026, 2, 28), '2025/26')]
+    assert _spans(rc.base_windows(date(2025, 6, 1), date(2025, 9, 15), LATER)) == [
+        ('warm', date(2025, 6, 1), date(2025, 9, 15), '2025')]
+
+
+def test_short_tail_of_the_other_season_is_dropped():
+    got = rc.base_windows(date(2025, 5, 15), date(2025, 11, 10), LATER)
+    assert _spans(got) == [('warm', date(2025, 5, 15), date(2025, 10, 31), '2025')]
+
+
+def test_running_season_is_cut_at_today_in_every_year():
+    warm = rc.base_windows(date(2026, 1, 1), date(2026, 12, 31), date(2026, 7, 10))[-1]
+    assert warm.end == date(2026, 7, 10)
+    assert rc.past_window(warm, 1).end == date(2025, 7, 10)
+
+
+def test_past_window_crosses_new_year_and_leap_february():
+    w = rc.Window('cold', date(2025, 12, 1), date(2026, 2, 28))
+    past = rc.past_window(w, 2)
+    assert (past.start, past.end, past.label) == (date(2023, 12, 1), date(2024, 2, 29), '2023/24')
+    leap = rc.past_window(rc.Window('cold', date(2023, 12, 1), date(2024, 2, 29)), 1)
+    assert leap.end == date(2023, 2, 28)
+
+
+def test_windows_keep_a_year_without_monitoring_and_ignore_the_other_season():
+    summer = rc.Window('warm', date(2025, 5, 1), date(2025, 10, 31))
+    days = {date(2022, 6, 1), date(2024, 1, 15), date(2025, 7, 1)}    # January is not summer
+    windows, monitored = rc.windows_with_data(summer, days)
+    assert [w.label for w in windows] == ['2022', '2023', '2024', '2025']
+    assert monitored == {'2022', '2025'}
+    windows, _m = rc.windows_with_data(summer, days, first_year=2023)
+    assert [w.label for w in windows] == ['2025']
+
+
+# ─── Matched points ───────────────────────────────────────────────────────────
+
+def test_match_points_same_location_first_then_nearest_one_to_one():
+    now = {1: _line(0)[0], 2: _line(5)[0], 3: _line(9)[0], 4: None}
+    past = {1: _line(0.05)[0], 11: _line(5.09)[0], 12: _line(5.02)[0], 13: _line(9.2)[0], 4: None}
+    # 1 and 4 by id, 2 with the nearer of two candidates, 3 is 200 m away
+    assert rc.match_points(now, past) == [(1, 1), (2, 12), (4, 4)]
+
+
+def _stats(cameras, records, points=None):
+    return {'cameras': cameras, 'camera_days': sum(cameras.values()), 'pending_days': 0, 'months': 3,
+            'records': records, 'species': {}, 'points': points or {lid: None for lid in cameras},
+            'distances': None, 'species_distances': {s: None for s in records}}
+
+
+def test_rate_over_all_and_over_matched_cameras():
+    s = _stats({1: 50, 2: 150}, {10: {1: 5}})
+    assert rc.rate(s, 10) == 2.5 and rc.rate(s, 10, [1]) == 10 and rc.rate(s, 99) == 0
+    assert rc.rate(s, 10, []) is None
+
+
+def test_bootstrap_interval_covers_the_rate_and_needs_cameras_and_records():
+    s = _stats({i: 40 for i in range(12)}, {10: {i: i % 4 for i in range(12) if i % 4}, 11: {}})
+    ci = rc.bootstrap_intervals(s, [10, 11])
+    assert ci[10][0] < rc.rate(s, 10) < ci[10][1]
+    assert ci == rc.bootstrap_intervals(s, [10, 11])       # same report, same numbers
+    assert ci[11] is None                                   # zero records: no false certainty
+    assert rc.bootstrap_intervals(s, [10], [1, 2, 3])[10] is None
+
+
+def test_verdict_never_calls_overlapping_intervals_a_change():
+    assert rc.verdict(5, (3, 8), 9, (7, 12)) == 'within'
+    assert rc.verdict(5, (3, 6), 9, (7, 12)) == 'higher'
+    assert rc.verdict(9, (7, 12), 5, (3, 6)) == 'lower'
+    assert rc.verdict(0, None, 5, (3, 6)) == 'not_before'
+    assert rc.verdict(5, (3, 6), 0, None) == 'not_now'
+    assert rc.verdict(5, None, 4, (3, 6)) == 'few'
+    assert rc.verdict(None, None, 4, (3, 6)) == 'none'
+
+
+def test_low_effort_years_are_marked_and_not_the_reference():
+    def win(year, n, days):
+        return rc.Window('warm', date(year, 5, 1), date(year, 10, 31), stats=_stats({i: days for i in range(n)}, {}))
+    windows = [win(2022, 8, 100), win(2023, 8, 10), rc.Window('warm', date(2024, 5, 1), date(2024, 10, 31)),
+               win(2025, 8, 90)]
+    rc.mark_low_effort(windows)
+    assert [w.low for w in windows] == [False, True, False, False]
+    assert rc.reference_window(windows).label == '2022'
+
+
+# ─── Comparison: collected and written ────────────────────────────────────────
+
+def _fake_fetch(monitored):
+    """fetch_gap_data for a park with six cameras; year -> records per camera of species 10."""
+    def fetch(conn, cond, params, start_date=None, end_date=None, **_kw):
+        data = ga.GapData()
+        year = start_date.year
+        for lid in range(1, 7):
+            lat, lon = _line(lid * 2 + (0 if year == 2025 or lid < 5 else 40))[0]
+            data.locations[lid] = {'name': f'L{lid}', 'lat': lat, 'lon': lon}
+            data.effort_days[lid] = {start_date + timedelta(days=k) for k in range(60)}
+            n = monitored[year]
+            if n:
+                data.detections[lid] = {10: {start_date + timedelta(days=k) for k in range(n)}}
+        data.species = {10: {'name_uk': 'Козуля', 'name_en': 'Roe deer', 'scientific': 'Capreolus capreolus'}}
+        return data
+    return fetch
+
+
+def _comparison(monitored, start=date(2025, 6, 1), end=date(2025, 9, 30), first_year=None, current=(10,),
+                earlier=None):
+    days = {date(y, 6, 2) for y in monitored}
+    with patch.object(rc, '_verified_days', return_value=days), \
+         patch.object(rc, '_earlier_species', return_value=dict(earlier or {})), \
+         patch.object(rc.ga, 'fetch_gap_data', side_effect=_fake_fetch(monitored)) as fetch:
+        out = rc.collect(None, '', {}, start, end, set(current), first_year=first_year, today=LATER)
+    return out, fetch
+
+
+NAMES = {10: {'id': 10, 'name_uk': 'Козуля', 'name_en': 'Roe deer', 'latin': 'Capreolus capreolus', 'redbook': None},
+         11: {'id': 11, 'name_uk': 'Рись', 'name_en': 'Lynx', 'latin': 'Lynx lynx', 'redbook': 'vulnerable'}}
+
+
+def test_collect_reads_only_monitored_years_in_the_same_window():
+    out, fetch = _comparison({2022: 3, 2024: 4, 2025: 5})
+    assert [(c.kwargs['start_date'], c.kwargs['end_date']) for c in fetch.call_args_list] == [
+        (date(y, 6, 1), date(y, 9, 30)) for y in (2022, 2024, 2025)]
+    windows = out['sections'][0]['windows']
+    assert [w.label for w in windows] == ['2022', '2023', '2024', '2025'] and windows[1].stats is None
+    # cameras 5 and 6 are the same locations by id, though their points moved
+    assert len(windows[0].stats['matched']) == 6
+
+
+def test_collect_without_past_years_gives_nothing():
+    assert _comparison({2025: 5})[0] is None
+    assert _comparison({2022: 5, 2025: 5}, first_year=2024)[0] is None
+
+
+def test_new_and_missing_species():
+    lost = {10: {'last': date(2024, 6, 3), 'records': 9, 'n_locations': 3},
+            11: {'last': date(2022, 6, 3), 'records': 1, 'n_locations': 1}}
+    out, _f = _comparison({2022: 3, 2025: 5}, current=(10, 12), earlier=lost)
+    assert out['new'] == [12] and set(out['missing']) == {11}
+
+
+@pytest.mark.parametrize('lang', ['uk', 'en'])
+def test_multiyear_document(tmp_path, lang):
+    out, _f = _comparison({2022: 5, 2024: 5, 2025: 5}, earlier={
+        11: {'last': date(2022, 6, 3), 'records': 1, 'n_locations': 1}})
+    out['names'] = NAMES
+    path = tmp_path / 'm.docx'
+    report_ct.write_docx(make_report(), str(path), lang=lang, institution_name='Test', start=date(2025, 6, 1),
+                         end=date(2025, 9, 30), tiles=rk.TileFetcher(str(tmp_path), 't', enabled=False),
+                         comparison=out, compare_requested=True)
+    doc = Document(str(path))
+    t = report_ct.T[lang]
+    text = '\n'.join(p.text for p in doc.paragraphs)
+    assert t['h_compare'] in text and t['mode_multi'].format(year=2022) in text
+    years = next(tb for tb in doc.tables if tb.rows[0].cells[0].text == t['years_cols'][0])
+    cells = [[c.text for c in r.cells] for r in years.rows[1:]]
+    assert [c[0] for c in cells] == ['2022', '2023', '2024', '2025']
+    assert set(cells[1][1:]) == {'–'}                       # not monitored: a dash, not zero
+    rates = [tb for tb in doc.tables if tb.rows[0].cells[1].text == t['cmp_cols'][1]][1]
+    row = [c.text for c in rates.rows[1].cells]
+    assert row[1] == t['all_points'] and row[3] == '–' and row[2] == row[4] == row[5] != '–'
+    assert rates.rows[2].cells[1].text == t['matched_points']
+    everything = '\n'.join(c.text for tb in doc.tables for r in tb.rows for c in r.cells)
+    assert t['verdict']['within'] in everything
+    assert 'Lynx lynx' in everything
+
+
+def test_one_period_document_says_so_and_has_no_comparison(tmp_path):
+    t = report_ct.T['uk']
+    for requested, mode in ((False, 'mode_single'), (True, 'mode_unavailable')):
+        path = tmp_path / f'{mode}.docx'
+        report_ct.write_docx(make_report(), str(path), lang='uk', institution_name='Test', start=date(2026, 1, 1),
+                             end=date(2026, 12, 31), tiles=rk.TileFetcher(str(tmp_path), 't', enabled=False),
+                             compare_requested=requested)
+        text = '\n'.join(p.text for p in Document(str(path)).paragraphs)
+        assert t[mode] in text and t['h_compare'] not in text
+
+
+# ─── People, vehicles, dogs, livestock ────────────────────────────────────────
+
+def test_presence_is_aggregated_and_counts_a_day_once():
+    data = make_data()
+    d0 = min(data.effort_days[1])
+    rows = [(-5, 1, d0, 10, 2), (-5, 1, d0, 11, 1), (-5, 2, d0, 10, 1), (-3, 1, d0, 9, 1), (-4, 1, d0, 9, 1),
+            (8, 3, d0, 7, 1), (-5, 4, d0, 7, 5)]             # location 4 has no camera-days
+    p = report_ct.summarize_presence(rows, data)
+    groups = {g['key']: g for g in p['groups']}
+    assert set(groups) == {'people', 'vehicles', 'dogs'}
+    assert (groups['people']['days'], groups['people']['n_locations'], groups['people']['series']) == (2, 2, 4)
+    assert groups['vehicles']['days'] == 1 and groups['vehicles']['series'] == 2
+    assert groups['people']['by_hour'][10] == 3 and sum(groups['people']['by_weekday']) == 2
+    assert p['camera_days'] == 65 and sum(p['effort_weekday']) == 65
+
+
+def test_presence_section_names_no_location(tmp_path):
+    data = make_data()
+    d0 = min(data.effort_days[1])
+    rep = report_ct.summarize(data, META, {}, 1, 0, presence=[(-5, 1, d0, 10, 2)])
+    path = tmp_path / 'p.docx'
+    report_ct.write_docx(rep, str(path), lang='uk', institution_name='X', start=date(2026, 1, 1),
+                         end=date(2026, 12, 31), tiles=rk.TileFetcher(str(tmp_path), 't', enabled=False))
+    t = report_ct.T['uk']
+    table = next(tb for tb in Document(str(path)).tables if tb.rows[0].cells[0].text == t['presence_cols'][0])
+    assert [c.text for c in table.rows[1].cells] == ['Люди', '1', '33', '1', '1,5', '2']
 
 
 # ─── Routes ───────────────────────────────────────────────────────────────────
@@ -424,6 +742,7 @@ def sync_jobs(app):
     app.config['REPORT_BASEMAP'] = False
     with patch.object(report_routes.rk, 'run_job', side_effect=run), \
          patch.object(report_routes.report_ct, 'collect', return_value=make_report()), \
+         patch.object(report_routes.report_ct, 'collect_comparison', return_value=None), \
          patch.object(report_routes, 'get_ct_engine', return_value=MagicMock()):
         yield
     app.config.pop('REPORT_BASEMAP', None)
@@ -485,7 +804,7 @@ def test_full_job_with_kml(auth_client, institution, store, sync_jobs, no_geodat
     assert status['status'] == 'done'
     dl = cl.get(f'{BASE}/api/report/download/{job}')
     assert dl.status_code == 200
-    assert 'CT_report_TP_2026-01-01_2026-12-31.docx' in dl.headers['Content-Disposition']
+    assert 'CT_report_TP_2026-01-01_2026-12-31_single.docx' in dl.headers['Content-Disposition']
     doc = Document(io.BytesIO(dl.data))
     assert any('park' in p.text for p in doc.paragraphs)
 
@@ -536,3 +855,31 @@ def test_order_sequence_places_bustards_gannets_and_parrots():
     assert seq.index('Pelecaniformes') < seq.index('Suliformes') < seq.index('Ciconiiformes')
     assert seq.index('Gruiformes') < seq.index('Otidiformes') < seq.index('Charadriiformes')
     assert seq.index('Columbiformes') < seq.index('Psittaciformes') < seq.index('Passeriformes')
+
+
+def test_comparison_is_on_by_default_and_named_in_the_file(auth_client, institution, store, sync_jobs, no_geodata):
+    cl = auth_client(role='admin')
+    out, _f = _comparison({2022: 5, 2025: 5})
+    out['names'] = NAMES
+    page = cl.get(f'{BASE}/report').data.decode()
+    assert 'id="rep-compare" checked' in page and 'name="compare" id="rep-compare-value" value="1"' in page
+    with patch.object(report_routes.report_ct, 'collect_comparison', return_value=out) as collect:
+        job = _start(cl, institution.id, first_year='2022').get_json()['job_id']
+        assert collect.call_args.kwargs['first_year'] == 2022 and collect.call_args.kwargs['exact'] is True
+        assert store.read(job)['filename'].endswith('_multiyear.docx')
+        collect.reset_mock()
+        job = _start(cl, institution.id, compare='0').get_json()['job_id']
+        collect.assert_not_called()
+        assert store.read(job)['filename'].endswith('_single.docx')
+    assert _start(cl, institution.id, first_year='2027').status_code == 400
+
+
+def test_compare_years_endpoint(auth_client, institution):
+    cl = auth_client(role='admin')
+    url = f'{BASE}/api/report/compare-years?institution_id={institution.id}'
+    with patch.object(report_routes, 'get_ct_engine', return_value=MagicMock()), \
+         patch.object(report_routes.report_ct, 'comparison_years', return_value=[2022, 2024]) as years:
+        assert cl.get(url + '&period=year&year=2026').get_json() == {'years': [2022, 2024]}
+        assert years.call_args.args[2:] == (date(2026, 1, 1), date(2026, 12, 31))
+        assert cl.get(url + '&period=dates').get_json() == {'years': []}
+    assert cl.get(f'{BASE}/api/report/compare-years?institution_id=999').status_code == 403

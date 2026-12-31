@@ -3,6 +3,29 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-31: CT report: past years, distances between locations, layout that merges with the PAM report
+
+- First stage of the owner's request. Rules and reasons: `app/camera_traps/REPORT_FORMAT.md`, section "Decisions (2026-12-31)".
+- New: comparison with past years (switch, on by default; first year selectable), distances per species beside those of the camera network,
+  filled/hollow species maps, new and missing species, table by habitat, totals for people, vehicles, dogs, cats and livestock.
+- Code: `report_compare.py` (windows, matching, bootstrap), `report_ct.py`, `report_kit.py`, `report_routes.py`
+  (`/api/report/compare-years`), `ct_report.html`. `report_kit` now builds large tables in linear time: writing a DOCX took 70 s
+  because python-docx looked up every cell from the start, and `repeat_table_header` had never worked (now `w:tblHeader`).
+- Season limits (1 November, 1 May) come from the survey dates in ct_db.
+- Printing exact places of people is not done: the owner has to decide. Zones and elevation are left out, no layer was at hand.
+- Seen in RSNR data (winter 2025/26 against 2024/25): wild boar 4.96 to 0.49 records per 100 camera-days, intervals do not overlap,
+  also on the 13 matched points. The other common species are within the error.
+- Checked: all camera-trap tests (1534 passed, 26 skipped); PAM and the rest of the suite not run, no code there changed.
+  Production data read only for RSNR, SHNNP, institution 11 (winter) and 18 (no past data). DOCX opened in Word, fields updated.
+  Page in the browser with a real build.
+- Merging with a PAM report tried in Word in both orders: captions continue and all references are right after one F9. It was done through
+  Insert File and FormattedText; a clipboard paste could not be automated and was not tried by hand. The PAM report used still had its
+  old headings, so its sections became separate chapters until PAM takes the same layout.
+- `scripts/preview_ct_report.py` takes `single | multi | <first year>` as the last argument.
+- No database change. Branches `report-multiyear` (shared-ct) and `claude/ct-report-multiyear-c271f3` (biomon). Not pushed, not deployed.
+- Next: owner's answer on the second stage (non-native species, detectability of species not found, group size, lost camera-days,
+  paragraph per species, "to do" file).
+
 ## 2026-12-31: PAM report: minimum detections, open to analysts and managers, Red Data Book species first
 
 - `/pam/report` has a slider "Мінімум детекцій виду", 1 to 100, default 5 (user's request). The unit is a detection, not a detection day:
