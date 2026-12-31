@@ -18,7 +18,9 @@
 - Checked: RSNR 2026 automatic and verified with comparison, Apr-Jul 2026 in English with shifted points, all with to-do files, rendered by Word. pam_db was only read.
   Run through the page in the harness (port 5084): the to-do link appears next to the report.
 - Tests: `tests/test_pam_report_stage2.py` (42). PAM set: 1433 passed, 2 failed (`test_pam_audio_worker` species list, failing before); one more failure (decimal comma in `test_pam_report`) fixed and the report tests rerun.
-- Not deployed (with stage 1 and the minimum-detections change). No tables, no packages.
+- Deployed to biomon 2026-12-31 18:32 UTC on the user's request (with stage 1 and the minimum-detections change): shared-pam 658cabf, biomon 96b73bd, HUP only,
+  no tables, no packages. Page answered 200 during the whole reload; a control report was built on the server. Rollback: shared-pam c9ab0e9.
+  Of 43 analysts 10 have PAM access and 9 can open the page (the institution of the tenth has no PAM locations yet).
 
 
 ## 2026-12-31: CT report deployed to biomon and myproject
