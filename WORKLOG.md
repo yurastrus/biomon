@@ -20,6 +20,54 @@
 - Tests: `tests/test_pam_report_stage2.py` (42). PAM set: 1433 passed, 2 failed (`test_pam_audio_worker` species list, failing before); one more failure (decimal comma in `test_pam_report`) fixed and the report tests rerun.
 - Not deployed (with stage 1 and the minimum-detections change). No tables, no packages.
 
+
+## 2026-12-31: CT report deployed to biomon and myproject
+
+- Approved by the owner. shared-ct 8c0e876, biomon 3409dd5, myproject 30ab207; both apps reloaded with HUP at 18:14 UTC. No init script.
+- **shared-pam was left at c9ab0e9 on the biomon server on purpose** (`git status` there shows `M app/pam`): the approval covered the CT
+  report, while the newer PAM code also opens the PAM report to analysts and managers. To deploy it: `git submodule update app/pam` and HUP.
+- myproject also received two earlier shared-ct commits (/identify: AI filter counters), already live on biomon.
+- Checked on the server as admin before the reload: page, /identify and its API, a real RSNR 2026 report and the to-do file downloaded in
+  both apps (16 s each); a manager and an anonymous visitor are redirected. After the reload both sites answer, no errors in the journal.
+- Full biomon suite after the merge: 4059 passed, 5 failed, none in CT. Two (`test_pam_audio_worker.py`, BirdNET species list, 492 against
+  493) also fail on master; three PAM hub tests fail only in a worktree without `.env`. myproject: 235 passed.
+
+## 2026-12-31: CT report, second stage: non-native, groups, lost days, species not found, "to do" file
+
+- Approved by the owner after the first stage. Rules: `app/camera_traps/REPORT_FORMAT.md`, section "Second stage".
+- New code: `report_extra.py`, `report_todo.py`; the page offers a second link when the job is done.
+- RSNR has no deployment with dates in ct_db for 2026, so its report cannot name causes of lost days. SHNNP 2025: 220 of 2965 days lost,
+  all "data not handed over".
+- Rejected: a network-wide detection probability (it would assume the species lives at every camera); a probability from fewer than
+  10 locations (fallow deer would get 68 % per week from a few places with dense herds).
+- Exact places of people are still not printed: the owner has not answered.
+- Checked: 94 report tests and the other camera-trap tests (1453 passed, 26 skipped); PAM and the rest of the suite not run. Real data
+  read only: RSNR, SHNNP, institution 11 (English). DOCX opened in Word, page in the browser with both downloads.
+- Merge repeated with the new PAM layout (shared-pam e682414), Word Insert File, both orders: 27 tables, 49 figures, 14 references, all
+  right after one field update; each report is one chapter (1.1-1.12 and 2.1-2.7). Clipboard paste still not tried on this side.
+- No database change, no new package. Not pushed, not deployed.
+
+## 2026-12-31: CT report: past years, distances between locations, layout that merges with the PAM report
+
+- First stage of the owner's request. Rules and reasons: `app/camera_traps/REPORT_FORMAT.md`, section "Decisions (2026-12-31)".
+- New: comparison with past years (switch, on by default; first year selectable), distances per species beside those of the camera network,
+  filled/hollow species maps, new and missing species, table by habitat, totals for people, vehicles, dogs, cats and livestock.
+- Code: `report_compare.py` (windows, matching, bootstrap), `report_ct.py`, `report_kit.py`, `report_routes.py`
+  (`/api/report/compare-years`), `ct_report.html`. `report_kit` now builds large tables in linear time: writing a DOCX took 70 s
+  because python-docx looked up every cell from the start, and `repeat_table_header` had never worked (now `w:tblHeader`).
+- Season limits (1 November, 1 May) come from the survey dates in ct_db.
+- Printing exact places of people is not done: the owner has to decide. Zones and elevation are left out, no layer was at hand.
+- Seen in RSNR data (winter 2025/26 against 2024/25): wild boar 4.96 to 0.49 records per 100 camera-days, intervals do not overlap,
+  also on the 13 matched points. The other common species are within the error.
+- Checked: all camera-trap tests (1534 passed, 26 skipped); PAM and the rest of the suite not run, no code there changed.
+  Production data read only for RSNR, SHNNP, institution 11 (winter) and 18 (no past data). DOCX opened in Word, fields updated.
+  Page in the browser with a real build.
+- Merging with a PAM report tried in Word in both orders: captions continue and all references are right after one F9. It was done through
+  Insert File and FormattedText; a clipboard paste could not be automated and was not tried by hand. The PAM report used still had its
+  old headings, so its sections became separate chapters until PAM takes the same layout.
+- `scripts/preview_ct_report.py` takes `single | multi | <first year>` as the last argument.
+- No database change. Branches `report-multiyear` (shared-ct) and `claude/ct-report-multiyear-c271f3` (biomon). Not pushed, not deployed.
+- Next: second stage (entry above).
 ## 2026-12-31: PAM report, stage 1: common layout, distances, share of locations, comparison with earlier years
 
 - User's task (relayed by the monitoring-programme session, PAM only). New `report_metrics.py` (pure rules) and `report_compare.py` (SQL + tables),
