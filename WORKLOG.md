@@ -3,6 +3,13 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-31: agreement signing windows extended by 14 days (data change, no code)
+
+- On the owner's request `agreement_deadlines.deadline` was moved by 14 days for the 53 people whose window closed on 01.01.2027: 471 rows to
+  15.01, their 25 later rows from 07.01 to 21.01. The 6 people with only a 07.01 row (VYNLIS) were not changed. No letters were sent.
+- One transaction with checks (53 people, 502 rows before and after, nothing but `deadline` changed), rehearsed with a rollback first.
+  Copies on the server: `~/backups/manual/agreement_deadlines_20261231` (`before.sql` = the table, `full_db_before.sql.gz` = the whole main database).
+
 ## 2026-12-31: INCIDENT: a test run dropped the live main database; restored from the nightly dump
 
 - **What:** about 18:54-19:00 UTC an agent session exported the real `.env` into the shell and started pytest. `DATABASE_URL` is a tunnel to
