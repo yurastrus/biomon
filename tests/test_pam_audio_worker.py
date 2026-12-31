@@ -340,6 +340,22 @@ def test_newer_release_updates_matches_adds_new_and_keeps_the_rest(app, env):
 
 
 @pytest.mark.integration
+def test_import_by_species_thresholds_reads_the_table_and_gives_a_new_species_the_default(app, env):
+    with env.begin() as c:
+        c.execute(text("INSERT INTO species (scientific_name, audio_min_confidence) VALUES ('Hyla orientalis', 0.1) "
+                       "ON CONFLICT (scientific_name) DO UPDATE SET audio_min_confidence = 0.1"))
+        # out of season on the day of the recording: the import must not care
+        c.execute(text("UPDATE species SET audio_season_from = '02-15', audio_season_to = '06-30' "
+                       "WHERE scientific_name = 'Hyla orientalis'"))
+    st = imported(env, 'A_20261001_050000.wav',
+                  [('Hyla orientalis', 0, .1), ('Hyla orientalis', 3, .09), ('Avis nova', 6, .9), ('Avis nova', 9, .89)],
+                  threshold_mode='species')
+    assert (st['detections_inserted'], st['detections_filtered']) == (2, 2)
+    f = 'A_20261001_050000.wav'
+    assert set(detections(env)) == {(f, 'Hyla orientalis', 0), (f, 'Avis nova', 6)}
+
+
+@pytest.mark.integration
 def test_older_release_never_replaces_a_newer_score(app, env):
     imported(env, 'A_20260501_050000.flac', [('Parus major', 0, .6)], NEW)
     st = imported(env, 'A_20260501_050000.wav', [('Parus major', 0, .9), ('Strix aluco', 3, .8)])

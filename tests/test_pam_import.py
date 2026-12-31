@@ -155,6 +155,7 @@ class MockFileStorage:
         return self._content
 
 
+from decimal import Decimal
 from collections import namedtuple
 
 _DetRow = namedtuple('_DetRow',
@@ -886,6 +887,76 @@ class TestPAMProcessorConfidenceThreshold(unittest.TestCase):
         self.assertEqual(stats['detections_inserted'], 1)
 
 
+class _SpeciesThresholdConn(FakeConn):
+    """FakeConn whose species table also holds audio_min_confidence (by species_id)."""
+
+    def __init__(self, thresholds, **kw):
+        super().__init__(**kw)
+        self.thresholds = thresholds
+
+    def execute(self, sql, params=None):
+        if 'SELECT species_id, audio_min_confidence' in str(sql):
+            self.calls.append((str(sql), params))
+            return iter([(i, self.thresholds[i]) for i in params['ids']])
+        return super().execute(sql, params)
+
+
+class TestPAMProcessorSpeciesThresholds(unittest.TestCase):
+    """threshold_mode='species': every species has its own threshold."""
+
+    def _run(self, conn, content=BIRDNET_CSV_VALID, importer=None, conf_column=_REF_COLUMN, **kw):
+        from app.pam.pam_import_utils import PAMImportProcessor, BirdNETImporter
+        kw.setdefault('threshold_mode', 'species')
+        proc = PAMImportProcessor(_make_engine(conn), location_id=1, importer=importer or BirdNETImporter(),
+                                  model_id=_REF_MODEL, conf_column=conf_column, **kw)
+        return proc.process_batch([MockFileStorage(content, 'test.csv')])
+
+    @staticmethod
+    def _csv(*rows):
+        return 'Start (s),End (s),Scientific name,Common name,Confidence,File\n' + ''.join(
+            f'{3 * i}.0,{3 * i + 3}.0,{sci},x,{conf},F:\\path\\FRANKO_20260305_170100.wav\n'
+            for i, (sci, conf) in enumerate(rows))
+
+    def test_each_species_is_compared_with_its_own_threshold(self):
+        conn = _SpeciesThresholdConn({1: Decimal('0.100'), 2: Decimal('0.990')},
+                                     species_map={'Hyla orientalis': 1, 'Bufo bufo': 2})
+        stats = self._run(conn, self._csv(('Hyla orientalis', 0.1), ('Hyla orientalis', 0.09),
+                                          ('Bufo bufo', 0.99), ('Bufo bufo', 0.98)))
+        self.assertEqual((stats['detections_inserted'], stats['detections_filtered']), (2, 2))
+        params = [p for s, p in conn.calls if 'INSERT INTO detections' in s][0]
+        self.assertEqual(list(zip(params['s'], params['v'])), [(1, 0.1), (2, 0.99)])
+
+    def test_single_threshold_is_ignored(self):
+        conn = _SpeciesThresholdConn({1: 0.1}, species_map={'Hyla orientalis': 1})
+        stats = self._run(conn, self._csv(('Hyla orientalis', 0.2)), confidence_threshold=0.9)
+        self.assertEqual(stats['detections_inserted'], 1)
+
+    def test_null_confidence_is_kept(self):
+        conn = _SpeciesThresholdConn({1: 0.99}, species_map={'Bufo bufo': 1})
+        self.assertEqual(self._run(conn, self._csv(('Bufo bufo', 'n/a')))['detections_inserted'], 1)
+
+    def test_raven_species_found_by_common_name_use_their_thresholds(self):
+        from app.pam.pam_import_utils import RavenSelectionTableImporter
+        for thresholds, inserted in (({10: 0.0, 11: 0.0}, 2), ({10: 1.0, 11: 0.0}, 1)):
+            conn = _SpeciesThresholdConn(thresholds, common_map={'great tit': 10, 'tawny owl': 11})
+            stats = self._run(conn, RAVEN_CHIRPITY_VALID, RavenSelectionTableImporter())
+            self.assertEqual((stats['detections_inserted'], stats['detections_filtered']), (inserted, 2 - inserted))
+            self.assertEqual(stats['rows_skipped_unknown_species'], 1)
+
+    def test_default_mode_is_single_and_never_reads_the_thresholds(self):
+        conn = _SpeciesThresholdConn({})
+        stats = self._run(conn, threshold_mode='single', confidence_threshold=0.5)
+        self.assertEqual((stats['detections_inserted'], stats['detections_filtered']), (2, 1))
+        self.assertFalse(any('audio_min_confidence' in s for s, _ in conn.calls))
+        self.assertEqual(_make_processor().threshold_mode, 'single')
+
+    def test_other_models_and_unknown_modes_are_refused(self):
+        with self.assertRaises(ValueError):
+            self._run(_SpeciesThresholdConn({}), conf_column=_PERCH_COLUMN)
+        with self.assertRaises(ValueError):
+            self._run(_SpeciesThresholdConn({}), threshold_mode='auto')
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # 5b. Raven import — species resolution by common name
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1095,6 +1166,20 @@ class TestPAMImportPage(PamImportRouteBase):
                 html = self.client.get('/uk/pam/import').get_data(as_text=True)
             self.assertIn(f'min="{floor}" max="1" step="0.05" value="0.25"', html)
 
+    def test_automatic_mode_is_preselected_and_models_say_if_they_support_it(self):
+        self._login(self.manager.id)
+        Row = namedtuple('Row', 'model_id name version conf_column')
+        models = [Row(1, 'BirdNET', '2.4', 'confidence'), Row(2, 'Perch', 'v2', 'conf_perch_v2')]
+        conn = MagicMock()
+        conn.execute.side_effect = lambda sql, *a: MagicMock(
+            fetchall=lambda: models if 'FROM models' in str(sql) else [])
+        with patch('app.pam.routes.get_pam_db_connection', return_value=conn):
+            html = self.client.get('/uk/pam/import').get_data(as_text=True)
+        self.assertRegex(html, r'id="threshold-mode-species" value="species"[^>]* checked>')
+        self.assertNotRegex(html, r'id="threshold-mode-single"[^>]* checked')
+        self.assertIn('value="1" data-species-thresholds="1"', html)
+        self.assertIn('value="2" data-species-thresholds="0"', html)
+
     def test_model_dropdown_query_excludes_disabled_models(self):
         """The page must not offer a model that cannot store scores.
 
@@ -1237,7 +1322,8 @@ class TestPAMImportAPI(PamImportRouteBase):
                                  (self.admin, '0.1', 0.1), (self.admin, '0', 0.1), (self.admin, None, 0.25)):
             g.pop('_login_user', None)      # the fixture shares one app context
             self._login(user.id)
-            data = {'location_id': '1', 'format': 'birdnet', 'model_id': '1', 'files': self._make_csv_file()}
+            data = {'location_id': '1', 'format': 'birdnet', 'model_id': '1', 'files': self._make_csv_file(),
+                    'threshold_mode': 'single'}
             if sent is not None:
                 data['confidence_threshold'] = sent
             with patch('app.pam.routes.get_pam_db_connection', return_value=_route_conn()), \
@@ -1246,6 +1332,34 @@ class TestPAMImportAPI(PamImportRouteBase):
                 mock_cls.return_value.process_batch.return_value = {'species_count': 0}
                 self.client.post('/uk/api/pam/import', data=data, content_type='multipart/form-data')
             self.assertEqual(mock_cls.call_args.kwargs['confidence_threshold'], used, (user.username, sent))
+
+    def _post_mode(self, **fields):
+        """POST with the given fields; returns (response, processor class mock)."""
+        self._login(self.manager.id)
+        data = {'location_id': '1', 'format': 'birdnet', 'model_id': '1', 'files': self._make_csv_file(), **fields}
+        with patch('app.pam.routes.get_pam_db_connection', return_value=_route_conn()), \
+             patch('app.pam.routes.get_pam_engine', return_value=MagicMock()), \
+             patch('app.pam.routes.PAMImportProcessor') as mock_cls:
+            mock_cls.return_value.process_batch.return_value = {'species_count': 0}
+            return self.client.post('/uk/api/pam/import', data=data, content_type='multipart/form-data'), mock_cls
+
+    def test_threshold_mode_is_automatic_unless_single_is_sent(self):
+        for fields, used in (({}, 'species'), ({'threshold_mode': ''}, 'species'),
+                             ({'confidence_threshold': '0.6'}, 'species'),
+                             ({'threshold_mode': 'species'}, 'species'), ({'threshold_mode': 'single'}, 'single')):
+            resp, mock_cls = self._post_mode(**fields)
+            self.assertEqual(resp.status_code, 200, fields)
+            self.assertEqual(mock_cls.call_args.kwargs['threshold_mode'], used, fields)
+
+    def test_unknown_threshold_mode_returns_400(self):
+        resp, mock_cls = self._post_mode(threshold_mode='auto')
+        self.assertEqual(resp.status_code, 400)
+        mock_cls.assert_not_called()
+
+    def test_perch_is_imported_only_with_one_threshold(self):
+        for mode, status in (('species', 400), ('single', 200)):
+            resp, mock_cls = self._post_mode(model_id='2', threshold_mode=mode)
+            self.assertEqual((resp.status_code, mock_cls.called), (status, status == 200))
 
     def test_admin_bypasses_institution_check(self):
         """Admin user skips the location_institutions access check."""
@@ -1376,7 +1490,7 @@ class TestPAMImportAPI(PamImportRouteBase):
             mock_cls.return_value.process_batch.return_value = {'species_count': 0}
             self.client.post(
                 '/uk/api/pam/import',
-                data={'location_id': '1', 'format': 'raven', 'model_id': '2',
+                data={'location_id': '1', 'format': 'raven', 'model_id': '2', 'threshold_mode': 'single',
                       'files': (io.BytesIO(RAVEN_CHIRPITY_VALID.encode()), 'r.txt')},
                 content_type='multipart/form-data',
             )
@@ -1390,7 +1504,7 @@ class TestPAMImportAPI(PamImportRouteBase):
             mock_cls.return_value.process_batch.return_value = {'species_count': 0}
             self.client.post(
                 '/uk/api/pam/import',
-                data={'location_id': '1', 'format': 'raven', 'model_id': '2',
+                data={'location_id': '1', 'format': 'raven', 'model_id': '2', 'threshold_mode': 'single',
                       'files': (io.BytesIO(RAVEN_CHIRPITY_VALID.encode()), 'r.txt')},
                 content_type='multipart/form-data',
             )

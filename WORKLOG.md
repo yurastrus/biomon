@@ -3,6 +3,22 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-31: PAM import: each species by its own threshold
+
+- `/pam/import` has a switch. Default "За порогом виду": a detection is imported if its confidence is at or above
+  `species.audio_min_confidence`, read from pam_db for every batch. Fallback "Один поріг для всіх": the old slider, 0.25 by default.
+- Lives in the importer: `PAMImportProcessor(threshold_mode='species' | 'single')`. The class default is `'single'`, so scripts that pass
+  only `confidence_threshold` work as before. The API applies `'species'` when the form sends no mode and answers 400 to an unknown one.
+- A species new to the table is added by the import first and so has the column default 0.9, as in the audio worker.
+- The role floor (0.25, admins 0.1) holds only for the one-threshold mode: it keeps people from bringing back the scores removed on
+  2026-12-25, while the species thresholds are set by an admin and some frogs have 0.1 on purpose.
+- Perch is refused in the automatic mode (page switches to one threshold, API and class give an error): the thresholds were set for
+  BirdNET-type scores. BirdNET and FrogNET both write `confidence` and are covered, also through Raven tables (species by English name).
+- Rows without a confidence are kept in both modes, as before. The season of a species is not applied (owner's decision).
+- Checked in a browser with real imports into a throwaway PostgreSQL (`scripts/pam_import_ui_harness.py`, port 5095), 1200 and 375 px, uk and en.
+- Not deployed. Deploy: `shared-pam`, then the pointer in biomon; no database change.
+- Seen, not fixed: two tests in `test_pam_audio_worker.py` expect 493 species in the server list, which has 492 since Pavo cristatus was removed.
+
 ## 2026-12-30: /identify: AI filter counts refresh when the list is opened
 
 - The numbers next to the species were rendered with the page and changed only on reload or on a scope change. Now every opening of the
