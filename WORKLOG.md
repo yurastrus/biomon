@@ -3,6 +3,21 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2026-12-31: PAM report: minimum detections, open to analysts and managers, Red Data Book species first
+
+- `/pam/report` has a slider "Мінімум детекцій виду", 1 to 100, default 5 (user's request). The unit is a detection, not a detection day:
+  the user said detections. It applies after the other filters, so with "verified only" it counts confirmed detections.
+- Effect on production data for 2026 (read only): verified RSNR 4 species at 1, 2 at 5; POTELYCH 13 at 1, 6 at 2, 1 at 5; CHNNP, ZKNNP and
+  azazellj have one confirmed species each and get none at 5. The page says so and asks to lower the minimum. Automatic RSNR at 0.95:
+  163 species kept, 43 left out.
+- Access: analysts and managers for the institutions they have PAM access to (before: admin only); the hub card follows the same rule
+  (`can_open_report`). View access is enough, the export flag is not asked for. The CT report is unchanged, still admin only.
+- Someone who does not manage the institution gets coordinates shifted by 100 m, on the preview map and in the DOCX (theft rule).
+- Red Data Book species: section before the species list, first among the maps, all of them in the seasonal and diel charts. All filters apply.
+- New column "Детекц." in the species table; column widths fixed so that dates in the Red Data Book table do not wrap.
+- Checked: `tests/test_pam_report.py`, harness `report-ui` as an analyst (`/__login/analyst`), sample DOCX files opened through Word.
+  No database change. Not deployed yet.
+
 ## 2026-12-31: PAM import: each species by its own threshold
 
 - `/pam/import` has a switch. Default "За порогом виду": a detection is imported if its confidence is at or above

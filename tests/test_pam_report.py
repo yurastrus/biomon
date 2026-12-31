@@ -2,7 +2,7 @@
 
 report_kit.py is an independent copy of the camera-trap one and is tested
 there in full (tests/test_ct_report.py); here only what is PAM-specific:
-the thresholded summary, the DOCX writer and the routes (admin only,
+the thresholded summary, the DOCX writer and the routes (analyst and up,
 threshold, species visibility, job lifecycle).
 
 Run:
@@ -109,15 +109,73 @@ def store(tmp_path):
         yield s
 
 
-def test_page_admin_only(auth_client, insts):
-    assert report_routes.REPORT_MIN_ROLE == 'admin'
-    ok = auth_client(role='admin').get(f'{BASE}/report')
+@pytest.mark.parametrize('role', ['admin', 'manager', 'analyst'])
+def test_page_open_from_analyst(auth_client, insts, role):
+    assert report_routes.REPORT_MIN_ROLE == 'analyst'
+    ok = auth_client(role=role).get(f'{BASE}/report')
     assert ok.status_code == 200 and b'name="threshold"' in ok.data
 
 
-def test_page_closed_to_manager(auth_client, insts):
+@pytest.mark.parametrize('role', ['pam_verifier', 'viewer'])
+def test_page_closed_below_analyst(auth_client, insts, role):
     # PAM's role_required answers 403 (the CT one redirects)
-    assert auth_client(role='manager', manages=True).get(f'{BASE}/report').status_code == 403
+    cl = auth_client(role=role)
+    assert cl.get(f'{BASE}/report').status_code == 403
+    assert cl.get(f'{BASE}/api/report/verified-count?institution_id=5&period=year&year=2026'
+                  ).status_code == 403
+    assert '/pam/report' not in cl.get(BASE).get_data(as_text=True)
+
+
+def _user(role, seen=(), managed=()):
+    ranks = {'admin': {'admin', 'manager', 'analyst'}, 'manager': {'manager', 'analyst'},
+             'analyst': {'analyst'}}.get(role, set())
+    u = MagicMock(is_authenticated=True)
+    u.has_role.side_effect = lambda *r: bool(ranks & set(r))
+    u.allowed_institution_ids.side_effect = lambda m: list(seen)
+    u.manage_institution_ids.side_effect = lambda m: list(managed)
+    return u
+
+
+def test_hub_card_follows_role_and_institutions():
+    assert report_routes.can_open_report(_user('admin'))
+    assert report_routes.can_open_report(_user('analyst', seen=[5]))
+    assert report_routes.can_open_report(_user('manager', seen=[5]))
+    assert not report_routes.can_open_report(_user('analyst'))
+    assert not report_routes.can_open_report(_user('pam_verifier', seen=[5]))
+    assert not report_routes.can_open_report(MagicMock(is_authenticated=False))
+
+
+@pytest.mark.parametrize('role', ['admin', 'analyst'])
+def test_hub_shows_the_card(app, auth_client, role):
+    cl = auth_client(role=role)
+    with patch('app.pam.access.has_module_access', return_value=True):
+        assert '/uk/pam/report' in cl.get(BASE).get_data(as_text=True)
+
+
+def _engine_with(rows):
+    engine = MagicMock()
+    engine.connect.return_value.__enter__.return_value.execute.return_value.fetchall.return_value = rows
+    return engine
+
+
+def test_institutions_follow_pam_access():
+    rows = [MagicMock(id=i, code=str(i)) for i in (5, 6, 7)]
+    with patch.object(report_routes, 'get_pam_engine', return_value=_engine_with(rows)):
+        for user, ids in ((_user('admin'), [5, 6, 7]), (_user('analyst', seen=[6]), [6]),
+                          (_user('manager', seen=[5, 6], managed=[5]), [5, 6]), (_user('analyst'), [])):
+            with patch.object(report_routes, 'current_user', user):
+                assert [i.id for i in report_routes._report_institutions()] == ids
+
+
+@pytest.mark.parametrize('managed, expected', [([5], (49.0, 24.0)), ([], (49.5, 24.5))])
+def test_preview_points_are_shifted_for_non_managers(app, insts, managed, expected):
+    row = MagicMock(lat=49.0, lon=24.0, lat_public=49.5, lon_public=24.5)
+    row.name = 'P1'
+    with app.test_request_context('/?institution_id=5'), \
+         patch.object(report_routes, 'get_pam_engine', return_value=_engine_with([row])), \
+         patch.object(report_routes, 'current_user', _user('analyst', seen=[5], managed=managed)):
+        loc = report_routes._report_locations('uk').get_json()['locations'][0]
+    assert (loc['lat'], loc['lon']) == expected
 
 
 def test_species_condition_for_admin_and_others(app):
@@ -128,7 +186,7 @@ def test_species_condition_for_admin_and_others(app):
             assert report_routes._species_condition() == ('TRUE', {})
         other = MagicMock(is_authenticated=True, roles=[MagicMock()])
         other.roles[0].name = 'manager'
-        other.has_role.return_value = False
+        other.has_role.side_effect = lambda r: r == 'manager'
         with patch.object(report_routes, 'current_user', other):
             cond, params = report_routes._species_condition()
             assert 'required_role' in cond and params == {'user_roles': ['manager']}
@@ -227,21 +285,18 @@ def test_write_docx_says_which_data(tmp_path, lang):
 def test_verified_count_endpoint(auth_client, insts):
     cl = auth_client(role='admin')
     with patch.object(report_routes, 'get_pam_engine', return_value=MagicMock()), \
-         patch.object(report_routes.report_pam, 'count_verified', return_value=(3, 2)) as cv:
+         patch.object(report_routes.report_pam, 'count_verified', return_value=(3, 2, 9)) as cv:
         r = cl.get(f'{BASE}/api/report/verified-count?institution_id=5&period=year&year=2026')
         assert r.status_code == 200
-        assert r.get_json() == {'days': 3, 'species': 2, 'few': True}
+        assert r.get_json() == {'days': 3, 'species': 2, 'days_any': 9, 'few': True}
+        assert cv.call_args.kwargs['min_detections'] == 5      # page default
+        cl.get(f'{BASE}/api/report/verified-count?institution_id=5&period=year&year=2026&min_detections=12')
+        assert cv.call_args.kwargs['min_detections'] == 12
         assert cv.call_args.args[1:4] == (5, date(2026, 1, 1), date(2026, 12, 31))
         assert cl.get(f'{BASE}/api/report/verified-count?institution_id=6&period=year&year=2026'
                       ).status_code == 403
         assert cl.get(f'{BASE}/api/report/verified-count?institution_id=5&period=year&year=1990'
                       ).status_code == 400
-
-
-def test_verified_count_closed_to_manager(auth_client, insts):
-    r = auth_client(role='manager', manages=True).get(
-        f'{BASE}/api/report/verified-count?institution_id=5&period=year&year=2026')
-    assert r.status_code == 403
 
 
 def test_start_verified_only(app, auth_client, insts, store):
@@ -262,14 +317,18 @@ def test_start_verified_only(app, auth_client, insts, store):
              patch.object(report_routes.report_pam, 'collect', side_effect=collect), \
              patch.object(report_routes, 'get_pam_engine', return_value=MagicMock()):
             cl = auth_client(role='admin')
-            with patch.object(report_routes.report_pam, 'count_verified', return_value=(0, 0)):
+            with patch.object(report_routes.report_pam, 'count_verified', return_value=(0, 0, 0)):
                 r = cl.post(f'{BASE}/api/report/start', data=form)
                 assert r.status_code == 409 and r.get_json()['no_verified'] is True
+            with patch.object(report_routes.report_pam, 'count_verified', return_value=(0, 0, 3)):
+                r = cl.post(f'{BASE}/api/report/start', data=dict(form, min_detections='40'))
+                assert r.status_code == 409 and '40' in r.get_json()['error']
             assert not seen
-            with patch.object(report_routes.report_pam, 'count_verified', return_value=(4, 1)):
+            with patch.object(report_routes.report_pam, 'count_verified', return_value=(4, 1, 4)):
                 r = cl.post(f'{BASE}/api/report/start', data=form)
                 assert r.status_code == 202
             assert seen['verified_only'] is True
+            assert seen['min_detections'] == 5 and seen['exact_coords'] is True
             job = r.get_json()['job_id']
             dl = cl.get(f'{BASE}/api/report/download/{job}')
             assert '_verified.docx' in dl.headers['Content-Disposition']
@@ -281,6 +340,7 @@ def test_page_has_verified_box_on_by_default(auth_client, insts):
     html = auth_client(role='admin').get(f'{BASE}/report').get_data(as_text=True)
     assert 'id="rep-verified" checked' in html
     assert 'id="rep-threshold-box" hidden' in html
+    assert 'name="min_detections" id="rep-min-det" min="1" max="100"' in html
 
 
 def test_kit_copy_has_chronicle_layout_and_word_numbering(tmp_path):
@@ -310,3 +370,59 @@ def test_order_sequence_places_bustards_gannets_and_parrots():
     assert seq.index('Pelecaniformes') < seq.index('Suliformes') < seq.index('Ciconiiformes')
     assert seq.index('Gruiformes') < seq.index('Otidiformes') < seq.index('Charadriiformes')
     assert seq.index('Columbiformes') < seq.index('Psittaciformes') < seq.index('Passeriformes')
+
+
+# ─── Minimum detections, Red Data Book first, shifted points (2026-12-31) ─────
+
+@pytest.mark.parametrize('value, expected', [
+    (None, 5), ('', 5), ('abc', 5), ('0', 1), ('-3', 1), ('1', 1), ('37', 37), ('100', 100), ('101', 100)])
+def test_clamp_min_detections(value, expected):
+    assert report_pam.clamp_min_detections(value) == expected
+
+
+def test_minimum_drops_rare_species_red_book_included():
+    data = ga.apply_threshold(make_raw(), 0.70)
+    counts = {10: 40, 11: 4, 12: 5}
+    kept, n_out = report_pam.drop_rare(data, counts, 5)
+    rep = report_pam.summarize(kept, META, {}, counts)
+    assert n_out == 1 and {r['id'] for r in rep['species']} == {10, 12}
+    assert rep['facts']['n_species'] == 2 and rep['facts']['n_redbook'] == 0
+    assert sum(r['records'] for r in rep['locations']) == rep['facts']['n_records']
+    assert next(r for r in rep['species'] if r['id'] == 10)['detections'] == 40
+    # effort does not depend on the species kept
+    assert rep['facts']['recorder_days'] == 65
+    assert report_pam.drop_rare(data, {}, 1) == (data, 0)
+
+
+def test_red_book_species_come_first_in_charts():
+    sp = [{'id': i, 'redbook': 'rare' if i in (7, 8) else None} for i in range(9)]
+    assert [r['id'] for r in report_pam.redbook_first(sp, 6)] == [7, 8, 0, 1, 2, 3]
+    many = [{'id': i, 'redbook': 'rare'} for i in range(8)]
+    assert len(report_pam.redbook_first(many, 6)) == 8       # none is cut off
+
+
+def test_docx_red_book_section_first_and_minimum_named(tmp_path):
+    rep = make_report(0.70)
+    rep['facts'].update(min_detections=7, n_below_min=3)
+    rep['exact_coords'] = False
+    out = tmp_path / 'r.docx'
+    report_pam.write_docx(rep, str(out), lang='uk', institution_name='T', start=D0,
+                          end=D0 + timedelta(days=30),
+                          tiles=rk.TileFetcher(str(tmp_path), 't', enabled=False))
+    paras = [p.text for p in Document(str(out)).paragraphs]
+    t = report_pam.T['uk']
+    assert paras.index(t['h_redbook']) < paras.index(t['h_species']) < paras.index(t['h_maps'])
+    assert t['rule_min'].format(n=7) in paras and t['rule_blur'].format(m=100) in paras
+    maps = [p for p in paras if 'детекційні доби по локаціях' in p]
+    assert 'Strix aluco' in maps[0]
+
+
+def test_blurred_view_shows_only_shifted_points():
+    raw = make_raw()
+    for info in raw.locations.values():
+        info.update(lat_pub=info['lat'] + 0.5, lon_pub=info['lon'] + 0.5)
+    first = next(iter(raw.locations))
+    out = report_pam.blurred(raw)
+    assert out.locations[first]['lat'] == raw.locations[first]['lat'] + 0.5
+    raw.locations[first]['lat_pub'] = None                   # no shifted point: rounded, never exact
+    assert report_pam.blurred(raw).locations[first]['lat'] == round(raw.locations[first]['lat'], 2)
