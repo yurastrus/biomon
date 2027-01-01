@@ -16,8 +16,9 @@ canon() {
 }
 one() {
   local db=$1 f; f=$(ls "$DIR/${db}"_backup_*.sql.gz | tail -1)
-  if cmp -s <(zcat "$f" | norm) <(sudo -u postgres pg_dump "$db" | norm); then echo "IDENTICAL $db"; return; fi
-  diff -a <(zcat "$f" | norm | canon) <(sudo -u postgres pg_dump "$db" | norm | canon) > "/tmp/rt_$db.diff"
+  local c=(); [ "$(zcat "$f" | head -80 | grep -a -c '^CREATE DATABASE ')" != 0 ] && c=(--create)
+  if cmp -s <(zcat "$f" | norm) <(${PG:-sudo -u postgres} pg_dump "${c[@]}" "$db" | norm); then echo "IDENTICAL $db"; return; fi
+  diff -a <(zcat "$f" | norm | canon) <(${PG:-sudo -u postgres} pg_dump "${c[@]}" "$db" | norm | canon) > "/tmp/rt_$db.diff"
   [ -s "/tmp/rt_$db.diff" ] && echo "DIFFERENT $db ($(wc -l < "/tmp/rt_$db.diff") lines)" || echo "SAME ROWS $db"
 }
 for db in "$@"; do one "$db" & done; wait

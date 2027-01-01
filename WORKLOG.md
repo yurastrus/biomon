@@ -15,7 +15,10 @@
   `.env`, nginx, photos, audio; only two nights are kept, on Drive too. Nothing was changed on the server.
 - `scripts/local_db.py` runs the site (port 5002), a script or a migration on the copy and refuses any other cluster. Tests: `tests/test_local_db_launcher.py`.
 - Rejected: pgserver (no PostGIS) and port 5440 (the foreign tables point to 127.0.0.1:5432, so the copy uses 5432 like the server).
-- Next, needs the owner's decision: add `--create` to the nightly dump, keep more nights, a read-only user for the tunnel.
+- Same day, owner's choice: the nightly dump now runs `pg_dump --create` (server-ops repo, pulled on the server; first night 2027-01-02).
+  Tested in a temporary cluster: owners and settings come back, a repeated restore stops at `CREATE DATABASE`, the scratch recipe leaves ct_db alone.
+  Such a dump switches to its own database by name, so the runbook commands were rewritten. Retention unchanged (owner's choice).
+- Still open: more nights, hourly dump, a read-only user for the tunnel (Notion card of 2026-12-31).
 
 ## 2026-12-31: report maps, red circles with a white halo (CT and PAM)
 

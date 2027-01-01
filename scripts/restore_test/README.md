@@ -45,7 +45,10 @@ Against the live server: run `fingerprint.sql` (schema, triggers, functions, key
 
 ## Real restore: what the dumps do NOT contain
 
-`pg_dump` runs without `--create`, so these must be set by hand (`restore_cluster.sh` does it):
+Dumps made after 2027-01-01 use `pg_dump --create` and carry the first three rows of this table themselves.
+**They also switch to their own database by name: `psql -d scratch < dump` would write into the live one.**
+Restore them only with the commands of `server-ops/docs/RUNBOOK.md`, "Restoring", or with `restore_cluster.sh`.
+In older dumps these must be set by hand (`restore_cluster.sh` recognises both kinds):
 
 | Lost | Value |
 |---|---|
