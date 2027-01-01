@@ -3,6 +3,20 @@
 > Note: entries from 2026-08-14 on are written in English per the global
 > documentation-language rule; earlier entries stay in Ukrainian as written.
 
+## 2027-01-01: full restore test of the nightly dumps; local copy of all databases for development
+
+- Why: after the incident of 2026-12-31 the owner wanted proof that the backups rebuild everything (data, triggers, functions, keys, rights).
+- Restored the dumps of 02:30 UTC (9 databases + roles) into a new cluster in WSL (same PostgreSQL 16.16 and PostGIS 3.4.2 packages as the server):
+  0 errors. Method, numbers and commands: `scripts/restore_test/README.md`.
+- Proof: a new dump of each restored database equals the backup (4 byte for byte, 4 after sorting rows, geodata differs in how one CHECK prints a number).
+  Against live (read only): no object missing; table hashes equal except ct_db rows changed after the dump. Triggers and foreign tables work,
+  16 main pages of biomon answer 200 on the copy. Google Drive holds the same 20 files.
+- Gaps found: the dumps lack database owners and per-database settings (`pg_dump` without `--create`); no step in `backup-run` for `postgresql.conf`,
+  `.env`, nginx, photos, audio; only two nights are kept, on Drive too. Nothing was changed on the server.
+- `scripts/local_db.py` runs the site (port 5002), a script or a migration on the copy and refuses any other cluster. Tests: `tests/test_local_db_launcher.py`.
+- Rejected: pgserver (no PostGIS) and port 5440 (the foreign tables point to 127.0.0.1:5432, so the copy uses 5432 like the server).
+- Next, needs the owner's decision: add `--create` to the nightly dump, keep more nights, a read-only user for the tunnel.
+
 ## 2026-12-31: report maps, red circles with a white halo (CT and PAM)
 
 - The owner could not make out the grey circles among the grey ponds and the black boundary. Of four trials (current, black, grey with outline,
