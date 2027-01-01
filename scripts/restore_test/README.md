@@ -3,6 +3,8 @@
 Proves that the nightly dumps can rebuild every database, and leaves a full local copy for
 experiments and development. Nothing here writes to the server.
 
+Step-by-step guide for a real emergency (Ukrainian): [RESTORE.uk.md](RESTORE.uk.md).
+
 The copy lives in WSL (`Ubuntu-24.04`), PostgreSQL 16 + PostGIS from the Ubuntu packages, the same
 versions as on the server; cluster `restore`, named `biomon-local-restore`, port 5432 (localhost only).
 Port 5432 is deliberate: the foreign tables of pam_db, myproject_db and cbm_db point to 127.0.0.1:5432.
